@@ -32,6 +32,4 @@ optional catalog export native host with your assigned extension ID. The
 Trade Bot credential-sync extension is a separate component in that app's
 `extension/` folder.
 
-Screenshots use offline examples. Authentication, third-party changes and
-long-running live workflows still need validation; see the component
-`docs/validation.md` pages before running them.
+Each component links its current Actions checks and setup requirements.

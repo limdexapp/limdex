@@ -3,24 +3,34 @@
 Desktop apps and a browser extension for Roblox limited-item trading,
 posting, alerts, marketplace monitoring and catalog filtering.
 
-## Projects
-
-| Project | Purpose | Stack |
-|---|---|---|
-| [Trade Bot Ecosystem](https://github.com/limdexapp/trade-bot-ecosystem) | Generate, review, prepare and send trade proposals | Python, Flask, pywebview, JavaScript |
-| [Rolimons App](https://github.com/limdexapp/rolimons-app) | Posting, alerts, deals and Discord scheduling | Python, Flask, pywebview, JavaScript |
-| [Catalog Extension](https://github.com/limdexapp/rolimons-extension) | Custom catalog filters and staged exports | Chrome Manifest V3, JavaScript, Python native host |
-
-## Screenshots
+| Project | What it does |
+|---|---|
+| [Trade Bot Ecosystem](https://github.com/limdexapp/trade-bot-ecosystem) | Generate, review, prepare and send trade proposals; protect individual owned copies |
+| [Rolimons App](https://github.com/limdexapp/rolimons-app) | Trade ads, listing alerts, marketplace deals and Discord scheduling |
+| [Catalog Extension](https://github.com/limdexapp/rolimons-extension) | Catalog filters, saved setups and staged exports |
 
 ![Trade review](docs/screenshots/trade-review.png)
 
 ![Ad poster](docs/screenshots/ad-poster.png)
 
-Screenshots use example data. More views are available in each app's gallery.
+*Screenshots use example data.*
+
+## Get started
+
+The desktop apps target Windows and Python 3.12. Each project README has its
+quick start and a packaging workflow. Keep these folder names when using
+the optional native-host integrations:
+
+```powershell
+git clone https://github.com/limdexapp/trade-bot-ecosystem.git "Trade Bot Ecosystem"
+git clone https://github.com/limdexapp/rolimons-app.git "Rolimons Ecosystem"
+git clone https://github.com/limdexapp/rolimons-extension.git "Rolimons Extension"
+```
 
 [Setup](docs/setup.md) · [Architecture](docs/architecture.md)
-· [Test results](docs/validation.md) · [Roadmap](docs/roadmap.md)
 · [Attribution](docs/attribution.md)
 
-Each component retains its existing license.
+Development is in the [Trade Bot](https://github.com/limdexapp/trade-bot-ecosystem/commits/main/),
+[Rolimons App](https://github.com/limdexapp/rolimons-app/commits/main/), and
+[extension](https://github.com/limdexapp/rolimons-extension/commits/main/) commit histories.
+Each component retains its own license.
