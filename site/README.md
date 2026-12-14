@@ -1,22 +1,19 @@
 # Website and guides
 
-Run `python site/build.py` from the repository root with Python 3.12.
-For a build from a source archive, include the root `LICENSE` alongside `site/`.
-The build ships both `LICENSE.txt` and the font notice in `assets/OFL.txt`.
-Open `site/dist/index.html` for the project site or `site/dist/docs.html` for the guides.
-Both use relative links, local assets and browser-side search. No server, package manager or account is needed to browse. Download links require access to the private GitHub repositories.
+From the repository root, run `python site/build.py` with Python 3.12. It replaces generated `site/dist` on success. Keep hand-edited files outside that directory. Open `site/dist/index.html` or `site/dist/docs.html` directly. Search, example controls, images and fonts work from local files. GitHub links require network access and the private releases require repository access.
 
-## Editing
+## Edit content
 
-- Edit `products.json` for the three product pages. Use example data in every screenshot.
-- Edit `guides.json` for the documentation. Keep each guide ID stable. The builder escapes plain text, renders backticks as code and indexes sections for search.
-- Update `releases.json` only after checking the release tag, exact ZIP name and SHA-256 against the downloaded file. Review the visibility notice and preview labels before any public launch.
-- Use `style.css` for both sites. The shared icon in `assets/mark.svg` identifies Limdex. Product symbols share the same palette.
-- The apps, both Chrome popups and both sites share `assets/palette.css`. Each project ships its own local copy. With the three product repositories checked out alongside this one, run `python tools/sync_brand.py` from this repository’s root to check them. Use `--write` to copy changes and add `--render` after changing the SVG to regenerate the Windows and Chrome icons. Rendering uses Pillow and Playwright with Chromium installed.
-- The original crown render illustrates a fictional item. Manrope ships under the [SIL Open Font License](assets/OFL.txt). Keep that notice with the site.
+- Keep route IDs stable in `products.json` and `guides.json`. Each guide names its next guide. Append sections to preserve existing `#part-N` links.
+- Use plain text, backticks for interface labels and Markdown links to local pages or the project’s GitHub repositories. A section can have paragraphs, steps, bullets, a note, PowerShell commands and a screenshot key. Search indexes the full guide text.
+- Capture offline examples with each component’s `tools/capture_screenshots.py`. Check its PNG manifest. In `images.json`, record each full image, focused detail and optional phone crop with pixel dimensions and a concise description. Keep WebP assets local. Each demo switches between captured states. The text and manual controls must also explain the change.
+- Edit `releases.json` only after checking the tag, filename and SHA-256 against the specific ZIP. Keep local candidate metadata separate.
+- Use `assets/mark.svg` and `assets/palette.css` for branding. With all checkouts side by side, run `python tools/sync_brand.py`. Repository slugs take priority over native integration folder names. The optional `--write` updates sibling copies. Add `--render` only to regenerate icons with Pillow and Playwright Chromium.
 
-## Checks
+## Verify
 
-Run `python -m unittest discover -s site` and `node --check site/main.js`.
-Check navigation and keyboard focus on mobile and desktop, both themes, an empty search, a search result, and the copy-protection example. The demo only changes local checkbox state.
-Build into a clean directory before distribution. The generated files stay outside version control.
+Run `python -m unittest discover -s site`, build the site and run `node --check` on each generated script. Check light and dark themes, narrow layouts, keyboard navigation, reduced motion, copy commands, empty search and direct links. Confirm that examples make no external requests.
+
+Include the root [MIT license](../LICENSE) alongside `site/` in source archives. The build copies it to `LICENSE.txt` and retains the [Manrope notice](assets/OFL.txt). From a clean Git checkout run `python tools/package_site.py` for site and source ZIPs with checksums.
+
+For an offline browser regression pass, install Playwright and Chromium in a test environment. Run `python tools/check_browser.py`. Supply `--axe path/to/axe.min.js` with a reviewed local copy of axe-core for automated accessibility checks. These tests cover every page at five widths and both themes. Review the captured content and keyboard focus separately.

@@ -1,0 +1,166 @@
+{
+  "owned-copies": {
+    "caption": "Serial 42 is excluded. Serial 781 stays eligible.",
+    "full": [
+      1280,
+      944
+    ],
+    "detail": [
+      640,
+      514
+    ],
+    "phone": [
+      424,
+      323
+    ]
+  },
+  "all-copies": {
+    "caption": "Serials 42 and 781 are both eligible.",
+    "full": [
+      1280,
+      944
+    ],
+    "detail": [
+      640,
+      514
+    ],
+    "phone": [
+      424,
+      323
+    ]
+  },
+  "review": {
+    "caption": "The first proposal offers two crystals and 100 Robux.",
+    "full": [
+      1280,
+      944
+    ],
+    "detail": [
+      640,
+      330
+    ],
+    "phone": [
+      321,
+      248
+    ]
+  },
+  "prepared-matches": {
+    "caption": "Four matches prepared. No trades sent.",
+    "full": [
+      1280,
+      944
+    ],
+    "detail": [
+      850,
+      406
+    ],
+    "phone": [
+      413,
+      205
+    ]
+  },
+  "filtered-matches": {
+    "caption": "One of four owners matches the search.",
+    "full": [
+      1280,
+      944
+    ],
+    "detail": [
+      850,
+      406
+    ],
+    "phone": [
+      413,
+      205
+    ]
+  },
+  "ad-poster": {
+    "caption": "Two items offered for one requested item in Ad Poster.",
+    "full": [
+      1280,
+      944
+    ],
+    "detail": [
+      1066,
+      460
+    ],
+    "phone": [
+      469,
+      489
+    ]
+  },
+  "trade-alerts": {
+    "caption": "Trade Alerts with Inventory and Wanted items selected.",
+    "full": [
+      1280,
+      944
+    ],
+    "detail": [
+      1066,
+      481
+    ],
+    "phone": [
+      469,
+      498
+    ]
+  },
+  "deals": {
+    "caption": "Three staged items in the Extension tab of Adurite Deals.",
+    "full": [
+      1280,
+      944
+    ],
+    "detail": [
+      865,
+      411
+    ],
+    "phone": [
+      469,
+      299
+    ]
+  },
+  "filters": {
+    "caption": "Custom Filters with a 15% maximum upmark and at least three sellers. Offline host layout.",
+    "full": [
+      680,
+      321
+    ],
+    "detail": [
+      572,
+      277
+    ]
+  },
+  "popup": {
+    "caption": "Five IDs with New line selected.",
+    "full": [
+      680,
+      392
+    ],
+    "detail": [
+      320,
+      348
+    ]
+  },
+  "comma-list": {
+    "caption": "Custom separates the same five IDs with commas.",
+    "full": [
+      680,
+      429
+    ],
+    "detail": [
+      320,
+      385
+    ]
+  },
+  "drop-settings": {
+    "caption": "Previous value tiers and three tolerance ranges.",
+    "full": [
+      680,
+      546
+    ],
+    "detail": [
+      320,
+      502
+    ]
+  }
+}

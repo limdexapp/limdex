@@ -3,25 +3,30 @@
     "id": "trade-bot",
     "name": "Limdex Trades",
     "repo": "trade-bot-ecosystem",
-    "platform": "Windows",
-    "summary": "Build and review trades, then protect the serial numbers you want to keep.",
-    "headline": "Review every offer.",
+    "platform": "Windows x64",
+    "job": "Review trades and protect a serial",
+    "headline": "Review a trade before you send it",
+    "summary": "Compare offers, choose which copies can leave your inventory and check the owners matched to each proposal.",
+    "feature": "owned-copies",
     "shots": [
-      ["review", "Compare both sides", "Review item values and the difference between offers before adding a proposal to your queue."],
-      ["owned-copies", "Protect a specific copy", "Choose which copies can leave your inventory. Exclude a rare serial while keeping another copy available."],
-      ["prepared-matches", "Check the matches", "Inspect the prepared queue and the owners matched to each proposal before deciding whether to send."]
+      ["review", "Compare both sides", "In Review, check the items, quantities, Robux and pricing source. Edit or remove unwanted proposals. Next queues the entire list, including results hidden by search."],
+      ["owned-copies", "Keep one serial", "In Send → Inventory, select the copy you want to exclude. Exclude serial 42 to keep it. In the full example, serials 781 and 2105 remain available for the two-copy offer. Select 42 again to undo. Any change clears prepared matches."],
+      ["prepared-matches", "Inspect the matches", "Choose Prepare, then open Users to inspect potential recipients. Preparation can contact providers. It sends no trades on its own. Start send can authorize live trades, even during preparation."]
     ]
   },
   {
     "id": "rolimons",
     "name": "Limdex Market",
     "repo": "rolimons-app",
-    "platform": "Windows",
-    "summary": "Plan trade ads, set listing alerts and watch deals from one desktop app.",
-    "headline": "Keep up with listings.",
+    "platform": "Windows x64",
+    "job": "Plan ads and watch listings",
+    "headline": "Plan an ad and track listings",
+    "summary": "Build a draft, choose what to watch and review staged items. Market is the Windows app. Rolimon’s, RoUtility and Adurite are separate services.",
+    "feature": "ad-poster",
     "shots": [
-      ["ad-poster", "Plan an ad", "Choose what to offer and what you want in return. Review the ad and its schedule before starting a loop."],
-      ["trade-alerts", "Watch specific items", "Narrow listing alerts by item and value. Use the separate Deals tab to review staged catalog exports."]
+      ["ad-poster", "Build your draft", "In Ad Poster, choose a provider and fill Offer and Request. Generate trade adds a draft to the loop. Review the order and delay before choosing Start poster."],
+      ["trade-alerts", "Set the alert criteria", "Choose Inventory and Wanted items in Trade Alerts. Limit the extra value you’ll accept. Start alerts begins monitoring."],
+      ["deals", "Review staged items", "In Adurite Deals, select items directly or check a Catalog shortlist in Extension. Load staged items applies the IDs. Check the filters before starting the service."]
     ]
   },
   {
@@ -29,11 +34,14 @@
     "name": "Limdex Catalog",
     "repo": "rolimons-extension",
     "platform": "Chrome",
-    "summary": "Filter the catalog, save your criteria and export a shortlist of item IDs.",
-    "headline": "Find the right items.",
+    "job": "Filter items and export IDs",
+    "headline": "Make a shortlist in Chrome",
+    "summary": "Narrow the Rolimon’s catalog and copy or download matching item IDs. You can do both without a desktop app or Credential Sync.",
+    "feature": "popup",
     "shots": [
-      ["popup", "Shortlist items", "Filter the catalog in Chrome and copy or download matching IDs. You can use these features without a desktop app."],
-      ["drop-settings", "Fine-tune drop filters", "Adjust the tiers and tolerances, then save your setup. Optional desktop integration stages results for review in Deals."]
+      ["filters", "Narrow the catalog", "Open Custom Filters to set limits on upmark, copies, hoarding, sellers or owners. Save a combination in Configs to use it again."],
+      ["popup", "Export the IDs", "Open the popup and check the count. Choose a separator, then Copy or Download. On Windows, Stage can send IDs and filters to the optional local Market host. Review them in Adurite Deals → Extension."],
+      ["drop-settings", "Tune drop detection", "Use the popup settings to check the previous value tiers and tolerance ranges. Save thresholds updates the rules for Drop Detection. Check your results after applying it."]
     ]
   }
 ]

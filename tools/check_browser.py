@@ -1,0 +1,116 @@
+"""Check a local site build in disposable, offline Chromium contexts.
+
+Install Playwright and its Chromium build first. To include accessibility checks,
+supply a locally reviewed axe-core script with --axe. No server is required.
+"""
+import argparse
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+DIST = Path(__file__).resolve().parents[1] / "site" / "dist"
+TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]
+
+
+def accessibility(page, script):
+    # axe's stylesheet XHR is blocked by file: isolation. Supply the same
+    # styles inline after measuring the unmodified page. Keep browser security on.
+    styles = [(DIST / name).read_text(encoding="utf8") for name in ("assets/palette.css", "style.css")]
+    page.evaluate("""styles => document.querySelectorAll('link[rel=stylesheet]').forEach((link,i) => {
+        const css = document.createElement('style');
+        css.textContent = styles[i];
+        link.replaceWith(css);
+    })""", styles)
+    page.add_script_tag(content=script)
+    return page.evaluate("""async tags => {
+        const audit = await axe.run(document, {runOnly:{type:'tag',values:tags}});
+        return audit.violations.map(rule => [rule.id, rule.nodes.map(node => node.target)]);
+    }""", TAGS)
+
+
+def interactions(page, width):
+    def visit(name):
+        page.goto((DIST / (name + ".html")).as_uri())
+
+    visit("index")
+    page.locator("#pick-trade-bot").press("End")
+    page.locator("#show-catalog .button").click()
+    assert page.url.endswith("catalog.html")
+    page.go_back()
+    assert page.locator("#pick-catalog").get_attribute("aria-selected") == "true"
+    page.locator("#theme").click()
+    theme = page.locator("html").get_attribute("data-theme")
+    page.reload()
+    assert theme == page.locator("html").get_attribute("data-theme")
+    if width < 761:
+        page.locator("#mobile").click()
+        page.keyboard.press("Escape")
+        assert page.locator("#mobile").get_attribute("aria-expanded") == "false"
+    visit("docs")
+    search = page.get_by_role("searchbox")
+    search.fill("no-such-result-12345")
+    assert "No matches" in page.locator("#count").inner_text()
+    for query, target in [("privacy", "privacy.html#part-1"), ("windows", "install.html#part-1"),
+                          ("how to export", "catalog.html#part-2"), ("serial", "trade-bot.html#part-3")]:
+        search.fill(query)
+        assert page.locator("#results a").first.get_attribute("href") == "docs-" + target
+    search.press("Enter")
+    page.wait_for_url("**/docs-trade-bot.html#part-3")
+    page.locator(".shot.owned-copies").click()
+    page.locator("#viewer img").evaluate("image => image.decode()")
+    page.keyboard.press("Escape")
+    assert not page.locator("#viewer").is_visible()
+    visit("trade-bot")
+    page.emulate_media(reduced_motion="reduce")
+    serial = page.locator("#owned-copies")
+    assert not serial.locator(".play").is_visible()
+    serial.locator(".change").click()
+    assert "excluded" in serial.locator(".frame:visible").inner_text()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--axe", type=Path, help="Local path to axe.min.js")
+    args = parser.parse_args()
+    axe = args.axe.read_text(encoding="utf8") if args.axe else None
+    pages = sorted(DIST.glob("*.html"))
+    if not pages:
+        raise SystemExit("Run python site/build.py first")
+    errors = []
+    checked = 0
+    with sync_playwright() as runner:
+        browser = runner.chromium.launch()
+        for theme in ("light", "dark"):
+            for width in (320, 390, 768, 1024, 1440):
+                page = browser.new_page(offline=True, service_workers="block", color_scheme=theme,
+                                        viewport={"width": width, "height": 900})
+                page.set_default_timeout(6000)
+                page.on("pageerror", lambda error: errors.append(str(error)))
+                page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
+                page.on("request", lambda r: errors.append(r.url) if not r.url.startswith("file:") else None)
+                page.on("requestfailed", lambda r: errors.append(r.url))
+                for path in pages:
+                    page.goto(path.as_uri())
+                    page.evaluate("document.fonts.ready")
+                    page.evaluate("""async () => {
+                        for (const image of document.images) image.loading = "eager";
+                        await Promise.all([...document.images].map(image => image.decode()));
+                    }""")
+                    if path.name == "downloads.html":
+                        page.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)")
+                    if page.evaluate("document.documentElement.scrollWidth > innerWidth"):
+                        errors.append((path.name, theme, width, "horizontal overflow"))
+                    if axe:
+                        for issue in accessibility(page, axe):
+                            errors.append((path.name, theme, width, issue))
+                    checked += 1
+                interactions(page, width)
+                page.close()
+                print(f"{checked} page checks complete", flush=True)
+        browser.close()
+    if errors:
+        raise SystemExit(errors)
+    print("Offline browser checks passed", "with axe-core" if axe else "without axe-core")
+
+
+if __name__ == "__main__":
+    main()

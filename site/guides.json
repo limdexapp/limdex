@@ -3,29 +3,29 @@
     "id": "start",
     "group": "Get started",
     "title": "Choose your tools",
-    "intro": "Start with the task you have in mind. Each desktop app runs on its own, and the catalog filters work in Chrome without either app.",
+    "intro": "Start with one task. Both Windows apps work independently, and Chrome can export item IDs on its own.",
+    "next": "install",
     "sections": [
       {
         "title": "Pick a starting point",
         "bullets": [
-          "Limdex Trades compares possible trades and lets you protect individual copies before matching proposals to owners.",
-          "Limdex Market brings together ad drafts, trade alerts, marketplace listings and scheduled messages.",
-          "Limdex Catalog adds filters to the Rolimons catalog. Copy the matching item IDs, save them to a file or stage them for Limdex Market."
+          "[Limdex Trades](docs-trade-bot.html) for Windows compares proposals and protects a specific copy before matching potential recipients.",
+          "[Limdex Market](docs-rolimons.html) for Windows manages ad drafts, trade alerts and Adurite deals.",
+          "[Limdex Catalog](docs-catalog.html) for Chrome filters Rolimon’s catalog and exports matching item IDs."
         ]
       },
       {
         "title": "Try a first pass",
-        "steps": [
-          "Choose the Windows package or the catalog extension. Use the installation guide for Windows or the catalog guide for Chrome.",
-          "For a desktop preview, start in a fresh folder away from earlier installations and scripts. Open Settings, leave account fields empty and explore with services stopped. Some inventory views may be empty.",
-          "For a browser preview, open the Rolimons catalog, narrow the results by seller count and check the ID preview in the extension popup."
-        ],
-        "note": "Opening an app can contact external services. To explore without network activity, use the example screenshots."
+        "paragraphs": [
+          "[Review an example offer](trade-bot.html) or [inspect an ad draft](rolimons.html) offline. Opening a desktop app or the live catalog can contact providers.",
+          "[Check package access](downloads.html), then [install on Windows](docs-install.html) or [load Catalog in Chrome](docs-catalog.html#part-1). The screenshots show the current interface. Earlier packages can have different names and controls."
+        ]
       },
       {
-        "title": "Know which extension you need",
+        "title": "Choose optional connections",
         "paragraphs": [
-          "Limdex Catalog handles item IDs and filters. The separate Credential Sync extension in the Limdex Trades package can copy sensitive browser sessions to desktop files. Leave it uninstalled if you only want catalog tools."
+          "Catalog’s Windows helper can [stage a shortlist in Market](docs-catalog.html#part-3). Leave it out if you only need text files.",
+          "[Credential Sync](docs-privacy.html#part-2) is a separate Chrome extension that can copy browser sessions into desktop files. Leave it uninstalled for these walkthroughs."
         ]
       }
     ]
@@ -34,34 +34,43 @@
     "id": "install",
     "group": "Get started",
     "title": "Install on Windows",
-    "intro": "Use the Windows x64 release ZIP for each app you want. The desktop packages include their runtime. You only need Python for a source install or a separate native helper.",
+    "intro": "Choose Trades or Market for Windows x64. Each ZIP includes the desktop runtime. For Chrome filters, use the [Catalog guide](docs-catalog.html).",
+    "next": "trade-bot",
     "sections": [
       {
-        "title": "Check your download",
+        "title": "Verify the ZIP",
         "steps": [
-          "On the component’s release page, download the Windows ZIP and `SHA256SUMS.txt` from the same release. Choose the named package, skipping GitHub’s automatic source archives.",
-          "Open PowerShell in the download folder. For Limdex Trades, run `Get-FileHash -Algorithm SHA256 .\\trade-bot-ecosystem-windows-x64.zip`. For Limdex Market, use `Get-FileHash -Algorithm SHA256 .\\rolimons-app-windows-x64.zip`.",
-          "Compare the full hash against the ZIP entry in the checksum file. Letter case does not matter. If any character differs, stop and download the matching files again."
-        ]
+          "On [Downloads](downloads.html), check the version and filename. Compare the GitHub owner and repository with the [source links](docs-source.html). Private releases require access. A fork can use the same name and icon.",
+          "Get the Windows ZIP and the release’s `SHA256SUMS.txt`. Use the entry for that ZIP. Skip GitHub’s automatic source archives.",
+          "Open PowerShell in the download folder. Use the first command for Trades or the second for Market."
+        ],
+        "commands": [
+          "(Get-FileHash -Algorithm SHA256 .\\trade-bot-ecosystem-windows-x64.zip).Hash",
+          "(Get-FileHash -Algorithm SHA256 .\\rolimons-app-windows-x64.zip).Hash"
+        ],
+        "note": "Compare all 64 characters, ignoring letter case. Stop if the hash differs or the source is unclear. A matching hash alone cannot identify the publisher."
       },
       {
         "title": "Extract the complete package",
         "paragraphs": [
-          "Use Extract All into a fresh, writable location outside shared folders. If you use more than one component, put their named folders side by side under the same parent. Avoid nesting a second folder with the same name."
+          "Use `Extract All` in a fresh private folder away from older installations and scripts. The listed releases include their own named folders. Avoid nesting a second copy. Keep `_internal` beside the executable."
         ],
         "bullets": [
-          "`Trade Bot Ecosystem\\dist\\UnifiedApp.exe` opens Limdex Trades.",
-          "`Rolimons Ecosystem\\dist\\RolimonsApp.exe` opens Limdex Market.",
-          "`Rolimons Extension\\manifest.json` identifies the Limdex Catalog folder."
+          "Trades opens from `Trade Bot Ecosystem\\dist\\UnifiedApp.exe`.",
+          "Market opens from `Rolimons Ecosystem\\dist\\RolimonsApp.exe`.",
+          "For [Catalog staging](docs-catalog.html#part-3), put `Rolimons Extension` beside `Rolimons Ecosystem`."
         ],
-        "note": "Keep `_internal` next to each executable. To launch from the desktop, create a shortcut to the executable and leave the files together."
+        "note": "For a local build with the executable at the ZIP root, extract its contents into the matching `dist` folder above."
       },
       {
         "title": "Check the first launch",
         "steps": [
-          "Read the package’s `README.txt`, then open the executable. Review Settings before enabling any services.",
-          "Close the app and check that `dist\\data\\config.json` exists in that installation. Keep this folder private.",
-          "If you use drop detection in Limdex Trades, review `dist\\resources\\Values.txt` and copy it into `dist\\data\\` if you have no tier table there. Preserve any custom table."
+          "Read `README.txt` and open the executable. Startup can contact providers. Keep credentials blank and leave browser helpers off. An empty inventory is normal.",
+          "Open `Settings`. Leave Trades stopped. In Market, choose `Keep stopped` if prompted. If settings look unfamiliar, quit and [check the app folder](docs-troubleshooting.html#part-1).",
+          "Close the app and confirm `dist\\data\\config.json` exists. For Trades drop detection, review `dist\\resources\\Values.txt` and copy it into `dist\\data` only if no tier file exists there."
+        ],
+        "paragraphs": [
+          "Continue with [trade review](docs-trade-bot.html#part-2) or [an ad draft](docs-rolimons.html#part-1). See [local data and permissions](docs-privacy.html) before adding account details."
         ]
       }
     ]
@@ -70,51 +79,68 @@
     "id": "trade-bot",
     "group": "Workflows",
     "title": "Use Limdex Trades",
-    "intro": "Use the four steps in Limdex Trades to separate finding a combination, checking the offer and choosing which copies you are willing to trade.",
+    "intro": "Compare a proposal, keep a particular copy and check who could match the trade. You can finish the review without sending anything.",
+    "next": "privacy",
     "sections": [
       {
         "title": "Generate proposals",
+        "paragraphs": [
+          "Use the examples below if your inventory is empty. Rolimon’s restricts automated access to its site and APIs, including owner pages. Check permission before using live lookups."
+        ],
         "bullets": [
-          "In `Downgrade`, select an item, choose a pricing source and enter targets for the combinations you want. Use `Generate combos`. A single card can represent several copies.",
-          "In `Upgrade`, inspect each inventory row and its serial. Adjust value overrides if needed, check the Robux amount and choose `Generate upgrades`. An override applies to other copies of the same item for that pricing source.",
-          "Read generation warnings. Drop detection depends on a current tier table. With a missing or unusable table, the detector can return unfiltered candidates."
+          "In `Downgrade`, select an item, choose a pricing source and set targets. Choose `Generate combos`. One card can represent several copies.",
+          "In `Upgrade`, check each serial and `Robux you offer`, then choose `Generate upgrades`. A value override affects every copy of that item for the selected source.",
+          "Read generation warnings. A missing or invalid [tier file](docs-install.html#part-3) can leave proposals unfiltered even when drop detection is on."
         ]
       },
       {
-        "title": "Check both sides",
-        "paragraphs": [
-          "In `Review`, search by item name, acronym or ID. Compare offers and requests, including quantities and Robux. Switching the displayed price source changes the comparison. To change the actual offer, edit the proposal.",
-          "Use `Add custom trade` to build an offer from scratch. Check the queue before moving on. A queued proposal has no confirmed recipient yet."
-        ]
-      },
-      {
-        "title": "Protect a rare serial",
+        "title": "Compare both sides",
         "steps": [
-          "Go to `Send` and open `Inventory`. Find the exact copy by name and serial. If the serial is unavailable and you cannot tell copies apart, stop here.",
-          "Select the copy to exclude it. Look for the crossed-out card and check the other copies separately.",
-          "Recheck the exclusions after restarting or restoring work. If you changed an offered copy after preparing, prepare again and inspect the new matches."
+          "Open `Review`. Search by item name, acronym or ID. Check quantities, Robux, recent average price (RAP) and `Overpay`.",
+          "Switch `Native prices` to compare valuations. The offer stays the same. To change its contents, open the trade’s menu, choose `Edit` and use `Save changes`.",
+          "Clear the search and remove unwanted proposals. `Next` stages the full Review list, including trades hidden by search. Check the staged count in `Send`."
         ],
-        "note": "The exclusion in `Upgrade` only changes upgrade generation. The `Send` inventory exclusion keeps that copy out of the offering pool for the current session."
+        "shot": "review"
       },
       {
-        "title": "Inspect potential recipients",
+        "title": "Protect a serial",
+        "steps": [
+          "Open `Send`, then `Inventory`. Find the copy by name and `Serial`. If the serial is missing and copies look identical, stop.",
+          "Select the card to exclude it. In the example, the cross marks Azure crystal serial 42. Enlarge the example to see both eligible copies, serials 781 and 2105.",
+          "A change to offered copies clears prepared matches. Check exclusions again after every restart."
+        ],
+        "shot": "owned-copies",
+        "note": "This protection lasts for the current session. An exclusion in `Upgrade` affects only proposal generation."
+      },
+      {
+        "title": "Prepare and inspect matches",
+        "steps": [
+          "Open `Run settings`. Check `Max trades / run` and whether to `Count history towards the cap`. Set any [recipient filters](docs-trade-bot.html#part-5) before preparing.",
+          "Open `Users`. `Cached` means a provisional match from local records. `Prepare` checks missing data with providers and sends no trades.",
+          "Search by user, item or trade. Wait for `Prepared` and check the ranked matches. For review only, stop here."
+        ],
+        "shot": "prepared-matches",
+        "note": "`Start send` can send real offers without another prompt once prepared. Current builds also let you authorize sending during preparation. The private v0.1.2 release lacks early approval, cached previews and recipient filters."
+      },
+      {
+        "title": "Filter recipients",
         "paragraphs": [
-          "Check the trade cap and history options in `Run settings`. In the source version, opening `Send` checks local records for potential recipients. `Users` labels those matches `Cached`.",
-          "Choose `Prepare` to look up missing data. Search by user, trade, or item while matches arrive. Ranks appear when matching finishes. For review only, stop here.",
-          "`Start send` authorizes live trades. In the source version, you can confirm during preparation. A fixed delay starts at confirmation and overlaps the remaining work. Auto checks holds during matching and calculates the 24-hour wait using the final list. Restoring a workspace never restarts a sender."
+          "In `Settings` → `Sender` → `Recipient filters`, set whole-number limits and choose `Save changes`. Leave all four blank to skip profile lookups."
+        ],
+        "bullets": [
+          "Both endpoints count. Rolimon’s supplies inventory value and total trade ads. `Exclude richest` uses a separate RoUtility value ranking.",
+          "Private inventory counts as unknown. With a value limit, that normally excludes the owner. `Allow missing data` skips unknown fields while still checking known values.",
+          "Trades reuses profiles for 30 minutes and allows up to 38 requests per rolling 61 seconds, including retries. Checks resume after the countdown. Persistent errors stop preparation."
         ]
       },
       {
-        "title": "Filter recipients automatically",
+        "title": "Wait, stop or restore",
         "paragraphs": [
-          "In the source version, open Settings > Sender > Recipient filters. The v0.1.2 download does not include these controls. Rolimon’s terms restrict automated access to its website and APIs. Leave limits blank unless you have permission."
-        ],
-        "steps": [
-          "Set a minimum or maximum inventory value or total trade-ad count. Both endpoints count. Save changes. Leave all four limits blank to skip the lookup.",
-          "Choose `Prepare`. Limdex Trades checks public Rolimon’s player information for matching owners and reuses results for 30 minutes.",
-          "Private inventory values and other missing fields exclude recipients by default when their limits are active. `Allow missing data` skips those fields and still checks known values."
-        ],
-        "note": "Profile checks pause at the request limit and resume automatically after the countdown. You can search matches or press Stop while you wait. If the service keeps rejecting requests, preparation stops before sending."
+          "A fixed `Startup wait` begins on approval and can overlap preparation. `Auto` estimates the `Hold wait` during matching and checks the final plan against a rolling limit of 100 sends.",
+          "A `24h cap wait` can extend past midnight. `Today` counts sends recorded here in the last 24 hours. The separate run cap can include earlier successful sends when you enable `Count history towards the cap`.",
+          "Select `Stop` and wait for `Stopped`. Check `Sending` and your provider’s history before retrying. Stopping cannot recall an offer already submitted.",
+          "On reopening, choose `Restore` if offered. Check the queue, limits and copy exclusions, then `Prepare` again. Restoring a workspace never starts the sender."
+        ]
       }
     ]
   },
@@ -122,36 +148,45 @@
     "id": "rolimons",
     "group": "Workflows",
     "title": "Use Limdex Market",
-    "intro": "The four tabs share Settings and pricing data. Each service has its own status. Switching tabs or hiding the window can leave a service running.",
+    "intro": "Build an ad and review two kinds of alerts with services stopped. Rolimon’s, RoUtility and Adurite are independent providers.",
+    "next": "catalog",
     "sections": [
       {
         "title": "Build an ad draft",
         "steps": [
-          "In `Ad Poster`, choose `Rolimons` or `RoUtility`. Each provider has its own ad list.",
-          "Fill `Offer` and `Request`. Check quantities, currency amounts and totals in the preview.",
-          "Save the loop with a name that identifies the provider and purpose. Use `Load` to review it later."
+          "In `Ad Poster`, confirm the status is `Stopped`. Choose `Rolimons` or `RoUtility`. Each provider has its own loop of ads.",
+          "Choose `Offer` to pick inventory items. Under `Request`, search for an item or choose a tag. Check quantities, currency and totals. Without inventory, use the example below.",
+          "Choose `Generate trade` to add a row to the loop. Enter a `Save name` and choose `Save`. Select the saved loop and choose `Load` to check it."
         ],
-        "note": "Stop the poster before experimenting. Edits to a running loop can affect the next post."
+        "shot": "ad-poster",
+        "note": "`Start poster` can publish ads from both enabled provider loops. Changing a running loop can affect the next post. Check both lists and `Ad Delay` first."
       },
       {
-        "title": "Narrow trade alerts",
-        "paragraphs": [
-          "In `Trade Alerts`, use `Inventory` to track items you own and `Wanted` to search the catalog for targets. Check the tracked counts. To limit the extra value, enable `Max extra value` and enter a percentage."
-        ]
-      },
-      {
-        "title": "Inspect marketplace listings",
-        "paragraphs": [
-          "Open `Adurite Deals`. Use `Item Selector` for manual targets or `Extension` for a staged catalog list. Check `Min value`, `Max value`, payment methods and the polling interval.",
-          "`Max rate` is the price per 1,000 units of value. For example, a $15 listing with 5,000 value has a rate of $3 per 1,000."
+        "title": "Set up trade alerts",
+        "steps": [
+          "Open `Trade Alerts`. Use `Inventory` to track requests for items you own. Use `Wanted` to track offers of items you want.",
+          "Check both lists. In the example, `Max extra value` of 50% allows up to 500 in extra value alongside a tracked item worth 1,000.",
+          "Leave `Start alerts` untouched while reviewing. Starting the service checks Rolimon’s trade listings and can send matches to the configured Discord channel."
         ],
-        "note": "An empty target list lets Deals scan all valued items that meet your criteria. To stop monitoring, use `Stop`."
+        "shot": "trade-alerts"
       },
       {
-        "title": "Leave services stopped during setup",
+        "title": "Check Adurite deals",
         "paragraphs": [
-          "`Discord Sender` manages messages, attachments and schedules. Check the applicable platform rules before using integrations. Discord prohibits automating normal user accounts.",
-          "Check each service’s status before leaving the app. If it is hidden in the Windows tray, use its tray menu to reopen it or choose `Quit`."
+          "In `Adurite Deals`, use `Item Selector` for manual targets or `Extension` for a [Catalog shortlist](docs-catalog.html#part-4). Confirm the selection count."
+        ],
+        "bullets": [
+          "With no targets, Deals scans valued items between `Min value` and `Max value`. Specific targets bypass this range and can use RAP when a value is missing.",
+          "Check `Payment methods` and `Max rate ($ per 1k value)`. A $15 listing for 5,000 value costs $3 per 1,000.",
+          "Set `Poll interval` in seconds. `Start deals` begins checking listings and can send alerts to Discord. Clearing targets broadens the search. `Stop` ends monitoring."
+        ],
+        "shot": "deals"
+      },
+      {
+        "title": "Keep services stopped",
+        "paragraphs": [
+          "A running service can continue while you switch tabs or hide Market. The Windows tray menu can start a service too. Choose `Show Limdex Market`, select `Stop` on each running tab and verify `Stopped` before `Quit`.",
+          "At `Resume services?`, choose `Keep stopped` during setup. `Resume` starts the listed services. Check provider rules before enabling automation. Discord prohibits automating normal user accounts, so leave `Discord Sender` off."
         ]
       }
     ]
@@ -160,72 +195,110 @@
     "id": "catalog",
     "group": "Workflows",
     "title": "Use Limdex Catalog",
-    "intro": "Copy or download a filtered list directly in Chrome. If you also use Limdex Market, you can pass the list and its filters to the desktop for review.",
+    "intro": "Filter Roblox limiteds in Chrome and save just the matching item IDs. You can finish the export without Windows, Market or a native helper.",
+    "next": "privacy",
     "sections": [
       {
-        "title": "Load the Chrome extension",
+        "title": "Load Catalog in Chrome",
         "steps": [
-          "Extract the Limdex Catalog ZIP. Keep the folder named `Rolimons Extension` in a stable location.",
-          "Open `chrome://extensions`, enable `Developer mode` and choose `Load unpacked`. Select the folder containing `manifest.json`.",
-          "Reload the Rolimons catalog page. Adjust a filter such as copies, owners or sellers. Open the extension popup to preview the matching IDs."
-        ]
-      },
-      {
-        "title": "Take the IDs with you",
-        "paragraphs": [
-          "Choose `New line`, `Tab` or `Custom` to format the preview. Use `Copy` for the clipboard or `Download` for a file. Both work without a native helper.",
-          "The popup’s `Drop Detection` settings control browser thresholds. Limdex Trades uses a separate tier file."
-        ]
-      },
-      {
-        "title": "Stage a list for Limdex Market",
-        "steps": [
-          "Place `Rolimons Extension` beside `Rolimons Ecosystem`. Open Limdex Market once to initialize its local configuration, then close it.",
-          "For this optional Windows integration, make sure Python 3 is installed. Review `install_host.bat` in the catalog folder. It registers a local Chrome native messaging helper in the Windows registry.",
-          "Run the installer with the catalog extension’s ID from `chrome://extensions`. Restart Chrome and reload the extension and catalog page.",
-          "Choose `Stage` in the popup. In Limdex Market, open `Adurite Deals`, then `Extension`. Review `Export details` before loading anything."
+          "Get the [Catalog ZIP](downloads.html#catalog) from the listed repository. Check the ZIP in your download folder with the PowerShell command below. On macOS use `shasum -a 256 rolimons-extension.zip`. On Linux use `sha256sum rolimons-extension.zip`. Compare all 64 characters with the release’s SHA-256, ignoring letter case. Stop if any differ.",
+          "Extract the ZIP. In `chrome://extensions`, enable `Developer mode`, choose `Load unpacked` and select the folder containing `manifest.json`. The listed ZIP calls it `Rolimons Extension`.",
+          "Reload `https://www.rolimons.com/catalog`. Open `Custom Filters` and set `Min Sellers` to 3. Keep that tab active and open Catalog from Chrome’s Extensions menu."
         ],
-        "note": "Staging saves a pending export. It leaves the active target list unchanged."
+        "commands": [
+          "(Get-FileHash -Algorithm SHA256 .\\rolimons-extension.zip).Hash"
+        ],
+        "shot": "filters"
       },
       {
-        "title": "Choose how to load it",
-        "bullets": [
-          "`Load staged items` uses the saved IDs from the browser preview.",
-          "`Load filters` reruns the filters against fresh catalog data. Check any criteria marked `Not evaluated` before trusting the results.",
-          "Manual targets must be cleared before loading an extension list. A later load replaces the previous extension selection. Record any list you want to keep first."
+        "title": "Export the matching IDs",
+        "steps": [
+          "Check the count and ID preview. If you see `No matching items.`, relax a filter, then reopen the popup.",
+          "Choose `New line`, `Tab` or `Custom`. Select `Copy` to put the IDs on your clipboard or `Download` to save a text file.",
+          "Paste into a text editor or open the downloaded file. Check the IDs and separator against the preview. You can stop here."
+        ],
+        "shot": "popup"
+      },
+      {
+        "title": "Stage a list for Market",
+        "paragraphs": [
+          "Use Python 3.12 on PATH and [build the current Catalog package](docs-source.html#part-3) for this optional Windows step. Extract it into `Rolimons Extension` beside `Rolimons Ecosystem` before loading it in Chrome. Moving the folder can change the extension ID. Check that `register_host.py` and `uninstall_host.bat` are present. The older v1.2.2 installer can register additional browsers and machine-wide locations. [Check permissions first](docs-privacy.html#part-4)."
+        ],
+        "steps": [
+          "Use `Load unpacked` for this copy, then [open Market once](docs-install.html#part-3) to create settings, stop its services and quit.",
+          "Copy Catalog’s extension ID from `chrome://extensions`. Review and run `install_host.bat` from `Rolimons Extension` and enter that ID. It registers a local program for Chrome under your Windows account.",
+          "Restart Chrome, reload the catalog page and open the popup. Choose `Stage` and check the staged count. This replaces the pending list and filters. The active targets stay unchanged."
         ]
+      },
+      {
+        "title": "Load the list in Market",
+        "paragraphs": [
+          "Open `Adurite Deals` → `Extension` with monitoring stopped. Use `Filter staged items` to find an expected item. Record any manual targets before using `Clear targets` in `Item Selector`."
+        ],
+        "bullets": [
+          "`Load staged items` replaces the selection with the saved IDs. Check the selected count under `Item Selector`.",
+          "`Load filters` asks Rolimon’s for current data and applies the results. Inspect any `Not evaluated` criteria. If there are no matches, Market keeps the previous selection."
+        ],
+        "note": "Loading sets the targets. `Start deals` begins monitoring. A running service can use changed targets on its next poll."
+      },
+      {
+        "title": "Reuse your filters",
+        "paragraphs": [
+          "On the catalog page, open `Configs`, enter a new name and select `Add`. Use `Load` to reapply it. `Save` updates an existing setup.",
+          "In the popup, open `Drop Detection settings`. Review the tiers and tolerance ranges, then use `Save thresholds`. The `Drop Detection` button on the catalog page toggles filtering. Trades uses a separate tier file."
+        ],
+        "shot": "drop-settings"
       }
     ]
   },
   {
     "id": "privacy",
     "group": "Maintenance",
-    "title": "Protect your account data",
-    "intro": "A desktop window runs locally, but the actions inside it can contact external services. Treat the app folder and its backups as private.",
+    "title": "Privacy and local data",
+    "intro": "Keep app folders, logs and backups private. Anyone who can read a saved session may be able to act as you.",
+    "next": "updates",
     "sections": [
       {
-        "title": "Understand where data goes",
+        "title": "Check where data goes",
         "bullets": [
-          "Installed Windows apps use `dist\\data`. Source installations use `data` in each project folder. These locations can contain unencrypted settings, account data, saved setups and activity records.",
-          "Catalog filters live in the browser. Staging an export copies item IDs and filter settings into Limdex Market’s local configuration.",
-          "Catalog lookups, price refreshes, inventory requests and preparation may use live providers. A dry run can still contact those services."
-        ]
-      },
-      {
-        "title": "Keep optional access off unless needed",
-        "paragraphs": [
-          "Credential Sync is separate from Limdex Catalog. Services and automatic sync start off. The optional helper can write sensitive session data to unencrypted desktop files.",
-          "Disabling sync prevents future transfers for that service after preferences are saved. It leaves earlier copies in the desktop app. If access may have been exposed, revoke the session with the provider."
+          "Trades and Market keep unencrypted settings in `data\\config.json` beside each executable or under the source folder. This can include cookies, keys, tokens and two-factor secrets. Caches, saves and `app.log` can identify people or items.",
+          "Trades can request Roblox inventory, account information and thumbnails, Rolimon’s prices, owners and profiles, and RoUtility values and rankings. Sending can submit trades to Roblox and report progress to Discord.",
+          "Market can request inventory from Roblox, read listings and post ads through Rolimon’s or RoUtility, and poll Adurite. Configured Discord features can transmit alerts, messages and attachments.",
+          "Current Catalog builds use `activeTab` to check the selected tab, `storage` for thresholds and `nativeMessaging` for optional staging. Scripts run on Rolimon’s catalog, deals and player pages. The site can read locally saved filters and IDs.",
+          "These guides use local search and save the color theme in your browser when allowed. Opening a GitHub link contacts GitHub."
         ],
-        "note": "Never send cookies, API keys, two-factor secrets, webhooks or configuration files to anyone offering support."
+        "note": "Desktop startup, preparation and dry runs can contact providers. Use the offline screenshots for a network-free walkthrough."
       },
       {
-        "title": "Report an issue safely",
+        "title": "Understand Credential Sync",
+        "paragraphs": [
+          "Credential Sync is a separate Chrome extension in the Trades source and the v0.1.2 release’s `extension` folder. It requests cookie access, storage and native messaging. Services and `Sync automatically` start off.",
+          "`Save preferences` requests access to selected sites. `Sync now` copies sessions. Automatic sync can run at Chrome startup and when sessions change."
+        ],
+        "bullets": [
+          "Roblox sync contacts Roblox for the account ID. The local helper can save the ID and session cookie in both apps.",
+          "Rolimon’s session data goes to Trades. Its verification cookie can also go to Market.",
+          "RoUtility’s secure HTTP-only session cookies, excluding Cloudflare, go into Market’s `routility-session.json`. Adurite cookies, including clearance cookies, go into Market’s configuration."
+        ],
+        "note": "Chrome extension storage keeps preferences and sync status. The helper can write to both packaged and source configurations. It leaves two-factor secrets and Cloud API keys unchanged."
+      },
+      {
+        "title": "Report a problem safely",
         "steps": [
-          "Record the app version and the exact action that failed. Reproduce it with sample data if possible.",
-          "Remove account names, paths, inventory details, recipient lists and credentials from any screenshot or error excerpt.",
-          "Report security issues privately to the repository owner. If a secret was posted, revoke or rotate it immediately. Removing a post alone cannot invalidate it."
+          "If a session or key may be exposed, revoke it with the provider or rotate it immediately. Deleting a post leaves existing copies usable.",
+          "Reproduce the issue with sample data. Record the version, action and result. Remove names, IDs, local paths, inventories and credentials from the report.",
+          "Check the repository’s `SECURITY.md`. Use `Security` → `Report a vulnerability` if available, or an established private channel. Never attach settings, session values or full logs."
         ]
+      },
+      {
+        "title": "Revoke access and uninstall",
+        "steps": [
+          "Turn off `Sync automatically`, uncheck services and choose `Save preferences`. Check Chrome’s site access. These changes stop future transfers and leave existing files intact.",
+          "At `chrome://extensions`, remove the relevant extension. If you installed a helper, close Chrome and run the matching `uninstall_host.bat` where supplied before removing its folder.",
+          "Quit the apps. Revoke old sessions at the provider and remove saved credentials from every installation and backup. Remember Market’s separate RoUtility session file.",
+          "Back up what you need before removing an extracted folder. Check downloaded exports, host logs and staged data separately. Clearing Rolimon’s site data erases saved filters and can sign you out."
+        ],
+        "note": "Catalog v1.2.2 requests broader `tabs` access. Its installer and the Trades v0.1.2 helper could register other browsers and system-wide hosts. The current uninstaller covers only its own Chrome registration for this user. [Review older registrations](docs-architecture.html#part-4) separately."
       }
     ]
   },
@@ -233,31 +306,32 @@
     "id": "updates",
     "group": "Maintenance",
     "title": "Update or roll back",
-    "intro": "Keep the previous version intact while checking a new release. Pair each app with its own data and keep a private backup you can restore.",
+    "intro": "Test the new version in its own folder. Keep the working version and its data together until you’ve checked the replacement.",
+    "next": "troubleshooting",
     "sections": [
       {
-        "title": "Save the current setup",
+        "title": "Back up the current setup",
         "steps": [
-          "Stop running services and close the apps. Check the Windows tray for hidden windows. Pause optional browser integrations while changing files.",
-          "Back up each app’s `dist\\data` folder separately in a protected location. For source installations, back up the project’s `data` folder instead.",
-          "Keep the current package and its `BUILD_INFO.json`. Record which version each backup belongs to."
+          "Disable optional browser helpers. Stop all services and senders. Quit both apps and check the Windows tray.",
+          "Copy each app’s entire `dist\\data` folder to a private backup. For source installs, copy `data` from that project. Keep separate backups for each app and version.",
+          "Keep the old ZIP, checksum, build metadata and installation. Confirm the backup contains `config.json`, saved setups and any custom `Values.txt`. Protect it like a password."
         ]
       },
       {
         "title": "Test the replacement",
         "steps": [
-          "Verify the new ZIP against its release checksum. Extract it into a fresh parent directory and keep the expected component folder names.",
-          "Read the release notes before reusing settings. If the version supports the previous data format, copy the backed-up data to the corresponding app’s data folder while the app is closed.",
-          "Open the updated app. Inspect saved setups, tier files, the selected provider and run limits. Recheck any copy exclusions before preparing a trade."
-        ],
-        "note": "Mixing executables and `_internal` folders from different releases can break startup."
+          "[Verify the ZIP](docs-install.html#part-1) and extract the whole package in a fresh parent folder. Keep the component names. Mixing an executable with another build’s `_internal` can prevent startup.",
+          "Open it once with blank settings, confirm it starts, then quit. Read the release notes for compatibility. If supported, replace the new app’s blank data folder with a copy of its matching backup.",
+          "Reopen the app with services stopped. Check saved setups, provider, limits and tier file. Reapply Trades copy exclusions. Restoring a queue requires fresh preparation."
+        ]
       },
       {
-        "title": "Check Chrome and recover if needed",
+        "title": "Check Chrome and recover",
         "paragraphs": [
-          "If you moved the catalog folder, verify the unpacked extension path and ID in `chrome://extensions`. The optional desktop registration depends on both. Recheck it before staging items.",
-          "To roll back, close the new app and reopen the previous installation with its original data. Keep the newer files separate until you understand the failure."
-        ]
+          "Record Catalog’s filters and export important IDs. Check the unpacked folder and extension ID at `chrome://extensions`. After an update, choose `Reload`, refresh the catalog page and [test an export](docs-catalog.html#part-2). Recheck site permissions before enabling helpers.",
+          "If anything is missing, close the new version and open the previous installation with its matching backup. Confirm your saved setup loads. Check for trades or posts already submitted since the backup before restarting services."
+        ],
+        "note": "Moving a helper or changing its extension ID requires registration again. Remove its old registration first. Keep Credential Sync off until you have checked both app folders."
       }
     ]
   },
@@ -265,41 +339,44 @@
     "id": "troubleshooting",
     "group": "Maintenance",
     "title": "Troubleshooting",
-    "intro": "Start with the symptom you can see. Keep services stopped while you check settings, and preserve a private copy of any affected data.",
+    "intro": "Find the symptom, try one change at a time and check the result with services stopped.",
+    "next": "start",
     "sections": [
       {
-        "title": "The desktop window won’t open",
-        "bullets": [
-          "Make sure the ZIP was fully extracted and `_internal` is beside the executable. Verify the package checksum if any files are missing.",
-          "Check whether the app is already running, including in the Windows tray. Limdex Trades uses local port `5000` and Limdex Market uses `5100`. Close any known duplicate before retrying.",
-          "For an unreadable configuration, back up the current data folder and restore a known-good configuration from the matching version. Avoid deleting the only copy."
+        "title": "The app won’t open",
+        "paragraphs": [
+          "Check the Windows tray and close any duplicate instance. Trades uses local port `5000` and Market uses `5100`. Leave unfamiliar processes alone.",
+          "[Verify the archive](docs-install.html#part-1) and extract it again in an empty folder. Confirm `_internal` sits beside the executable. The expected result is one app window where `Settings` opens.",
+          "If settings are unfamiliar or unreadable, quit. Check for nearby legacy scripts or source data. [Restore a matching backup](docs-updates.html#part-3) and check the version and account before continuing."
         ]
       },
       {
         "title": "Inventory is empty or prices are stale",
-        "paragraphs": [
-          "Check the selected account, the availability of tradable items and the provider status. Use `Refresh` after correcting a problem. `Retry Routility` requests a new pricing catalog. Wait for a successful refresh before relying on those prices.",
-          "For a drop detection warning, check the Limdex Trades installation’s `data\\Values.txt`. Review generation warnings before counting on the filter."
+        "bullets": [
+          "Blank settings can mean an empty inventory. Check `Roblox ID` in Trades or `Roblox Player ID` in Market. With authorized access, choose `Refresh` and look for familiar items.",
+          "For a RoUtility error in Trades, check provider availability and select `Retry Routility`. Wait until prices appear without warnings.",
+          "For drop detection warnings, check the [tier file](docs-install.html#part-3) beside this installation. Review it, restart Trades and regenerate. Confirm the warning has cleared."
         ]
       },
       {
         "title": "Chrome shows no IDs or Stage fails",
         "bullets": [
-          "Reload the Rolimons catalog page after loading or updating the extension. Keep that tab active while opening the popup. Try removing one restrictive filter.",
-          "If `Copy` works but `Stage` fails, check Python 3, the catalog helper’s registration and the assigned Chrome extension ID.",
-          "If the app reports `Nothing staged`, check the sibling folder names and the installation you launched. Open that app once, then stage a new list and inspect `Adurite Deals` → `Extension`."
+          "Reload the Rolimon’s catalog tab, loosen one limit and reopen the popup while that tab is active. Look for an ID count and a working `Copy` button.",
+          "If `Copy` works but `Stage` fails, check Python, the Chrome extension ID and [helper registration](docs-catalog.html#part-3). Restart Chrome. A successful attempt reports the staged count.",
+          "For `Nothing staged`, check the [sibling folder names](docs-install.html#part-2). Open Market once, quit and stage again. Reopen Market and look for matching items in `Adurite Deals` → `Extension`."
         ]
       },
       {
-        "title": "The loaded targets look different",
+        "title": "Loaded targets differ from the export",
         "paragraphs": [
-          "`Load filters` can return new results when prices or catalog data change. Review unavailable filters and use `Load staged items` for the original exported IDs. If manual targets block the load, record them before clearing them."
+          "`Load filters` reruns the criteria on current data. Look for `Not evaluated`. To recover the saved IDs, stop Deals, record and clear manual targets, then choose `Load staged items`. Check the selected count in `Item Selector`."
         ]
       },
       {
         "title": "A restored queue has no matches",
         "paragraphs": [
-          "A recovered queue needs fresh preparation. Confirm the offered copies, limits and availability first. A change to copy exclusions can also clear prepared matches."
+          "Restore brings back the proposals. Recheck the offered copies, quantities, recipient limits and ownership, then choose `Prepare`. A countdown means the app is waiting for quota. When `Prepared` appears, open `Users` to check the ranked matches.",
+          "If a provider keeps failing, pause and try again later. If you still need help, [report the problem privately](docs-privacy.html#part-3) with a sanitized example."
         ]
       }
     ]
@@ -307,67 +384,115 @@
   {
     "id": "architecture",
     "group": "Development",
-    "title": "How the components connect",
-    "intro": "Two independent Python desktop processes serve their own interfaces. Chrome can pass catalog data to Limdex Market through a separate native helper.",
+    "title": "How the apps connect",
+    "intro": "Follow a proposal, catalog export or optional browser session from its source to the files each component owns.",
+    "next": "source",
     "sections": [
       {
         "title": "Desktop processes",
         "paragraphs": [
-          "Each `main.py` starts Flask on `127.0.0.1` and displays the interface in pywebview. Limdex Trades listens on port `5000` and Limdex Market on `5100`. Keep these interfaces local."
+          "Each `main.py` starts a Flask server on `127.0.0.1` and opens a pywebview window. Trades uses port `5000` and Market uses `5100`. Keep both interfaces local."
         ],
         "bullets": [
-          "Limdex Trades uses `finders/` for proposal generation, `gate/` for copy exclusions and `executor/` for owner matching and sending. The UI and routes live under `webui/`.",
-          "Limdex Market uses `services/` for its poster, alerts, deals and Discord tools. Its `core/` holds settings and provider helpers.",
-          "Each app has its own `data\\config.json` under its runtime root. Some packaged installations migrate existing source data on first launch. Keep unrelated installations in separate parent folders."
+          "Each process reads `data\\config.json` relative to its executable or source root. A packaged app in `dist` can import newer files or missing settings from its parent’s `data` folder on first migration.",
+          "Market’s `services` package runs posting, trade alerts, marketplace checks and message scheduling. The configuration holds provider loops and selections. Local files also hold saved setups, attachments and posting history."
         ]
       },
       {
-        "title": "Item IDs and individual copies",
+        "title": "Items, copies and proposals",
         "paragraphs": [
-          "A catalog item ID identifies the item shared by every owner. A collectible instance ID identifies one owned copy. A serial number helps a person recognize that copy. The copy filter in Limdex Trades uses the instance ID to distinguish two copies with the same catalog ID.",
-          "A proposal records the offered and requested assets, quantities and actual Robux. The Review price source controls how those assets are valued on screen."
+          "An asset ID identifies an item. A collectible instance ID identifies an owned copy. The serial helps a trader recognize it. The `gate` module excludes copies by instance ID for the current session.",
+          "Trades builds proposals in `finders` and matches owners in `executor`. A recipe combines offered and requested IDs, quantities and Robux. Changing display prices leaves the recipe intact.",
+          "`workspace.json` can restore proposals and the queue. Prepared matches and exclusions stay in memory. `sent_trades.json` records outcomes and `trade_log.json` tracks successful sends for the rolling limit."
         ]
       },
       {
         "title": "Catalog exports",
         "paragraphs": [
-          "`content.js` runs on the catalog page. `bridge.js` connects the page to the extension, and `popup.js` presents the export preview.",
-          "On `Stage`, Chrome starts `rolimons_sync_host.py` through native messaging. The helper writes a pending export under `adurite.pending_app_export` in Limdex Market’s configuration. The app applies it only after a load action."
-        ],
-        "note": "The optional Credential Sync helper is a separate integration. The catalog export path does not require it."
+          "`content.js` reads catalog data in the page. `bridge.js` passes matching IDs and a filter snapshot to `popup.js`. Clipboard and text exports contain just the separated IDs.",
+          "For `Stage`, Chrome sends length-prefixed JSON to `rolimons_sync_host.py` via `rolimons_sync`. The helper stores `ids`, `saved_at` and optional `filters` under `adurite.pending_app_export` in Market’s configuration.",
+          "A successful [load](docs-catalog.html#part-4) replaces `snipe_item_ids` and `ext_loaded_ids`. It sets the list to watch on the next poll. The service starts separately."
+        ]
+      },
+      {
+        "title": "Optional session access",
+        "paragraphs": [
+          "Credential Sync uses a different host, `unified_cred_sync`. Its worker checks the selected service and granted site access. `extension\\native_host.py` merges session values into the relevant app files.",
+          "Both native helpers can write to source and packaged locations when both exist. Keep installations separate and review [permissions and removal](docs-privacy.html#part-2).",
+          "Current installers register one Chrome host per helper under your Windows account. For a legacy install, check `NativeMessagingHosts` entries for the exact host name in Chrome, Chromium, Edge and Brave. Check both user and machine registrations. Remove only entries pointing to the retired manifest. Ask an administrator about system-wide entries."
+        ]
       }
     ]
   },
   {
     "id": "source",
     "group": "Development",
-    "title": "Run from source",
-    "intro": "Use Windows, Python 3.12 and a separate virtual environment for each desktop project. Run these commands in PowerShell from the appropriate app folder.",
+    "title": "Build and test from source",
+    "intro": "Use clean checkouts and synthetic settings. These PowerShell commands assume Windows x64, Python 3.12 on PATH, Git and Node.js 22 or later.",
+    "next": "architecture",
     "sections": [
       {
-        "title": "Prepare each project",
-        "steps": [
-          "Check out the components you need into sibling folders named `Trade Bot Ecosystem`, `Rolimons Ecosystem` and `Rolimons Extension` for native discovery.",
-          "From a desktop app’s folder, run `py -3.12 -m venv .venv`.",
-          "Install the pinned packages with `.\\.venv\\Scripts\\python.exe -m pip install -r requirements.lock.txt`.",
-          "For Limdex Trades only, create `data` if needed. Review `resources\\Values.txt` and copy it to `data\\Values.txt` unless you already have a custom table.",
-          "To open the desktop interface, run `.\\.venv\\Scripts\\python.exe main.py`. Production startup can contact providers."
-        ]
-      },
-      {
-        "title": "Run the desktop checks",
-        "steps": [
-          "Use a clean checkout with no private configuration. Install Node.js for the JavaScript checks.",
-          "Run `.\\.venv\\Scripts\\python.exe -m pip install -r requirements-dev.txt` and `.\\.venv\\Scripts\\python.exe -m playwright install chromium`. Dependency installation needs network access.",
-          "Run `.\\.venv\\Scripts\\python.exe tools\\run_checks.py`. Review failures, skipped checks and the external network attempt count."
-        ],
-        "note": "The runner creates a disposable project copy and blocks external Python TCP and native curl HTTP calls. It allows local connections. These checks do not verify live sends."
-      },
-      {
-        "title": "Check the catalog extension",
+        "title": "Find a source revision",
         "paragraphs": [
-          "In `Rolimons Extension`, run `node --test test/ux_proposals.test.js` for the browser logic and `py -3.12 -m unittest discover -s test` for native staging. Use `python tools/package_extension.py` to build the extension archive."
+          "Clone the project with repository access. Check out the exact release tag. Compare `git rev-parse HEAD` with `source_commit` in the listed ZIP’s `BUILD_INFO.json` and confirm the tag in the release record. The default branch can move.",
+          "For that tag’s build, use the instructions included with it. Use a separate clean checkout of the current source for the commands below. Older tags lack some checks and package metadata."
+        ],
+        "bullets": [
+          "[Trades source](https://github.com/limdexapp/trade-bot-ecosystem) and [Trades history](https://github.com/limdexapp/trade-bot-ecosystem/commits/main/)",
+          "[Market source](https://github.com/limdexapp/rolimons-app) and [Market history](https://github.com/limdexapp/rolimons-app/commits/main/)",
+          "[Catalog source](https://github.com/limdexapp/rolimons-extension) and [Catalog history](https://github.com/limdexapp/rolimons-extension/commits/main/)",
+          "[Site source](https://github.com/limdexapp/trading-ecosystem) and [site history](https://github.com/limdexapp/trading-ecosystem/commits/main/)"
+        ],
+        "commands": [
+          "git status --short\ngit rev-parse HEAD\ngit log -1 --oneline"
+        ],
+        "note": "Native integrations expect sibling folders named `Trade Bot Ecosystem`, `Rolimons Ecosystem` and `Rolimons Extension`. Test away from installed apps."
+      },
+      {
+        "title": "Run desktop checks",
+        "paragraphs": [
+          "Start in a separate PowerShell session for each app. Verify Python reports 3.12. Dependency and Chromium installs need network access. Use the last command only in Market with both sibling checkouts."
+        ],
+        "commands": [
+          "python --version\npython -m venv .venv\n.\\.venv\\Scripts\\Activate.ps1",
+          "python -m pip install -r requirements-dev.txt\npython -m pip check\npython -m playwright install chromium",
+          "python tools/run_checks.py",
+          "# Market with Trades and Catalog siblings\npython tools/run_checks.py --siblings"
+        ],
+        "note": "The runner uses a disposable copy and blocks external Python socket and native curl requests. Check for skips and blocked attempts. The `--siblings` option checks the shared renderer and Catalog filters."
+      },
+      {
+        "title": "Check and package Catalog",
+        "paragraphs": [
+          "Run both suites in a clean Catalog checkout. The packager includes only approved files. Check `build\\rolimons-extension.zip` against its `.sha256` file before [loading it in Chrome](docs-catalog.html#part-1)."
+        ],
+        "commands": [
+          "node --test test/ux_proposals.test.js\npython -m unittest discover -s test",
+          "python tools/package_extension.py"
         ]
+      },
+      {
+        "title": "Build a Windows package",
+        "paragraphs": [
+          "Start in a fresh, clean Git checkout. Close running copies. Build in a separate environment, then run only the preparation command for your app."
+        ],
+        "commands": [
+          "python -m venv .venv\n.\\.venv\\Scripts\\Activate.ps1\npython -m pip install -r requirements.lock.txt\npython -m pip check\n.\\build.bat",
+          "# Trades only\npython tools/prepare_release.py --exe UnifiedApp.exe",
+          "# Market only\npython tools/prepare_release.py --exe RolimonsApp.exe"
+        ],
+        "note": "Check the executable, `_internal` and notices in `dist`. Keep runtime data out. Find the ZIP in `build\\release`. Compare its digest to the matching `.sha256` file and its `BUILD.json` commit to the checkout. Local builds can differ from the listed releases."
+      },
+      {
+        "title": "Build the site and contribute",
+        "paragraphs": [
+          "From the site repository root, run these checks and open `site\\dist\\index.html`. Include the root `LICENSE` alongside `site` in source archives. The brand check looks for siblings named by repository slug first, then the native integration names."
+        ],
+        "commands": [
+          "python -m unittest discover -s site\npython site/build.py\nGet-ChildItem site/dist/*.js | ForEach-Object { node --check $_.FullName }",
+          "python tools/sync_brand.py"
+        ],
+        "note": "Read `CONTRIBUTING.md` and the attribution notes. Include a repeatable fixture and test results. Use [private reporting](docs-privacy.html#part-3) for security concerns."
       }
     ]
   }

@@ -1,4 +1,5 @@
 """Offline link and release checks. Run from the site folder."""
+import json
 import re
 import tempfile
 import unittest
@@ -16,7 +17,8 @@ class Document(HTMLParser):
         self.ids = []
         self.links = []
         self.headings = []
-        self.feed(file.read_text(encoding="utf8"))
+        self.html = file.read_text(encoding="utf8")
+        self.feed(self.html)
         self.close()
 
     def handle_starttag(self, tag, attrs):
@@ -27,7 +29,7 @@ class Document(HTMLParser):
             self.headings.append(tag)
         if tag == "img" and not {"alt", "height", "width"}.issubset(attrs):
             raise ValueError("Image needs a description and dimensions")
-        for key in ("src", "href"):
+        for key in ("src", "href", "srcset"):
             if key in attrs:
                 self.links.append(urlsplit(attrs[key]))
 
@@ -83,6 +85,65 @@ class SiteTests(unittest.TestCase):
             self.assertTrue(release["filename"].endswith(".zip"))
             href = build.GITHUB + product["repo"] + "/releases/tag/" + release["version"]
             self.assertIn(href, [link.geturl() for link in self.pages["downloads.html"].links])
+
+
+    def test_output_is_replaced_and_unreferenced_assets_are_omitted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "dist"
+            output.mkdir()
+            (output / "obsolete.html").touch()
+            with patch.object(build, "OUTPUT", output):
+                build.build()
+            self.assertFalse((output / "obsolete.html").exists())
+            referenced = {link.path for page in self.pages.values() for link in page.links}
+            for asset in (output / "assets").iterdir():
+                if asset.name != "OFL.txt":
+                    self.assertIn("assets/" + asset.name, referenced)
+
+    def test_guide_search_and_section_links_agree(self):
+        script = (self.dist / "search.js").read_text(encoding="utf8")
+        index = json.loads(script.partition("=")[2].strip().removesuffix(";"))
+        anchors = {name + "#" + anchor for name, doc in self.pages.items()
+                   if name.startswith("docs") for anchor in doc.ids if anchor.startswith("part-")}
+        self.assertEqual(anchors, {row[0] for row in index})
+        self.assertEqual(len(anchors), len(index))
+        self.assertTrue(all(text and "](" not in text for _, _, _, text in index))
+
+    def test_unique_titles_and_no_external_assets(self):
+        titles = set()
+        for page in self.pages.values():
+            title, = re.findall(r"<title>(.*?)</title>", page.html)
+            self.assertIn("Limdex", title)
+            titles.add(title)
+            self.assertNotRegex(page.html, r'(src|srcset)="(https?:)?//')
+        self.assertEqual(len(titles), len(self.pages))
+        self.assertEqual(len(self.pages), 15)
+
+    def test_release_digests_and_integrity_commands(self):
+        html = self.pages["downloads.html"].html
+        for release in build.RELEASES.values():
+            self.assertIn(release["sha256"], html)
+            self.assertIn("Get-FileHash -Algorithm SHA256 .\\" + release["filename"], html)
+
+    def test_every_capture_has_a_static_alternative(self):
+        combined = "".join(page.html for page in self.pages.values())
+        for stem, data in build.IMAGES.items():
+            self.assertTrue(data["caption"])
+            self.assertIn(f'href="assets/{stem}.webp"', combined)
+            self.assertIn(f'src="assets/{stem}-detail.webp"', combined)
+            if "phone" in data:
+                self.assertIn(f'srcset="assets/{stem}-phone.webp"', combined)
+        for key, (first, second, *_) in build.DEMOS.items():
+            html = build.demo(key)
+            self.assertIn(first + ".webp", html)
+            self.assertIn(second + ".webp", html)
+            self.assertIn("Play demo", html)
+
+    def test_inline_text_escapes_markup_and_limits_destinations(self):
+        self.assertEqual(build.inline("<b>&"), "&lt;b&gt;&amp;")
+        for destination in ["javascript:alert", "//invalid.example", "../private.html"]:
+            with self.assertRaises(ValueError):
+                build.inline(f"[link]({destination})")
 
 
 if __name__ == "__main__":

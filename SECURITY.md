@@ -1,15 +1,15 @@
-# Security and private data
+# Report a security concern
 
-Do not commit runtime configuration, browser cookies, API keys, TOTP
-secrets, Discord credentials, webhooks, account inventories, recipient
-lists or application logs. Runtime folders are excluded by .gitignore.
+Use the repository’s **Security** tab and **Report a vulnerability** if available. Otherwise contact the maintainer through an established private channel. If neither is available, wait for a private channel. Do not put sensitive details in issues, discussions or pull requests.
 
-Run tests in disposable copies with blank configuration. Dry-run trading
-is not an offline mode: production startup and preparation can still
-contact external services. Screenshot fixtures use simulated responses.
+Include the affected version or commit, platform, observed impact and steps using synthetic data. Remove account names, file paths, tokens, private URLs and metadata from images. Never attach settings, session files, raw logs, real trades or recipient lists. If access may have leaked, stop affected services, revoke sessions and rotate the exposed secrets at their providers. Deleting a file leaves earlier copies intact.
 
-If a credential has been uploaded, revoke or rotate it. Deleting the
-current file does not remove it from existing Git history.
+## Limdex data boundaries
 
-Report security concerns privately to the repository owner. Do not post
-credentials or personal account data in issues or pull requests.
+The static guides use local files for images, search and examples. The site may save the theme in browser storage. External GitHub links leave the site when followed. For an offline review, open the generated pages with external requests blocked.
+
+Application startup can contact providers. A dry run does not guarantee network isolation. Check each component’s security policy before using live data. Local settings, logs, backups and optional native helpers can expose sessions. Catalog stages IDs and filters. Credential Sync can copy browser sessions to unencrypted desktop files.
+
+## Testing and releases
+
+Use disposable copies with blank settings, mock responses and external traffic blocked from startup. Treat executable files from forks as independent builds. Confirm the project owner, repository, release tag and ZIP digest through the official project links. A matching hash alone cannot identify a publisher.

@@ -1,7 +1,16 @@
-# Setup
+# Set up one tool
 
-Clone the components into sibling folders. These names are used by native-host
-discovery; the GitHub slugs differ from the expected local folder names.
+Start with the [verified release links](../README.md#verify-and-install). Choose one package for your platform. Use **Extract All** in an empty writable folder. Never merge an update into a running installation. The listed private releases include their own product folders.
+
+- Open `Trade Bot Ecosystem\dist\UnifiedApp.exe` for Windows trade review.
+- Open `Rolimons Ecosystem\dist\RolimonsApp.exe` for Windows ads and alerts.
+- For Catalog, open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select `Rolimons Extension` containing `manifest.json`. Reload the Rolimon’s catalog. Check the extension's ID preview, then choose **Copy** or **Download**.
+
+Keep the desktop runtime folder `_internal` beside its executable. Startup can contact providers. Start with blank settings and keep services stopped. Check **Settings** before adding account details. Back up the installation’s `data` folder privately with the app closed.
+
+## Source checkouts
+
+With repository access, clone the components you need. The optional native helpers rely on these sibling names. For a flat ZIP from current source, create the corresponding product folder and extract Windows files under `dist` or Chrome files directly into `Rolimons Extension`.
 
 ```powershell
 git clone https://github.com/limdexapp/rolimons-app.git "Rolimons Ecosystem"
@@ -9,27 +18,10 @@ git clone https://github.com/limdexapp/trade-bot-ecosystem.git "Trade Bot Ecosys
 git clone https://github.com/limdexapp/rolimons-extension.git "Rolimons Extension"
 ```
 
-Use Windows and Python 3.12 for the desktop apps. Inside each app folder,
-create its own virtual environment, install its lockfile, then run `main.py`:
+Use each component README for setup and tests. Use separate Python 3.12 environments. Trades uses loopback port 5000 and Market uses 5100. Keep both local.
 
-```powershell
-cd "Rolimons Ecosystem"
-py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.lock.txt
-python main.py
-```
+## Optional helpers
 
-Repeat in `Trade Bot Ecosystem` with a separate environment. Limdex Market uses
-loopback port 5100 and Limdex Trades uses port 5000. Configure your own accounts in
-Settings. No credentials, caches or past account data are included.
+Catalog can stage IDs and filters for Market. Credential Sync is a separate extension in Trades source and the earlier v0.1.2 ZIP. It can copy sensitive browser sessions into local settings. Leave both helpers uninstalled for the first walkthrough.
 
-See each desktop repository's `docs/setup.md` for packaging and isolated
-checks. Executable builds need their companion `_internal` folder.
-
-Load `Rolimons Extension` unpacked in Chrome. Follow its README to register the
-optional catalog export native host with your assigned extension ID.
-Limdex Trades includes a separate optional helper, Limdex Credential Sync,
-in its `extension/` folder.
-
-Each component links its current Actions checks and setup requirements.
+[Build the local guides](../site/README.md) for permissions, updates, troubleshooting and removal.

@@ -1,70 +1,234 @@
+"use strict";
 const select = (selector) => document.querySelector(selector);
+const all = (selector) => [...document.querySelectorAll(selector)];
 const theme = select("#theme");
+function describeTheme() {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  theme.setAttribute("aria-label", "Switch to " + next + " theme");
+}
 theme.onclick = () => {
   const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   setTheme(next);
-  try { localStorage.setItem("trading-theme", next); } catch { /* Private mode. */ }
+  describeTheme();
+  try { localStorage.setItem("trading-theme", next); } catch { /* Storage is optional. */ }
 };
+window.addEventListener("pageshow", () => {
+  try {
+    const saved = localStorage.getItem("trading-theme");
+    if (["light", "dark"].includes(saved)) setTheme(saved);
+  } catch { /* Keep the current preference. */ }
+  describeTheme();
+});
+describeTheme();
 
-const products = select(".products");
 const menu = select("#mobile");
+const navigation = select("#navigation");
 function toggle(button, open) {
   button.setAttribute("aria-expanded", String(open));
   document.getElementById(button.getAttribute("aria-controls")).classList.toggle("open", open);
 }
 menu.onclick = () => {
-  const opened = menu.getAttribute("aria-expanded") !== "true";
-  toggle(menu, opened);
-  if (opened) select(".products summary").focus();
+  const open = menu.getAttribute("aria-expanded") !== "true";
+  toggle(menu, open);
+  if (open) {
+    const browse = select("#browse");
+    if (browse) toggle(browse, false);
+    navigation.querySelector("a").focus();
+  }
 };
 function closeOutside(event) {
-  if (!products.contains(event.target)) products.open = false;
-  if (!event.target.closest("header")) toggle(menu, false);
+  if (!navigation.contains(event.target) && !menu.contains(event.target)) toggle(menu, false);
 }
 document.addEventListener("click", closeOutside);
 document.addEventListener("focusin", closeOutside);
-document.addEventListener("keydown", (event) => {
-  if (event.key !== "Escape") return;
-  if (products.open) {
-    products.open = false;
-    select("summary").focus();
-  } else if (menu.getAttribute("aria-expanded") === "true") {
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && navigation.classList.contains("open")) {
+    event.preventDefault();
     toggle(menu, false);
     menu.focus();
   }
 });
+// Keep keyboard order aligned with the visible controls at both breakpoints.
+const narrow = matchMedia("(max-width:760px)");
+function alignMenu() {
+  toggle(menu, false);
+  if (narrow.matches) menu.parentNode.append(menu, navigation);
+  else theme.before(menu, navigation);
+}
+narrow.addEventListener("change", alignMenu);
+alignMenu();
+window.addEventListener("pageshow", () => toggle(menu, false));
 
-const copies = select("fieldset");
-if (copies) {
-  const refresh = () => {
-    let available = 0;
-    for (const box of copies.querySelectorAll("input")) {
-      box.nextElementSibling.textContent = box.checked ? "Protected" : "Eligible";
-      if (!box.checked) available++;
+// Preserve the selected workflow when returning from a product or guide.
+const tabs = all('[role="tab"]');
+if (tabs.length) {
+  const tablist = select('[role="tablist"]');
+  const vertical = matchMedia("(min-width:901px)");
+  const orient = () => tablist.setAttribute("aria-orientation", vertical.matches ? "vertical" : "horizontal");
+  vertical.addEventListener("change", orient);
+  orient();
+  function show(tab) {
+    for (const item of tabs) {
+      const current = item === tab;
+      item.tabIndex = current ? 0 : -1;
+      item.setAttribute("aria-selected", String(current));
+      document.getElementById(item.getAttribute("aria-controls")).hidden = !current;
     }
-    select("output").textContent = available + (available === 1
-      ? " copy eligible for trade" : " copies eligible for trade");
-  };
-  copies.onchange = refresh;
-  window.addEventListener("pageshow", refresh);
-  refresh();
+  }
+  function restore() {
+    show(tabs.find(tab => "#" + tab.id === location.hash) || tabs[0]);
+  }
+  for (const [index, item] of tabs.entries()) {
+    item.onclick = () => {
+      show(item);
+      history.replaceState(null, "", "#" + item.id);
+    };
+    item.onkeydown = event => {
+      const offsets = { ArrowRight: 1, ArrowDown: 1, ArrowUp: -1, ArrowLeft: -1 };
+      const n = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 :
+        (index + offsets[event.key] + tabs.length) % tabs.length;
+      if (tabs[n]) {
+        event.preventDefault();
+        tabs[n].focus();
+        tabs[n].click();
+      }
+    };
+  }
+  window.addEventListener("pageshow", restore);
+  window.addEventListener("hashchange", restore);
+  restore();
 }
 
-const search = select(".search input");
+const reduceMotion = matchMedia("(prefers-reduced-motion:reduce)");
+for (const demo of all(".demo")) {
+  const frames = [...demo.querySelectorAll(".frame")];
+  const change = demo.querySelector(".change");
+  const play = demo.querySelector(".play");
+  const labels = change.dataset.labels.split("|");
+  let timer, index = 0;
+  function show(step) {
+    index = step;
+    frames.forEach((frame, i) => { frame.hidden = i !== step; });
+    change.textContent = labels[step];
+  }
+  function stop() {
+    clearTimeout(timer);
+    timer = null;
+    play.textContent = index ? "Replay demo" : "Play demo";
+  }
+  change.onclick = () => { show(1 - index); stop(); };
+  play.onclick = () => {
+    if (timer) return stop();
+    if (reduceMotion.matches) return;
+    show(0);
+    play.textContent = "Pause demo";
+    timer = setTimeout(() => { show(1); stop(); }, 2400);
+  };
+  demo.querySelectorAll(".shot").forEach(shot => shot.addEventListener("click", stop));
+  reduceMotion.addEventListener("change", stop);
+  window.addEventListener("pagehide", stop);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
+}
+
+// Anchor destinations remain usable if the dialog API is unavailable.
+const viewer = select("#viewer");
+if (viewer.showModal) {
+  const zoom = select("#zoom");
+  const canvas = select(".canvas");
+  function actual(on) {
+    zoom.setAttribute("aria-pressed", String(on));
+    zoom.textContent = on ? "Fit image" : "Actual size";
+    canvas.scrollTo(0, 0);
+  }
+  for (const shot of all(".shot")) {
+    shot.onclick = event => {
+      if (event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
+      event.preventDefault();
+      const image = new Image();
+      image.alt = shot.querySelector("img").alt;
+      image.onerror = () => {
+        canvas.textContent = "Image unavailable. Restore the assets folder and reopen the page.";
+        zoom.hidden = true;
+      };
+      image.src = shot.href;
+      canvas.replaceChildren(image);
+      zoom.hidden = false;
+      actual(false);
+      viewer.showModal();
+    };
+  }
+  zoom.onclick = () => actual(zoom.getAttribute("aria-pressed") !== "true");
+  select("#close").onclick = () => viewer.close();
+  viewer.onclick = event => { if (event.target === viewer) viewer.close(); };
+  viewer.onclose = () => canvas.replaceChildren();
+}
+
+for (const button of all(".copy")) {
+  let reset;
+  button.onclick = async () => {
+    const code = button.closest(".command").querySelector("code");
+    clearTimeout(reset);
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      button.textContent = "Copied";
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      const selection = getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      button.textContent = "Press Ctrl+C";
+    }
+    reset = setTimeout(() => { button.textContent = "Copy"; }, 3500);
+  };
+}
+
+const search = select(".search-box input");
 if (search) {
   const browse = select("#browse");
   const results = select("#results");
   const guides = select("#guides");
+  const count = select("#count");
+  const rows = window.guideIndex;
   browse.onclick = () => toggle(browse, !guides.classList.contains("open"));
+  // Rank a named task ahead of a passing mention in a different guide.
+  const normalize = text => text.toLowerCase().replace(/sha-256/g, "sha256").replace(/[^a-z0-9]+/g, " ").trim();
+  const topics = {
+    "docs-install.html#part-1": "download checksum hash sha256 setup",
+    "docs-trade-bot.html#part-3": "copy protection serial blacklist exclude",
+    "docs-trade-bot.html#part-5": "quota recipient filters",
+    "docs-trade-bot.html#part-6": "delay resume waiting limits",
+    "docs-rolimons.html#part-1": "ad poster",
+    "docs-catalog.html#part-1": "install extension chrome setup custom filters sellers",
+    "docs-catalog.html#part-2": "export copy download ids",
+    "docs-privacy.html#part-2": "credential sync cookies permissions",
+    "docs-privacy.html#part-3": "security report",
+    "docs-troubleshooting.html#part-1": "help problem error",
+    "docs-source.html#part-1": "github source history repository"
+  };
+  const entries = (rows || []).map(row => ({
+    row, guide: normalize(row[1]), title: normalize(row[2]),
+    keywords: (topics[row[0]] || "").split(" "), body: normalize(row[3])
+  }));
   function filter() {
-    const query = search.value.trim().toLowerCase();
-    const words = query.split(/\s+/);
-    const matches = query ? guideIndex.filter(row => {
-      const text = row.slice(1).join(" ").toLowerCase();
-      return words.every(word => text.includes(word));
-    }) : [];
-    guides.hidden = browse.hidden = Boolean(query);
-    results.hidden = !query;
+    const query = search.value.trim();
+    const words = normalize(query).split(" ").filter(w => w && !["how", "do", "i", "to", "a", "the", "my"].includes(w));
+    function score({guide, title, keywords, body}) {
+      let total = 0;
+      for (const word of words) {
+        if (title.split(" ").includes(word)) total += 10;
+        else if (guide.split(" ").includes(word)) total += 11;
+        else if (keywords.includes(word)) total += 6;
+        else if (title.includes(word) || guide.includes(word)) total += 4;
+        else if (body.includes(word)) total++;
+        else return 0;
+      }
+      return total;
+    }
+    const matches = entries.map(entry => ({row: entry.row, rank: score(entry)}))
+      .filter(hit => hit.rank).sort((a, b) => b.rank - a.rank).map(hit => hit.row);
+    guides.hidden = browse.hidden = Boolean(query && rows);
+    results.hidden = !query || !rows;
     results.replaceChildren();
     for (const [href, guide, section] of matches) {
       const link = document.createElement("a");
@@ -75,18 +239,64 @@ if (search) {
       link.append(label);
       results.append(link);
     }
-    select("#count").textContent = !query ? "" : matches.length
-      ? matches.length + (matches.length === 1 ? " result" : " results")
-      : "No matches. Try “settings” or “serial”.";
+    count.textContent = !rows ? "Search unavailable. Browse the guides below." :
+      !query ? "" : matches.length ? matches.length + (matches.length === 1 ? " result" : " results")
+        : "No matches. Try “settings” or “serial”.";
   }
   search.oninput = filter;
-  search.onkeydown = (event) => {
+  search.onkeydown = event => {
     if (event.key === "Enter") results.querySelector("a")?.click();
   };
-  results.onclick = () => {
+  document.addEventListener("keydown", event => {
+    if (event.defaultPrevented || event.key !== "Escape" || viewer.open) return;
+    if (search.value) {
+      event.preventDefault();
+      search.value = "";
+      filter();
+      search.focus();
+    } else if (guides.classList.contains("open")) {
+      toggle(browse, false);
+      browse.focus();
+    }
+  });
+  results.onclick = event => {
+    const link = event.target.closest("a");
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    const destination = link.href;
     search.value = "";
+    toggle(browse, false);
     filter();
+    location.href = destination;
   };
+  select(".local-toc").addEventListener("click", event => {
+    if (event.target.closest("a")) select(".local-toc").open = false;
+  });
   window.addEventListener("pageshow", filter);
   filter();
+  const headings = all("article h2");
+  const sections = all(".contents a");
+  function indicate() {
+    const top = select("header").getBoundingClientRect().bottom + 60;
+    const positions = headings.map(h => h.getBoundingClientRect().top);
+    const target = headings.findIndex(h => "#" + h.id === location.hash);
+    const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+    const requested = target >= 0 && positions[target] >= top - 62 && positions[target] < innerHeight;
+    const current = atEnd && requested ? target : atEnd ? headings.length - 1 :
+      positions.findLastIndex(y => y <= top);
+    sections.forEach((a, i) => {
+      if (i === current) a.setAttribute("aria-current", "location");
+      else a.removeAttribute("aria-current");
+    });
+  }
+  window.addEventListener("pageshow", indicate);
+  window.addEventListener("hashchange", indicate);
+  window.addEventListener("resize", indicate);
+  let updating = false;
+  document.addEventListener("scroll", () => {
+    if (updating) return;
+    updating = true;
+    requestAnimationFrame(() => { indicate(); updating = false; });
+  }, { passive: true });
+  indicate();
 }

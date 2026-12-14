@@ -50,10 +50,14 @@ def main():
     args = parser.parse_args()
     if args.render and not args.write:
         parser.error("--render requires --write")
-    bot = args.root / "trade-bot-ecosystem"
-    app = args.root / "rolimons-app"
+    def sibling(slug, native_name):
+        checkout = args.root / slug
+        return checkout if checkout.is_dir() else args.root / native_name
+
+    bot = sibling("trade-bot-ecosystem", "Trade Bot Ecosystem")
+    app = sibling("rolimons-app", "Rolimons Ecosystem")
     desktops = [r / "webui" / "static" for r in (bot, app)]
-    extensions = [bot / "extension", args.root / "rolimons-extension"]
+    extensions = [bot / "extension", sibling("rolimons-extension", "Rolimons Extension")]
     for folder in desktops + extensions:
         if not folder.is_dir():
             parser.error(f"Missing checkout or folder {folder}")

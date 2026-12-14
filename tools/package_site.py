@@ -1,0 +1,63 @@
+"""Package the static site and tracked site sources from a clean local revision."""
+from hashlib import sha256
+import json
+from pathlib import Path
+import subprocess
+import sys
+from zipfile import ZIP_DEFLATED, ZipFile
+
+ROOT = Path(__file__).resolve().parents[1]
+SITE = ROOT / "site"
+ARTIFACTS = ROOT / "build"
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], cwd=ROOT)
+
+
+def package(name, files, commit):
+    output = ARTIFACTS / (name + ".zip")
+    with ZipFile(output, "w", ZIP_DEFLATED) as archive:
+        for path, data in sorted(files.items()):
+            archive.writestr(path, data)
+    with ZipFile(output) as archive:
+        assert archive.testzip() is None
+        assert set(archive.namelist()) == set(files)
+    digest = sha256(output.read_bytes()).hexdigest()
+    output.with_suffix(".zip.sha256").write_text(f"{digest}  {output.name}\n", encoding="utf8")
+    manifest = {"commit": commit, "archive": output.name, "sha256": digest,
+                "files": {path: sha256(data).hexdigest() for path, data in sorted(files.items())}}
+    output.with_suffix(".zip.build.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf8")
+    print(output.name, digest)
+
+
+def main():
+    if git("status", "--porcelain", "--untracked-files=all").strip():
+        raise SystemExit("Package from a clean checkout without local changes")
+    commit = git("rev-parse", "HEAD").decode().strip()
+    ARTIFACTS.mkdir(exist_ok=True)
+    subprocess.run([sys.executable, "site/build.py"], check=True, cwd=ROOT)
+    top = {"index.html", "downloads.html", "trade-bot.html", "rolimons.html", "catalog.html",
+           "docs.html", "style.css", "theme.js", "main.js", "search.js", "LICENSE.txt"}
+    guides = json.loads((SITE / "guides.json").read_text(encoding="utf8"))
+    top.update(f'docs-{g["id"]}.html' for g in guides if g["id"] != "start")
+    tracked = git("ls-tree", "-r", "--name-only", "-z", commit, "--", "LICENSE", "site",
+                  "tools/package_site.py", "tools/sync_brand.py", "tools/check_browser.py").decode().strip("\0").split("\0")
+    source = {name: git("show", f"{commit}:{name}") for name in tracked}
+    if not {"LICENSE", "site/assets/OFL.txt"} <= source.keys():
+        raise ValueError("Source license missing")
+    static = {}
+    for file in (SITE / "dist").rglob("*"):
+        if file.is_file():
+            name = file.relative_to(SITE / "dist").as_posix()
+            if name not in top and not (name.startswith("assets/") and "site/" + name in source):
+                raise ValueError(f"Unexpected file: {name}")
+            static[name] = file.read_bytes()
+    if not top <= static.keys() or "assets/OFL.txt" not in static:
+        raise ValueError("Incomplete static build")
+    package("limdex-site", static, commit)
+    package("limdex-site-source", source, commit)
+
+
+if __name__ == "__main__":
+    main()
