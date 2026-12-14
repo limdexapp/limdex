@@ -3,11 +3,11 @@
 Desktop apps and a browser extension for Roblox limited-item trading,
 posting, alerts, marketplace monitoring and catalog filtering.
 
-| Project | What it does |
-|---|---|
-| [Trade Bot Ecosystem](https://github.com/limdexapp/trade-bot-ecosystem) | Generate, review, prepare and send trade proposals; protect individual owned copies |
-| [Rolimons App](https://github.com/limdexapp/rolimons-app) | Trade ads, listing alerts, marketplace deals and Discord scheduling |
-| [Catalog Extension](https://github.com/limdexapp/rolimons-extension) | Catalog filters, saved setups and staged exports |
+| Project | What it does | Download |
+|---|---|---|
+| [Trade Bot Ecosystem](https://github.com/limdexapp/trade-bot-ecosystem) | Generate, review, prepare and send trade proposals; protect individual owned copies | [Windows](https://github.com/limdexapp/trade-bot-ecosystem/releases/latest) |
+| [Rolimons App](https://github.com/limdexapp/rolimons-app) | Trade ads, listing alerts, marketplace deals and Discord scheduling | [Windows](https://github.com/limdexapp/rolimons-app/releases/latest) |
+| [Catalog Extension](https://github.com/limdexapp/rolimons-extension) | Catalog filters, saved setups and staged exports | [Chrome](https://github.com/limdexapp/rolimons-extension/releases/latest) |
 
 ![Trade review](docs/screenshots/trade-review.png)
 
