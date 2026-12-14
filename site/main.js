@@ -2,14 +2,24 @@
 const select = (selector) => document.querySelector(selector);
 const all = (selector) => [...document.querySelectorAll(selector)];
 const theme = select("#theme");
-function describeTheme() {
-  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+function syncTheme() {
+  const light = document.documentElement.dataset.theme === "light";
+  const next = light ? "dark" : "light";
   theme.setAttribute("aria-label", "Switch to " + next + " theme");
+  // Override the system preference while preserving picture's responsive crops.
+  for (const source of all("source[data-light-media]")) {
+    const media = light ? source.dataset.lightMedia : "not all";
+    if (source.media !== media) source.media = media;
+  }
+  for (const shot of all(".shot[data-light-href]")) {
+    shot.dataset.darkHref ??= shot.getAttribute("href");
+    shot.href = light ? shot.dataset.lightHref : shot.dataset.darkHref;
+  }
 }
 theme.onclick = () => {
   const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   setTheme(next);
-  describeTheme();
+  syncTheme();
   try { localStorage.setItem("trading-theme", next); } catch { /* Storage is optional. */ }
 };
 window.addEventListener("pageshow", () => {
@@ -17,9 +27,9 @@ window.addEventListener("pageshow", () => {
     const saved = localStorage.getItem("trading-theme");
     if (["light", "dark"].includes(saved)) setTheme(saved);
   } catch { /* Keep the current preference. */ }
-  describeTheme();
+  syncTheme();
 });
-describeTheme();
+syncTheme();
 
 const menu = select("#mobile");
 const navigation = select("#navigation");

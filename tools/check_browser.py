@@ -27,6 +27,21 @@ def accessibility(page, script):
     }""", TAGS)
 
 
+def check_examples(page):
+    """Include hidden tabs, demo frames and the full-size links."""
+    suffix = "-light" if page.locator("html").get_attribute("data-theme") == "light" else ""
+    captures = page.locator(".shot").evaluate_all("""async shots => Promise.all(shots.map(async shot => {
+        const img = shot.querySelector("img");
+        img.loading = "eager";
+        await img.decode();
+        const phone = innerWidth <= 600 && shot.querySelector('source[width]');
+        return [shot.classList[1], phone ? "-phone" : "-detail", img.currentSrc, shot.href];
+    }))""")
+    for stem, crop, preview, full in captures:
+        assert preview.endswith(f"/assets/{stem}{crop}{suffix}.webp"), preview
+        assert full.endswith(f"/assets/{stem}{suffix}.webp"), full
+
+
 def interactions(page, width):
     def visit(name):
         page.goto((DIST / (name + ".html")).as_uri())
@@ -38,9 +53,19 @@ def interactions(page, width):
     page.go_back()
     assert page.locator("#pick-catalog").get_attribute("aria-selected") == "true"
     page.locator("#theme").click()
+    check_examples(page)
     theme = page.locator("html").get_attribute("data-theme")
     page.reload()
     assert theme == page.locator("html").get_attribute("data-theme")
+    check_examples(page)
+    page.locator("#show-catalog .shot").click()
+    enlarged = page.locator("#viewer img")
+    enlarged.evaluate("image => image.decode()")
+    suffix = "-light" if theme == "light" else ""
+    assert enlarged.get_attribute("src").endswith(f"/assets/popup{suffix}.webp")
+    page.keyboard.press("Escape")
+    page.locator("#theme").click()
+    check_examples(page)
     if width < 761:
         page.locator("#mobile").click()
         page.keyboard.press("Escape")
@@ -91,6 +116,7 @@ def main():
                 for path in pages:
                     page.goto(path.as_uri())
                     page.evaluate("document.fonts.ready")
+                    check_examples(page)
                     page.evaluate("""async () => {
                         for (const image of document.images) image.loading = "eager";
                         await Promise.all([...document.images].map(image => image.decode()));

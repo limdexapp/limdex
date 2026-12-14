@@ -92,14 +92,14 @@ footer nav { flex-wrap:wrap; gap:0 24px; font-weight:700 }
 .shot { display:block; color:var(--muted); cursor:zoom-in; text-decoration:none; border-radius:12px }
 .image {
   display:grid; place-items:center; border-radius:14px; overflow:hidden;
-  box-shadow:0 0 0 1px var(--border); background:#1a1a1c
+  box-shadow:0 0 0 1px var(--border); background:var(--bg)
 }
 .shot picture,.shot img { display:block; width:100% }
 .shot img { aspect-ratio:var(--detail); height:auto }
 .shot:is(.popup,.comma-list,.drop-settings) { max-width:360px; margin-inline:auto }
 .preview .shot { max-width:none }
 .preview .image { aspect-ratio:640/514 }
-.preview .shot.ad-poster .image { background:#242426 }
+.preview .shot.ad-poster .image { background:var(--panel) }
 .preview .shot.popup picture { width:min(100%,354px) }
 .preview .shot.popup img { max-height:calc(36vw - 40px); object-fit:contain }
 .caption { display:flex; align-items:start; justify-content:space-between; gap:10px }
@@ -210,7 +210,7 @@ dialog {
 dialog::backdrop { background:rgb(0 0 0 / 76%) }
 .viewer-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 12px 8px 18px; font-size:14px }
 .viewer-bar strong { margin-right:auto }
-.canvas { max-width:94vw; max-height:calc(94dvh - 64px); overflow:auto; overscroll-behavior:contain; background:#1a1a1c }
+.canvas { max-width:94vw; max-height:calc(94dvh - 64px); overflow:auto; overscroll-behavior:contain; background:var(--bg) }
 .canvas:focus-visible { outline-offset:-4px }
 .canvas img { display:block; height:auto; width:auto; max-width:100%; max-height:calc(94dvh - 64px); margin:auto }
 dialog:has(#zoom[aria-pressed="true"]) .canvas img { max-width:none; max-height:none }

@@ -98,11 +98,17 @@ def picture(stem, *, first=False):
     if "phone" in data:
         sw, sh = data["phone"]
         ratio += f";--phone:{sw}/{sh}"
-        source = (f'<source media="(max-width: 600px)" width="{sw}" height="{sh}" '
+        source = (f'<source media="(prefers-color-scheme: light) and (max-width: 600px)" '
+                  f'data-light-media="(max-width: 600px)" width="{sw}" height="{sh}" '
+                  f'srcset="assets/{stem}-phone-light.webp">'
+                  f'<source media="(max-width: 600px)" width="{sw}" height="{sh}" '
                   f'srcset="assets/{stem}-phone.webp">')
+    source += (f'<source media="(prefers-color-scheme: light)" data-light-media="all" '
+               f'srcset="assets/{stem}-detail-light.webp">')
     caption = escape(data["caption"])
     priority = 'fetchpriority="high"' if first else 'loading="lazy"'
-    return f"""<a class="shot {stem}" href="assets/{stem}.webp" aria-label="Enlarge example. {caption}">
+    return f"""<a class="shot {stem}" href="assets/{stem}.webp" data-light-href="assets/{stem}-light.webp"
+    aria-label="Enlarge example. {caption}">
     <span class="image" style="{ratio}"><picture>{source}<img width="{w}" height="{h}" src="assets/{stem}-detail.webp"
     alt="{caption}" {priority}></picture></span>
     <span class="caption"><span>Example data · {caption}</span>{icon("enlarge")}</span></a>"""

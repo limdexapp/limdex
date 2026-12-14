@@ -29,7 +29,7 @@ class Document(HTMLParser):
             self.headings.append(tag)
         if tag == "img" and not {"alt", "height", "width"}.issubset(attrs):
             raise ValueError("Image needs a description and dimensions")
-        for key in ("src", "href", "srcset"):
+        for key in ("src", "href", "srcset", "data-light-href"):
             if key in attrs:
                 self.links.append(urlsplit(attrs[key]))
 
@@ -130,9 +130,12 @@ class SiteTests(unittest.TestCase):
         for stem, data in build.IMAGES.items():
             self.assertTrue(data["caption"])
             self.assertIn(f'href="assets/{stem}.webp"', combined)
+            self.assertIn(f'data-light-href="assets/{stem}-light.webp"', combined)
             self.assertIn(f'src="assets/{stem}-detail.webp"', combined)
+            self.assertIn(f'srcset="assets/{stem}-detail-light.webp"', combined)
             if "phone" in data:
                 self.assertIn(f'srcset="assets/{stem}-phone.webp"', combined)
+                self.assertIn(f'srcset="assets/{stem}-phone-light.webp"', combined)
         for key, (first, second, *_) in build.DEMOS.items():
             html = build.demo(key)
             self.assertIn(first + ".webp", html)
