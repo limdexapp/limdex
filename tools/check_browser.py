@@ -84,6 +84,21 @@ def interactions(page, width):
     page.locator("#viewer img").evaluate("image => image.decode()")
     page.keyboard.press("Escape")
     assert not page.locator("#viewer").is_visible()
+    visit("rolimons")
+    assert page.evaluate("""async () => {
+        const [first, second] = document.querySelectorAll(".shot");
+        const viewer = document.querySelector("#viewer");
+        const closed = new Promise(resolve => viewer.addEventListener("close", resolve, {once: true}));
+        first.click();
+        viewer.close();
+        second.click();
+        await closed;
+        const image = viewer.querySelector("img");
+        if (!image || !viewer.open || image.src !== second.href) return false;
+        await image.decode();
+        viewer.close();
+        return true;
+    }"""), "Quickly reopening the viewer lost the second screenshot"
     visit("trade-bot")
     page.emulate_media(reduced_motion="reduce")
     serial = page.locator("#owned-copies")

@@ -157,6 +157,7 @@ if (viewer.showModal) {
       const image = new Image();
       image.alt = shot.querySelector("img").alt;
       image.onerror = () => {
+        if (!canvas.contains(image)) return;
         canvas.textContent = "Image unavailable. Restore the assets folder and reopen the page.";
         zoom.hidden = true;
       };
@@ -170,7 +171,10 @@ if (viewer.showModal) {
   zoom.onclick = () => actual(zoom.getAttribute("aria-pressed") !== "true");
   select("#close").onclick = () => viewer.close();
   viewer.onclick = event => { if (event.target === viewer) viewer.close(); };
-  viewer.onclose = () => canvas.replaceChildren();
+  viewer.onclose = () => {
+    // A queued close event can arrive after the next screenshot has opened.
+    if (!viewer.open) canvas.replaceChildren();
+  };
 }
 
 for (const button of all(".copy")) {
