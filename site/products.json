@@ -1,0 +1,39 @@
+[
+  {
+    "id": "trade-bot",
+    "name": "Trade Bot Ecosystem",
+    "repo": "trade-bot-ecosystem",
+    "platform": "Windows",
+    "summary": "Build and review trades, then protect the serial numbers you want to keep.",
+    "headline": "Review every offer.",
+    "shots": [
+      ["review", "Compare both sides", "Review item values and the difference between offers before adding a proposal to your queue."],
+      ["owned-copies", "Protect a specific copy", "Choose which copies can leave your inventory. Exclude a rare serial while keeping another copy available."],
+      ["prepared-matches", "Check the matches", "Inspect the prepared queue and the owners matched to each proposal before deciding whether to send."]
+    ]
+  },
+  {
+    "id": "rolimons",
+    "name": "Rolimons App",
+    "repo": "rolimons-app",
+    "platform": "Windows",
+    "summary": "Plan trade ads, set listing alerts and watch deals from one desktop app.",
+    "headline": "Keep up with listings.",
+    "shots": [
+      ["ad-poster", "Plan an ad", "Choose what to offer and what you want in return. Review the ad and its schedule before starting a loop."],
+      ["trade-alerts", "Watch specific items", "Narrow listing alerts by item and value. Use the separate Deals tab to review staged catalog exports."]
+    ]
+  },
+  {
+    "id": "catalog",
+    "name": "Catalog Extension",
+    "repo": "rolimons-extension",
+    "platform": "Chrome",
+    "summary": "Filter the catalog, save your criteria and export a shortlist of item IDs.",
+    "headline": "Find the right items.",
+    "shots": [
+      ["popup", "Shortlist items", "Filter the catalog in Chrome and copy or download matching IDs. You can use these features without a desktop app."],
+      ["drop-settings", "Fine-tune drop filters", "Adjust the tiers and tolerances, then save your setup. Optional desktop integration stages results for review in Deals."]
+    ]
+  }
+]

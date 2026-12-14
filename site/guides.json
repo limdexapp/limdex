@@ -1,0 +1,373 @@
+[
+  {
+    "id": "start",
+    "group": "Get started",
+    "title": "Choose your tools",
+    "intro": "Start with the task you have in mind. Each desktop app runs on its own, and the catalog filters work in Chrome without either app.",
+    "sections": [
+      {
+        "title": "Pick a starting point",
+        "bullets": [
+          "Trade Bot Ecosystem compares possible trades and lets you protect individual copies before matching proposals to owners.",
+          "Rolimons App brings together ad drafts, trade alerts, marketplace listings and scheduled messages.",
+          "Catalog Extension adds filters to the Rolimons catalog. Copy the matching item IDs, save them to a file or stage them for Rolimons App."
+        ]
+      },
+      {
+        "title": "Try a first pass",
+        "steps": [
+          "Choose the Windows package or the catalog extension. Use the installation guide for Windows or the catalog guide for Chrome.",
+          "For a desktop preview, start in a fresh folder away from earlier installations and scripts. Open Settings, leave account fields empty and explore with services stopped. Some inventory views may be empty.",
+          "For a browser preview, open the Rolimons catalog, narrow the results by seller count and check the ID preview in the extension popup."
+        ],
+        "note": "Opening an app can contact external services. To explore without network activity, use the example screenshots."
+      },
+      {
+        "title": "Know which extension you need",
+        "paragraphs": [
+          "The Catalog Extension handles item IDs and filters. The separate Credential Sync extension in the Trade Bot package can copy sensitive browser sessions to desktop files. Leave it uninstalled if you only want catalog tools."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "install",
+    "group": "Get started",
+    "title": "Install on Windows",
+    "intro": "Use the Windows x64 release ZIP for each app you want. The desktop packages include their runtime. You only need Python for a source install or a separate native helper.",
+    "sections": [
+      {
+        "title": "Check your download",
+        "steps": [
+          "On the component’s release page, download the Windows ZIP and `SHA256SUMS.txt` from the same release. Choose the named package, skipping GitHub’s automatic source archives.",
+          "Open PowerShell in the download folder. For Trade Bot, run `Get-FileHash -Algorithm SHA256 .\\trade-bot-ecosystem-windows-x64.zip`. For Rolimons App, use `Get-FileHash -Algorithm SHA256 .\\rolimons-app-windows-x64.zip`.",
+          "Compare the full hash against the ZIP entry in the checksum file. Letter case does not matter. If any character differs, stop and download the matching files again."
+        ]
+      },
+      {
+        "title": "Extract the complete package",
+        "paragraphs": [
+          "Use Extract All into a fresh, writable location outside shared folders. If you use more than one component, put their named folders side by side under the same parent. Avoid nesting a second folder with the same name."
+        ],
+        "bullets": [
+          "`Trade Bot Ecosystem\\dist\\UnifiedApp.exe` opens Trade Bot.",
+          "`Rolimons Ecosystem\\dist\\RolimonsApp.exe` opens Rolimons App.",
+          "`Rolimons Extension\\manifest.json` identifies the Chrome extension folder."
+        ],
+        "note": "Keep `_internal` next to each executable. To launch from the desktop, create a shortcut to the executable and leave the files together."
+      },
+      {
+        "title": "Check the first launch",
+        "steps": [
+          "Read the package’s `README.txt`, then open the executable. Review Settings before enabling any services.",
+          "Close the app and check that `dist\\data\\config.json` exists in that installation. Keep this folder private.",
+          "If you use Trade Bot’s drop detection, review `dist\\resources\\Values.txt` and copy it into `dist\\data\\` if you have no tier table there. Preserve any custom table."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "trade-bot",
+    "group": "Workflows",
+    "title": "Review trades and protect copies",
+    "intro": "Use the four steps in Trade Bot to separate finding a combination, checking the offer and choosing which copies you are willing to trade.",
+    "sections": [
+      {
+        "title": "Generate proposals",
+        "bullets": [
+          "In `Downgrade`, select an item, choose a pricing source and enter targets for the combinations you want. Use `Generate combos`. A single card can represent several copies.",
+          "In `Upgrade`, inspect each inventory row and its serial. Adjust value overrides if needed, check the Robux amount and choose `Generate upgrades`. An override applies to other copies of the same item for that pricing source.",
+          "Read generation warnings. Drop detection depends on a current tier table. With a missing or unusable table, the detector can return unfiltered candidates."
+        ]
+      },
+      {
+        "title": "Check both sides",
+        "paragraphs": [
+          "In `Review`, search by item name, acronym or ID. Compare offers and requests, including quantities and Robux. Switching the displayed price source changes the comparison. To change the actual offer, edit the proposal.",
+          "Use `Add custom trade` to build an offer from scratch. Check the queue before moving on. A queued proposal has no confirmed recipient yet."
+        ]
+      },
+      {
+        "title": "Protect a rare serial",
+        "steps": [
+          "Go to `Send` and open `Inventory`. Find the exact copy by name and serial. If the serial is unavailable and you cannot tell copies apart, stop here.",
+          "Select the copy to exclude it. Look for the crossed-out card and check the other copies separately.",
+          "Recheck the exclusions after restarting or restoring work. If you changed an offered copy after preparing, prepare again and inspect the new matches."
+        ],
+        "note": "The exclusion in `Upgrade` only changes upgrade generation. The `Send` inventory exclusion keeps that copy out of the offering pool for the current session."
+      },
+      {
+        "title": "Inspect potential recipients",
+        "paragraphs": [
+          "Check `Run settings`, including the trade cap and whether previous sends count toward it. Choose `Prepare` to look up candidate owners and inspect `Users`. Preparation can make network requests.",
+          "Stop here to finish a review. `Start send` can initiate live trades. Restoring a workspace does not restart a sender. Recheck the queue and prepare it again before considering any live action."
+        ]
+      },
+      {
+        "title": "Filter recipients with a local CSV",
+        "paragraphs": [
+          "In the local source preview, open Settings > Sender > Recipient filters. This feature is absent from the v0.1.2 download. The app uses values you provide and cannot verify how recent they are."
+        ],
+        "steps": [
+          "Prepare a private UTF-8 CSV with the header `user_id,inventory_value,trade_ads`. Use one row per ID and whole numbers for the metrics you know. Leave unknown metrics blank.",
+          "Choose Import CSV. Set an inclusive minimum or maximum for the values you want to check and save your changes. Leave all four bounds empty to disable filtering.",
+          "Missing values are excluded by default. Allow missing data accepts missing values only when known values pass. To replace the file or change the rules, stop the run first."
+        ],
+        "note": "Clear data removes the saved copy immediately and leaves your limits in place. With active limits, preparation needs a readable file containing values for every metric in use."
+      }
+    ]
+  },
+  {
+    "id": "rolimons",
+    "group": "Workflows",
+    "title": "Use Rolimons App",
+    "intro": "The four tabs share Settings and pricing data. Each service has its own status. Switching tabs or hiding the window can leave a service running.",
+    "sections": [
+      {
+        "title": "Build an ad draft",
+        "steps": [
+          "In `Ad Poster`, choose `Rolimons` or `RoUtility`. Each provider has its own ad list.",
+          "Fill `Offer` and `Request`. Check quantities, currency amounts and totals in the preview.",
+          "Save the loop with a name that identifies the provider and purpose. Use `Load` to review it later."
+        ],
+        "note": "Stop the poster before experimenting. Edits to a running loop can affect the next post."
+      },
+      {
+        "title": "Narrow trade alerts",
+        "paragraphs": [
+          "In `Trade Alerts`, use `Inventory` to track items you own and `Wanted` to search the catalog for targets. Check the tracked counts. To limit the extra value, enable `Max extra value` and enter a percentage."
+        ]
+      },
+      {
+        "title": "Inspect marketplace listings",
+        "paragraphs": [
+          "Open `Adurite Deals`. Use `Item Selector` for manual targets or `Extension` for a staged catalog list. Check `Min value`, `Max value`, payment methods and the polling interval.",
+          "`Max rate` is the price per 1,000 units of value. For example, a $15 listing with 5,000 value has a rate of $3 per 1,000."
+        ],
+        "note": "An empty target list lets Deals scan all valued items that meet your criteria. To stop monitoring, use `Stop`."
+      },
+      {
+        "title": "Leave services stopped during setup",
+        "paragraphs": [
+          "`Discord Sender` manages messages, attachments and schedules. Check the applicable platform rules before using integrations. Discord prohibits automating normal user accounts.",
+          "Check each service’s status before leaving the app. If it is hidden in the Windows tray, use its tray menu to reopen it or choose `Quit`."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "catalog",
+    "group": "Workflows",
+    "title": "Filter and export the catalog",
+    "intro": "Copy or download a filtered list directly in Chrome. If you also use Rolimons App, you can pass the list and its filters to the desktop for review.",
+    "sections": [
+      {
+        "title": "Load the Chrome extension",
+        "steps": [
+          "Extract the Catalog Extension ZIP. Keep the folder named `Rolimons Extension` in a stable location.",
+          "Open `chrome://extensions`, enable `Developer mode` and choose `Load unpacked`. Select the folder containing `manifest.json`.",
+          "Reload the Rolimons catalog page. Adjust a filter such as copies, owners or sellers. Open the extension popup to preview the matching IDs."
+        ]
+      },
+      {
+        "title": "Take the IDs with you",
+        "paragraphs": [
+          "Choose `New line`, `Tab` or `Custom` to format the preview. Use `Copy` for the clipboard or `Download` for a file. Both work without a native helper.",
+          "The popup’s `Drop Detection` settings control browser thresholds. Trade Bot uses a separate tier file."
+        ]
+      },
+      {
+        "title": "Stage a list for Rolimons App",
+        "steps": [
+          "Place `Rolimons Extension` beside `Rolimons Ecosystem`. Open Rolimons App once to initialize its local configuration, then close it.",
+          "For this optional Windows integration, make sure Python 3 is installed. Review `install_host.bat` in the catalog folder. It registers a local Chrome native messaging helper in the Windows registry.",
+          "Run the installer with the catalog extension’s ID from `chrome://extensions`. Restart Chrome and reload the extension and catalog page.",
+          "Choose `Stage` in the popup. In Rolimons App, open `Adurite Deals`, then `Extension`. Review `Export details` before loading anything."
+        ],
+        "note": "Staging saves a pending export. It leaves the active target list unchanged."
+      },
+      {
+        "title": "Choose how to load it",
+        "bullets": [
+          "`Load staged items` uses the saved IDs from the browser preview.",
+          "`Load filters` reruns the filters against fresh catalog data. Check any criteria marked `Not evaluated` before trusting the results.",
+          "Manual targets must be cleared before loading an extension list. A later load replaces the previous extension selection. Record any list you want to keep first."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "privacy",
+    "group": "Maintenance",
+    "title": "Protect your account data",
+    "intro": "A desktop window runs locally, but the actions inside it can contact external services. Treat the app folder and its backups as private.",
+    "sections": [
+      {
+        "title": "Understand where data goes",
+        "bullets": [
+          "Installed Windows apps use `dist\\data`. Source installations use `data` in each project folder. These locations can contain unencrypted settings, account data, saved setups and activity records.",
+          "Catalog filters live in the browser. Staging an export copies item IDs and filter settings into Rolimons App’s local configuration.",
+          "Catalog lookups, price refreshes, inventory requests and preparation may use live providers. A dry run can still contact those services."
+        ]
+      },
+      {
+        "title": "Keep optional access off unless needed",
+        "paragraphs": [
+          "Credential Sync is separate from the Catalog Extension. Services and automatic sync start off. The optional helper can write sensitive session data to unencrypted desktop files.",
+          "Disabling sync prevents future transfers for that service after preferences are saved. It leaves earlier copies in the desktop app. If access may have been exposed, revoke the session with the provider."
+        ],
+        "note": "Never send cookies, API keys, two-factor secrets, webhooks or configuration files to anyone offering support."
+      },
+      {
+        "title": "Report an issue safely",
+        "steps": [
+          "Record the app version and the exact action that failed. Reproduce it with sample data if possible.",
+          "Remove account names, paths, inventory details, recipient lists and credentials from any screenshot or error excerpt.",
+          "Report security issues privately to the repository owner. If a secret was posted, revoke or rotate it immediately. Removing a post alone cannot invalidate it."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "updates",
+    "group": "Maintenance",
+    "title": "Update or roll back",
+    "intro": "Keep the previous version intact while checking a new release. Pair each app with its own data and keep a private backup you can restore.",
+    "sections": [
+      {
+        "title": "Save the current setup",
+        "steps": [
+          "Stop running services and close the apps. Check the Windows tray for hidden windows. Pause optional browser integrations while changing files.",
+          "Back up each app’s `dist\\data` folder separately in a protected location. For source installations, back up the project’s `data` folder instead.",
+          "Keep the current package and its `BUILD_INFO.json`. Record which version each backup belongs to."
+        ]
+      },
+      {
+        "title": "Test the replacement",
+        "steps": [
+          "Verify the new ZIP against its release checksum. Extract it into a fresh parent directory and keep the expected component folder names.",
+          "Read the release notes before reusing settings. If the version supports the previous data format, copy the backed-up data to the corresponding app’s data folder while the app is closed.",
+          "Open the updated app. Inspect saved setups, tier files, the selected provider and run limits. Recheck any copy exclusions before preparing a trade."
+        ],
+        "note": "Mixing executables and `_internal` folders from different releases can break startup."
+      },
+      {
+        "title": "Check Chrome and recover if needed",
+        "paragraphs": [
+          "If you moved the catalog folder, verify the unpacked extension path and ID in `chrome://extensions`. The optional desktop registration depends on both. Recheck it before staging items.",
+          "To roll back, close the new app and reopen the previous installation with its original data. Keep the newer files separate until you understand the failure."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "troubleshooting",
+    "group": "Maintenance",
+    "title": "Troubleshooting",
+    "intro": "Start with the symptom you can see. Keep services stopped while you check settings, and preserve a private copy of any affected data.",
+    "sections": [
+      {
+        "title": "The desktop window won’t open",
+        "bullets": [
+          "Make sure the ZIP was fully extracted and `_internal` is beside the executable. Verify the package checksum if any files are missing.",
+          "Check whether the app is already running, including in the Windows tray. Trade Bot uses local port `5000` and Rolimons App uses `5100`. Close any known duplicate before retrying.",
+          "For an unreadable configuration, back up the current data folder and restore a known-good configuration from the matching version. Avoid deleting the only copy."
+        ]
+      },
+      {
+        "title": "Inventory is empty or prices are stale",
+        "paragraphs": [
+          "Check the selected account, the availability of tradable items and the provider status. Use `Refresh` after correcting a problem. `Retry Routility` requests a new pricing catalog. Wait for a successful refresh before relying on those prices.",
+          "For a drop detection warning, check the Trade Bot installation’s `data\\Values.txt`. Review generation warnings before counting on the filter."
+        ]
+      },
+      {
+        "title": "Chrome shows no IDs or Stage fails",
+        "bullets": [
+          "Reload the Rolimons catalog page after loading or updating the extension. Keep that tab active while opening the popup. Try removing one restrictive filter.",
+          "If `Copy` works but `Stage` fails, check Python 3, the catalog helper’s registration and the assigned Chrome extension ID.",
+          "If the app reports `Nothing staged`, check the sibling folder names and the installation you launched. Open that app once, then stage a new list and inspect `Adurite Deals` → `Extension`."
+        ]
+      },
+      {
+        "title": "The loaded targets look different",
+        "paragraphs": [
+          "`Load filters` can return new results when prices or catalog data change. Review unavailable filters and use `Load staged items` for the original exported IDs. If manual targets block the load, record them before clearing them."
+        ]
+      },
+      {
+        "title": "A restored queue has no matches",
+        "paragraphs": [
+          "A recovered queue needs fresh preparation. Confirm the offered copies, limits and availability first. A change to copy exclusions can also clear prepared matches."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "architecture",
+    "group": "Development",
+    "title": "How the components connect",
+    "intro": "Two independent Python desktop processes serve their own interfaces. Chrome can pass catalog data to Rolimons App through a separate native helper.",
+    "sections": [
+      {
+        "title": "Desktop processes",
+        "paragraphs": [
+          "Each `main.py` starts Flask on `127.0.0.1` and displays the interface in pywebview. Trade Bot listens on port `5000` and Rolimons App on `5100`. Keep these interfaces local."
+        ],
+        "bullets": [
+          "Trade Bot uses `finders/` for proposal generation, `gate/` for copy exclusions and `executor/` for owner matching and sending. The UI and routes live under `webui/`.",
+          "Rolimons App uses `services/` for its poster, alerts, deals and Discord tools. Its `core/` holds settings and provider helpers.",
+          "Each app has its own `data\\config.json` under its runtime root. Some packaged installations migrate existing source data on first launch. Keep unrelated installations in separate parent folders."
+        ]
+      },
+      {
+        "title": "Item IDs and individual copies",
+        "paragraphs": [
+          "A catalog item ID identifies the item shared by every owner. A collectible instance ID identifies one owned copy. A serial number helps a person recognize that copy. The Trade Bot gate uses the instance ID to distinguish two copies with the same catalog ID.",
+          "A proposal records the offered and requested assets, quantities and actual Robux. The Review price source controls how those assets are valued on screen."
+        ]
+      },
+      {
+        "title": "Catalog exports",
+        "paragraphs": [
+          "`content.js` runs on the catalog page. `bridge.js` connects the page to the extension, and `popup.js` presents the export preview.",
+          "On `Stage`, Chrome starts `rolimons_sync_host.py` through native messaging. The helper writes a pending export under `adurite.pending_app_export` in Rolimons App’s configuration. The app applies it only after a load action."
+        ],
+        "note": "The optional Credential Sync helper is a separate integration. The catalog export path does not require it."
+      }
+    ]
+  },
+  {
+    "id": "source",
+    "group": "Development",
+    "title": "Run from source",
+    "intro": "Use Windows, Python 3.12 and a separate virtual environment for each desktop project. Run these commands in PowerShell from the appropriate app folder.",
+    "sections": [
+      {
+        "title": "Prepare each project",
+        "steps": [
+          "Check out the components you need into sibling folders named `Trade Bot Ecosystem`, `Rolimons Ecosystem` and `Rolimons Extension` for native discovery.",
+          "From a desktop app’s folder, run `py -3.12 -m venv .venv`.",
+          "Install the pinned packages with `.\\.venv\\Scripts\\python.exe -m pip install -r requirements.lock.txt`.",
+          "For Trade Bot only, create `data` if needed. Review `resources\\Values.txt` and copy it to `data\\Values.txt` unless you already have a custom table.",
+          "To open the desktop interface, run `.\\.venv\\Scripts\\python.exe main.py`. Production startup can contact providers."
+        ]
+      },
+      {
+        "title": "Run the desktop checks",
+        "steps": [
+          "Use a clean checkout with no private configuration. Install Node.js for the JavaScript checks.",
+          "Run `.\\.venv\\Scripts\\python.exe -m pip install -r requirements-dev.txt` and `.\\.venv\\Scripts\\python.exe -m playwright install chromium`. Dependency installation needs network access.",
+          "Run `.\\.venv\\Scripts\\python.exe tools\\run_checks.py`. Review failures, skipped checks and the external network attempt count."
+        ],
+        "note": "The runner creates a disposable project copy and blocks external Python TCP and native curl HTTP calls. It allows local connections. These checks do not verify live sends."
+      },
+      {
+        "title": "Check the catalog extension",
+        "paragraphs": [
+          "In `Rolimons Extension`, run `node --test test/ux_proposals.test.js` for the browser logic and `py -3.12 -m unittest discover -s test` for native staging. Use `python tools/package_extension.py` to build the extension archive."
+        ]
+      }
+    ]
+  }
+]

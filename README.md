@@ -1,7 +1,8 @@
 # Trading Ecosystem
 
-Desktop apps and a browser extension for Roblox limited-item trading,
-posting, alerts, marketplace monitoring and catalog filtering.
+Review trades, protect individual copies, track deals and filter the Roblox limiteds catalog.
+
+[Build the website and searchable guides](site/README.md) · [Setup](docs/setup.md) · [Architecture](docs/architecture.md)
 
 | Project | What it does | Download |
 |---|---|---|
@@ -17,7 +18,7 @@ posting, alerts, marketplace monitoring and catalog filtering.
 
 ## Get started
 
-The desktop apps target Windows and Python 3.12. Each project README has its
+The Windows downloads include the desktop runtime. Source builds use Python 3.12. Each project README has its
 quick start and a packaging workflow. Keep these folder names when using
 the optional native-host integrations:
 
@@ -27,8 +28,9 @@ git clone https://github.com/limdexapp/rolimons-app.git "Rolimons Ecosystem"
 git clone https://github.com/limdexapp/rolimons-extension.git "Rolimons Extension"
 ```
 
-[Setup](docs/setup.md) · [Architecture](docs/architecture.md)
-· [Attribution](docs/attribution.md)
+The Catalog Extension exports item IDs and filters. The separate, optional Credential Sync extension in the Trade Bot package handles sensitive session data. You can leave it uninstalled.
+
+[Attribution](docs/attribution.md) · [Security](SECURITY.md)
 
 Development is in the [Trade Bot](https://github.com/limdexapp/trade-bot-ecosystem/commits/main/),
 [Rolimons App](https://github.com/limdexapp/rolimons-app/commits/main/), and

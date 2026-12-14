@@ -1,0 +1,17 @@
+{
+  "trade-bot-ecosystem": {
+    "version": "v0.1.2",
+    "filename": "trade-bot-ecosystem-windows-x64.zip",
+    "sha256": "ef58b495a6f55b7c60a1b4395680f111d6cbbea33340b3adf76698254a66bcbc"
+  },
+  "rolimons-app": {
+    "version": "v0.1.0",
+    "filename": "rolimons-app-windows-x64.zip",
+    "sha256": "a63fb170ab756c7bc7e35673b25112eb11cbf8a31e1bf63f856b07fba724a72a"
+  },
+  "rolimons-extension": {
+    "version": "v1.2.2",
+    "filename": "rolimons-extension.zip",
+    "sha256": "5c87fe967a5a9d5c9047231895032e5b856ad6b89e0b1e411f65cabcba3fb7ae"
+  }
+}
