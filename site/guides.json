@@ -99,8 +99,9 @@
       {
         "title": "Inspect potential recipients",
         "paragraphs": [
-          "Check `Run settings`, including the trade cap and whether previous sends count toward it. Choose `Prepare` to look up candidate owners and inspect `Users`. Preparation can make network requests.",
-          "Stop here to finish a review. `Start send` can initiate live trades. Restoring a workspace does not restart a sender. Recheck the queue and prepare it again before considering any live action."
+          "Check the trade cap and history options in `Run settings`. In the source version, opening `Send` checks local records for potential recipients. `Users` labels those matches `Cached`.",
+          "Choose `Prepare` to look up missing data. Search by user, trade, or item while matches arrive. Ranks appear when matching finishes. For review only, stop here.",
+          "`Start send` authorizes live trades. In the source version, you can confirm during preparation. A fixed delay starts at confirmation and overlaps the remaining work. Auto checks holds during matching and calculates the 24-hour wait using the final list. Restoring a workspace never restarts a sender."
         ]
       },
       {
