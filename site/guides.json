@@ -114,7 +114,7 @@
           "Choose `Prepare`. Trade Bot checks public Rolimon’s player information for matching owners and reuses results for 30 minutes.",
           "Private inventory values and other missing fields exclude recipients by default when their limits are active. `Allow missing data` skips those fields and still checks known values."
         ],
-        "note": "The app shares the available request quota across preparations. If the quota runs out, wait for the displayed retry time and prepare again. Saved results can still be used. A service failure stops preparation before sending."
+        "note": "Profile checks pause at the request limit and resume automatically after the countdown. You can search matches or press Stop while you wait. If the service keeps rejecting requests, preparation stops before sending."
       }
     ]
   },
