@@ -20,16 +20,16 @@ python -m pip install -r requirements.lock.txt
 python main.py
 ```
 
-Repeat in `Trade Bot Ecosystem` with a separate environment. Rolimons App uses
-loopback port 5100; Trade Bot uses port 5000. Configure your own accounts in
+Repeat in `Trade Bot Ecosystem` with a separate environment. Limdex Market uses
+loopback port 5100 and Limdex Trades uses port 5000. Configure your own accounts in
 Settings. No credentials, caches or past account data are included.
 
 See each desktop repository's `docs/setup.md` for packaging and isolated
 checks. Executable builds need their companion `_internal` folder.
 
 Load `Rolimons Extension` unpacked in Chrome. Follow its README to register the
-optional catalog export native host with your assigned extension ID. The
-Trade Bot credential-sync extension is a separate component in that app's
-`extension/` folder.
+optional catalog export native host with your assigned extension ID.
+Limdex Trades includes a separate optional helper, Limdex Credential Sync,
+in its `extension/` folder.
 
 Each component links its current Actions checks and setup requirements.

@@ -9,7 +9,7 @@ Both use relative links, local assets and browser-side search. No server, packag
 - Edit `products.json` for the three product pages. Use example data in every screenshot.
 - Edit `guides.json` for the documentation. Keep each guide ID stable. The builder escapes plain text, renders backticks as code and indexes sections for search.
 - Update `releases.json` only after checking the release tag, exact ZIP name and SHA-256 against the downloaded file. Review the visibility notice and preview labels before any public launch.
-- Use `style.css` for both sites. The blue T in `assets/mark.svg` identifies Trading Ecosystem. Product symbols share the same palette.
+- Use `style.css` for both sites. The shared icon in `assets/mark.svg` identifies Limdex. Product symbols share the same palette.
 - The apps, both Chrome popups and both sites share `assets/palette.css`. Each project ships its own local copy. With the three product repositories checked out alongside this one, run `python tools/sync_brand.py` from this repository’s root to check them. Use `--write` to copy changes and add `--render` after changing the SVG to regenerate the Windows and Chrome icons. Rendering uses Pillow and Playwright with Chromium installed.
 - The original crown render illustrates a fictional item. Manrope ships under the [SIL Open Font License](assets/OFL.txt). Keep that notice with the site.
 

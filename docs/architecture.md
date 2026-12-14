@@ -1,12 +1,12 @@
-# Ecosystem architecture
+# Limdex architecture
 
-The two desktop applications are separate local processes. Trade Bot owns
-proposal generation, review and sending. Rolimons App owns posting, listing
+The two desktop applications are separate local processes. Limdex Trades owns
+proposal generation, review and sending. Limdex Market owns posting, listing
 alerts, marketplace monitoring and Discord scheduling. Each has its own
 configuration and local runtime data.
 
-The catalog extension filters items in the browser and stages exports to
-Rolimons App through native messaging. Trade Bot's separate credential-sync
+Limdex Catalog filters items in the browser and stages exports to
+Limdex Market through native messaging. The separate Credential Sync
 extension helps maintain local authentication configuration.
 
 Keep component folders as `Rolimons Ecosystem`, `Trade Bot Ecosystem` and

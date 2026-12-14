@@ -1,7 +1,7 @@
 [
   {
     "id": "trade-bot",
-    "name": "Trade Bot Ecosystem",
+    "name": "Limdex Trades",
     "repo": "trade-bot-ecosystem",
     "platform": "Windows",
     "summary": "Build and review trades, then protect the serial numbers you want to keep.",
@@ -14,7 +14,7 @@
   },
   {
     "id": "rolimons",
-    "name": "Rolimons App",
+    "name": "Limdex Market",
     "repo": "rolimons-app",
     "platform": "Windows",
     "summary": "Plan trade ads, set listing alerts and watch deals from one desktop app.",
@@ -26,7 +26,7 @@
   },
   {
     "id": "catalog",
-    "name": "Catalog Extension",
+    "name": "Limdex Catalog",
     "repo": "rolimons-extension",
     "platform": "Chrome",
     "summary": "Filter the catalog, save your criteria and export a shortlist of item IDs.",

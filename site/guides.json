@@ -8,9 +8,9 @@
       {
         "title": "Pick a starting point",
         "bullets": [
-          "Trade Bot Ecosystem compares possible trades and lets you protect individual copies before matching proposals to owners.",
-          "Rolimons App brings together ad drafts, trade alerts, marketplace listings and scheduled messages.",
-          "Catalog Extension adds filters to the Rolimons catalog. Copy the matching item IDs, save them to a file or stage them for Rolimons App."
+          "Limdex Trades compares possible trades and lets you protect individual copies before matching proposals to owners.",
+          "Limdex Market brings together ad drafts, trade alerts, marketplace listings and scheduled messages.",
+          "Limdex Catalog adds filters to the Rolimons catalog. Copy the matching item IDs, save them to a file or stage them for Limdex Market."
         ]
       },
       {
@@ -25,7 +25,7 @@
       {
         "title": "Know which extension you need",
         "paragraphs": [
-          "The Catalog Extension handles item IDs and filters. The separate Credential Sync extension in the Trade Bot package can copy sensitive browser sessions to desktop files. Leave it uninstalled if you only want catalog tools."
+          "Limdex Catalog handles item IDs and filters. The separate Credential Sync extension in the Limdex Trades package can copy sensitive browser sessions to desktop files. Leave it uninstalled if you only want catalog tools."
         ]
       }
     ]
@@ -40,7 +40,7 @@
         "title": "Check your download",
         "steps": [
           "On the component’s release page, download the Windows ZIP and `SHA256SUMS.txt` from the same release. Choose the named package, skipping GitHub’s automatic source archives.",
-          "Open PowerShell in the download folder. For Trade Bot, run `Get-FileHash -Algorithm SHA256 .\\trade-bot-ecosystem-windows-x64.zip`. For Rolimons App, use `Get-FileHash -Algorithm SHA256 .\\rolimons-app-windows-x64.zip`.",
+          "Open PowerShell in the download folder. For Limdex Trades, run `Get-FileHash -Algorithm SHA256 .\\trade-bot-ecosystem-windows-x64.zip`. For Limdex Market, use `Get-FileHash -Algorithm SHA256 .\\rolimons-app-windows-x64.zip`.",
           "Compare the full hash against the ZIP entry in the checksum file. Letter case does not matter. If any character differs, stop and download the matching files again."
         ]
       },
@@ -50,9 +50,9 @@
           "Use Extract All into a fresh, writable location outside shared folders. If you use more than one component, put their named folders side by side under the same parent. Avoid nesting a second folder with the same name."
         ],
         "bullets": [
-          "`Trade Bot Ecosystem\\dist\\UnifiedApp.exe` opens Trade Bot.",
-          "`Rolimons Ecosystem\\dist\\RolimonsApp.exe` opens Rolimons App.",
-          "`Rolimons Extension\\manifest.json` identifies the Chrome extension folder."
+          "`Trade Bot Ecosystem\\dist\\UnifiedApp.exe` opens Limdex Trades.",
+          "`Rolimons Ecosystem\\dist\\RolimonsApp.exe` opens Limdex Market.",
+          "`Rolimons Extension\\manifest.json` identifies the Limdex Catalog folder."
         ],
         "note": "Keep `_internal` next to each executable. To launch from the desktop, create a shortcut to the executable and leave the files together."
       },
@@ -61,7 +61,7 @@
         "steps": [
           "Read the package’s `README.txt`, then open the executable. Review Settings before enabling any services.",
           "Close the app and check that `dist\\data\\config.json` exists in that installation. Keep this folder private.",
-          "If you use Trade Bot’s drop detection, review `dist\\resources\\Values.txt` and copy it into `dist\\data\\` if you have no tier table there. Preserve any custom table."
+          "If you use drop detection in Limdex Trades, review `dist\\resources\\Values.txt` and copy it into `dist\\data\\` if you have no tier table there. Preserve any custom table."
         ]
       }
     ]
@@ -69,8 +69,8 @@
   {
     "id": "trade-bot",
     "group": "Workflows",
-    "title": "Review trades and protect copies",
-    "intro": "Use the four steps in Trade Bot to separate finding a combination, checking the offer and choosing which copies you are willing to trade.",
+    "title": "Use Limdex Trades",
+    "intro": "Use the four steps in Limdex Trades to separate finding a combination, checking the offer and choosing which copies you are willing to trade.",
     "sections": [
       {
         "title": "Generate proposals",
@@ -111,7 +111,7 @@
         ],
         "steps": [
           "Set a minimum or maximum inventory value or total trade-ad count. Both endpoints count. Save changes. Leave all four limits blank to skip the lookup.",
-          "Choose `Prepare`. Trade Bot checks public Rolimon’s player information for matching owners and reuses results for 30 minutes.",
+          "Choose `Prepare`. Limdex Trades checks public Rolimon’s player information for matching owners and reuses results for 30 minutes.",
           "Private inventory values and other missing fields exclude recipients by default when their limits are active. `Allow missing data` skips those fields and still checks known values."
         ],
         "note": "Profile checks pause at the request limit and resume automatically after the countdown. You can search matches or press Stop while you wait. If the service keeps rejecting requests, preparation stops before sending."
@@ -121,7 +121,7 @@
   {
     "id": "rolimons",
     "group": "Workflows",
-    "title": "Use Rolimons App",
+    "title": "Use Limdex Market",
     "intro": "The four tabs share Settings and pricing data. Each service has its own status. Switching tabs or hiding the window can leave a service running.",
     "sections": [
       {
@@ -159,13 +159,13 @@
   {
     "id": "catalog",
     "group": "Workflows",
-    "title": "Filter and export the catalog",
-    "intro": "Copy or download a filtered list directly in Chrome. If you also use Rolimons App, you can pass the list and its filters to the desktop for review.",
+    "title": "Use Limdex Catalog",
+    "intro": "Copy or download a filtered list directly in Chrome. If you also use Limdex Market, you can pass the list and its filters to the desktop for review.",
     "sections": [
       {
         "title": "Load the Chrome extension",
         "steps": [
-          "Extract the Catalog Extension ZIP. Keep the folder named `Rolimons Extension` in a stable location.",
+          "Extract the Limdex Catalog ZIP. Keep the folder named `Rolimons Extension` in a stable location.",
           "Open `chrome://extensions`, enable `Developer mode` and choose `Load unpacked`. Select the folder containing `manifest.json`.",
           "Reload the Rolimons catalog page. Adjust a filter such as copies, owners or sellers. Open the extension popup to preview the matching IDs."
         ]
@@ -174,16 +174,16 @@
         "title": "Take the IDs with you",
         "paragraphs": [
           "Choose `New line`, `Tab` or `Custom` to format the preview. Use `Copy` for the clipboard or `Download` for a file. Both work without a native helper.",
-          "The popup’s `Drop Detection` settings control browser thresholds. Trade Bot uses a separate tier file."
+          "The popup’s `Drop Detection` settings control browser thresholds. Limdex Trades uses a separate tier file."
         ]
       },
       {
-        "title": "Stage a list for Rolimons App",
+        "title": "Stage a list for Limdex Market",
         "steps": [
-          "Place `Rolimons Extension` beside `Rolimons Ecosystem`. Open Rolimons App once to initialize its local configuration, then close it.",
+          "Place `Rolimons Extension` beside `Rolimons Ecosystem`. Open Limdex Market once to initialize its local configuration, then close it.",
           "For this optional Windows integration, make sure Python 3 is installed. Review `install_host.bat` in the catalog folder. It registers a local Chrome native messaging helper in the Windows registry.",
           "Run the installer with the catalog extension’s ID from `chrome://extensions`. Restart Chrome and reload the extension and catalog page.",
-          "Choose `Stage` in the popup. In Rolimons App, open `Adurite Deals`, then `Extension`. Review `Export details` before loading anything."
+          "Choose `Stage` in the popup. In Limdex Market, open `Adurite Deals`, then `Extension`. Review `Export details` before loading anything."
         ],
         "note": "Staging saves a pending export. It leaves the active target list unchanged."
       },
@@ -207,14 +207,14 @@
         "title": "Understand where data goes",
         "bullets": [
           "Installed Windows apps use `dist\\data`. Source installations use `data` in each project folder. These locations can contain unencrypted settings, account data, saved setups and activity records.",
-          "Catalog filters live in the browser. Staging an export copies item IDs and filter settings into Rolimons App’s local configuration.",
+          "Catalog filters live in the browser. Staging an export copies item IDs and filter settings into Limdex Market’s local configuration.",
           "Catalog lookups, price refreshes, inventory requests and preparation may use live providers. A dry run can still contact those services."
         ]
       },
       {
         "title": "Keep optional access off unless needed",
         "paragraphs": [
-          "Credential Sync is separate from the Catalog Extension. Services and automatic sync start off. The optional helper can write sensitive session data to unencrypted desktop files.",
+          "Credential Sync is separate from Limdex Catalog. Services and automatic sync start off. The optional helper can write sensitive session data to unencrypted desktop files.",
           "Disabling sync prevents future transfers for that service after preferences are saved. It leaves earlier copies in the desktop app. If access may have been exposed, revoke the session with the provider."
         ],
         "note": "Never send cookies, API keys, two-factor secrets, webhooks or configuration files to anyone offering support."
@@ -271,7 +271,7 @@
         "title": "The desktop window won’t open",
         "bullets": [
           "Make sure the ZIP was fully extracted and `_internal` is beside the executable. Verify the package checksum if any files are missing.",
-          "Check whether the app is already running, including in the Windows tray. Trade Bot uses local port `5000` and Rolimons App uses `5100`. Close any known duplicate before retrying.",
+          "Check whether the app is already running, including in the Windows tray. Limdex Trades uses local port `5000` and Limdex Market uses `5100`. Close any known duplicate before retrying.",
           "For an unreadable configuration, back up the current data folder and restore a known-good configuration from the matching version. Avoid deleting the only copy."
         ]
       },
@@ -279,7 +279,7 @@
         "title": "Inventory is empty or prices are stale",
         "paragraphs": [
           "Check the selected account, the availability of tradable items and the provider status. Use `Refresh` after correcting a problem. `Retry Routility` requests a new pricing catalog. Wait for a successful refresh before relying on those prices.",
-          "For a drop detection warning, check the Trade Bot installation’s `data\\Values.txt`. Review generation warnings before counting on the filter."
+          "For a drop detection warning, check the Limdex Trades installation’s `data\\Values.txt`. Review generation warnings before counting on the filter."
         ]
       },
       {
@@ -308,23 +308,23 @@
     "id": "architecture",
     "group": "Development",
     "title": "How the components connect",
-    "intro": "Two independent Python desktop processes serve their own interfaces. Chrome can pass catalog data to Rolimons App through a separate native helper.",
+    "intro": "Two independent Python desktop processes serve their own interfaces. Chrome can pass catalog data to Limdex Market through a separate native helper.",
     "sections": [
       {
         "title": "Desktop processes",
         "paragraphs": [
-          "Each `main.py` starts Flask on `127.0.0.1` and displays the interface in pywebview. Trade Bot listens on port `5000` and Rolimons App on `5100`. Keep these interfaces local."
+          "Each `main.py` starts Flask on `127.0.0.1` and displays the interface in pywebview. Limdex Trades listens on port `5000` and Limdex Market on `5100`. Keep these interfaces local."
         ],
         "bullets": [
-          "Trade Bot uses `finders/` for proposal generation, `gate/` for copy exclusions and `executor/` for owner matching and sending. The UI and routes live under `webui/`.",
-          "Rolimons App uses `services/` for its poster, alerts, deals and Discord tools. Its `core/` holds settings and provider helpers.",
+          "Limdex Trades uses `finders/` for proposal generation, `gate/` for copy exclusions and `executor/` for owner matching and sending. The UI and routes live under `webui/`.",
+          "Limdex Market uses `services/` for its poster, alerts, deals and Discord tools. Its `core/` holds settings and provider helpers.",
           "Each app has its own `data\\config.json` under its runtime root. Some packaged installations migrate existing source data on first launch. Keep unrelated installations in separate parent folders."
         ]
       },
       {
         "title": "Item IDs and individual copies",
         "paragraphs": [
-          "A catalog item ID identifies the item shared by every owner. A collectible instance ID identifies one owned copy. A serial number helps a person recognize that copy. The Trade Bot gate uses the instance ID to distinguish two copies with the same catalog ID.",
+          "A catalog item ID identifies the item shared by every owner. A collectible instance ID identifies one owned copy. A serial number helps a person recognize that copy. The copy filter in Limdex Trades uses the instance ID to distinguish two copies with the same catalog ID.",
           "A proposal records the offered and requested assets, quantities and actual Robux. The Review price source controls how those assets are valued on screen."
         ]
       },
@@ -332,7 +332,7 @@
         "title": "Catalog exports",
         "paragraphs": [
           "`content.js` runs on the catalog page. `bridge.js` connects the page to the extension, and `popup.js` presents the export preview.",
-          "On `Stage`, Chrome starts `rolimons_sync_host.py` through native messaging. The helper writes a pending export under `adurite.pending_app_export` in Rolimons App’s configuration. The app applies it only after a load action."
+          "On `Stage`, Chrome starts `rolimons_sync_host.py` through native messaging. The helper writes a pending export under `adurite.pending_app_export` in Limdex Market’s configuration. The app applies it only after a load action."
         ],
         "note": "The optional Credential Sync helper is a separate integration. The catalog export path does not require it."
       }
@@ -350,7 +350,7 @@
           "Check out the components you need into sibling folders named `Trade Bot Ecosystem`, `Rolimons Ecosystem` and `Rolimons Extension` for native discovery.",
           "From a desktop app’s folder, run `py -3.12 -m venv .venv`.",
           "Install the pinned packages with `.\\.venv\\Scripts\\python.exe -m pip install -r requirements.lock.txt`.",
-          "For Trade Bot only, create `data` if needed. Review `resources\\Values.txt` and copy it to `data\\Values.txt` unless you already have a custom table.",
+          "For Limdex Trades only, create `data` if needed. Review `resources\\Values.txt` and copy it to `data\\Values.txt` unless you already have a custom table.",
           "To open the desktop interface, run `.\\.venv\\Scripts\\python.exe main.py`. Production startup can contact providers."
         ]
       },

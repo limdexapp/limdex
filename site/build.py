@@ -44,7 +44,8 @@ def write(name, text):
 
 
 def page(name, title, description, body, *, docs=False):
-    brand = '<a class="brand" href="index.html"><img src="assets/mark.svg" width="32" height="32" alt="">Trading Ecosystem</a>'
+    page_title = title if "Limdex" in title else f"{title} · Limdex"
+    brand = '<a class="brand" href="index.html"><img src="assets/mark.svg" width="32" height="32" alt="">Limdex</a>'
     options = ''.join(f'<a href="{p["id"]}.html">{symbol(p)}{p["name"]}</a>' for p in PRODUCTS)
     active = 'aria-current="page"' if docs else ''
     write(name + ".html", f"""<!doctype html>
@@ -52,7 +53,7 @@ def page(name, title, description, body, *, docs=False):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{escape(title)} · Trading Ecosystem</title>
+<title>{escape(page_title)}</title>
 <meta name="description" content="{escape(description)}">
 <meta name="theme-color" content="#f5f5f7">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
