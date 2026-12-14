@@ -106,14 +106,14 @@
       {
         "title": "Filter recipients automatically",
         "paragraphs": [
-          "In the source version, open Settings > Sender > Recipient filters. The v0.1.2 download does not include these controls."
+          "In the source version, open Settings > Sender > Recipient filters. The v0.1.2 download does not include these controls. Rolimon’s terms restrict automated access to its website and APIs. Leave limits blank unless you have permission."
         ],
         "steps": [
           "Set a minimum or maximum inventory value or total trade-ad count. Both endpoints count. Save changes. Leave all four limits blank to skip the lookup.",
           "Choose `Prepare`. Trade Bot checks public Rolimon’s player information for matching owners and reuses results for 30 minutes.",
           "Private inventory values and other missing fields exclude recipients by default when their limits are active. `Allow missing data` skips those fields and still checks known values."
         ],
-        "note": "A service error or rate limit stops preparation. Stop and prepare again to change the limits or retry a failed lookup."
+        "note": "The app shares the available request quota across preparations. If the quota runs out, wait for the displayed retry time and prepare again. Saved results can still be used. A service failure stops preparation before sending."
       }
     ]
   },
