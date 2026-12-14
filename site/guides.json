@@ -104,16 +104,16 @@
         ]
       },
       {
-        "title": "Filter recipients with a local CSV",
+        "title": "Filter recipients automatically",
         "paragraphs": [
-          "In the local source preview, open Settings > Sender > Recipient filters. This feature is absent from the v0.1.2 download. The app uses values you provide and cannot verify how recent they are."
+          "In the source version, open Settings > Sender > Recipient filters. The v0.1.2 download does not include these controls."
         ],
         "steps": [
-          "Prepare a private UTF-8 CSV with the header `user_id,inventory_value,trade_ads`. Use one row per ID and whole numbers for the metrics you know. Leave unknown metrics blank.",
-          "Choose Import CSV. Set an inclusive minimum or maximum for the values you want to check and save your changes. Leave all four bounds empty to disable filtering.",
-          "Missing values are excluded by default. Allow missing data accepts missing values only when known values pass. To replace the file or change the rules, stop the run first."
+          "Set a minimum or maximum inventory value or total trade-ad count. Both endpoints count. Save changes. Leave all four limits blank to skip the lookup.",
+          "Choose `Prepare`. Trade Bot checks public Rolimon’s player information for matching owners and reuses results for 30 minutes.",
+          "Private inventory values and other missing fields exclude recipients by default when their limits are active. `Allow missing data` skips those fields and still checks known values."
         ],
-        "note": "Clear data removes the saved copy immediately and leaves your limits in place. With active limits, preparation needs a readable file containing values for every metric in use."
+        "note": "A service error or rate limit stops preparation. Stop and prepare again to change the limits or retry a failed lookup."
       }
     ]
   },
