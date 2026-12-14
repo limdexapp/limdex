@@ -6,6 +6,7 @@ from pathlib import Path
 HUB = Path(__file__).resolve().parents[1]
 ASSETS = HUB / "site" / "assets"
 SIZES = (16, 32, 48, 128)
+ICO_SIZES = (16, 20, 24, 32, 40, 48, 64, 128, 256)
 
 
 def rasterize(mark):
@@ -20,12 +21,24 @@ def rasterize(mark):
         page.set_content('<style>body{margin:0}svg{display:block;width:100%}</style>' + mark)
         image = Image.open(io.BytesIO(page.screenshot(omit_background=True))).convert("RGBA")
         browser.close()
+    # Resampling premultiplied RGB can brighten even opaque edge pixels.
+    # For flat artwork, scale only the coverage and preserve the original ink.
+    colors = {rgba[:3] for _, rgba in image.getcolors(1024) or [] if rgba[3] == 255}
+    alpha = image.getchannel("A")
+    frames = {}
+    for size in ICO_SIZES:
+        if len(colors) == 1:
+            frame = Image.new("RGBA", (size, size), next(iter(colors)))
+            frame.putalpha(alpha.resize(frame.size, Image.Resampling.LANCZOS))
+        else:
+            frame = image.resize((size, size), Image.Resampling.LANCZOS)
+        frames[size] = frame
     for size in SIZES:
         buf = io.BytesIO()
-        image.resize((size, size), Image.Resampling.LANCZOS).save(buf, "PNG")
+        frames[size].save(buf, "PNG")
         yield f"icon{size}.png", buf.getvalue()
     buf = io.BytesIO()
-    image.save(buf, "ICO", sizes=[(n, n) for n in (16, 20, 24, 32, 40, 48, 64, 128, 256)])
+    image.save(buf, "ICO", sizes=[f.size for f in frames.values()], append_images=list(frames.values()))
     yield "ecosystem.ico", buf.getvalue()
 
 
