@@ -215,6 +215,7 @@ def docs():
 
 def build():
     OUTPUT.mkdir(exist_ok=True)
+    shutil.copyfile(ROOT.parent / "LICENSE", OUTPUT / "LICENSE.txt")
     shutil.copytree(ROOT / "assets", OUTPUT / "assets", dirs_exist_ok=True)
     # Inline the font so opening index.html directly also works with file URL isolation.
     font = b64encode((ROOT / "assets/manrope.woff2").read_bytes()).decode("ascii")

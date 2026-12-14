@@ -35,4 +35,9 @@ Limdex Catalog exports item IDs and filters. The optional Credential Sync extens
 Development is in the [Limdex Trades](https://github.com/limdexapp/trade-bot-ecosystem/commits/main/),
 [Limdex Market](https://github.com/limdexapp/rolimons-app/commits/main/), and
 [Limdex Catalog](https://github.com/limdexapp/rolimons-extension/commits/main/) commit histories.
-Each component retains its own license.
+
+## License
+
+The [MIT License](LICENSE) covers the original code and guides in this repository.
+Each app and extension carries its own license. See [attribution](docs/attribution.md)
+for the font, artwork and third-party materials.

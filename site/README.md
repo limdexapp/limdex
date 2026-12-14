@@ -1,6 +1,8 @@
 # Website and guides
 
 Run `python site/build.py` from the repository root with Python 3.12.
+For a build from a source archive, include the root `LICENSE` alongside `site/`.
+The build ships both `LICENSE.txt` and the font notice in `assets/OFL.txt`.
 Open `site/dist/index.html` for the project site or `site/dist/docs.html` for the guides.
 Both use relative links, local assets and browser-side search. No server, package manager or account is needed to browse. Download links require access to the private GitHub repositories.
 

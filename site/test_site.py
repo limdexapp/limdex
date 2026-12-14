@@ -42,6 +42,13 @@ class SiteTests(unittest.TestCase):
             build.build()
         cls.pages = {f.name: Document(f) for f in cls.dist.glob("*.html")}
 
+    def test_distribution_includes_license_notices(self):
+        for source, destination in [
+            (build.ROOT.parent / "LICENSE", "LICENSE.txt"),
+            (build.ROOT / "assets/OFL.txt", "assets/OFL.txt"),
+        ]:
+            self.assertEqual((self.dist / destination).read_bytes(), source.read_bytes())
+
     def test_local_links_and_anchors(self):
         for name, page in self.pages.items():
             self.assertEqual(len(page.ids), len(set(page.ids)), name)
