@@ -54,8 +54,9 @@ def page(name, title, description, body, *, docs=False):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{escape(title)} · Trading Ecosystem</title>
 <meta name="description" content="{escape(description)}">
-<meta name="theme-color" content="#f8faf9">
+<meta name="theme-color" content="#f5f5f7">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/palette.css">
 <script src="theme.js"></script>
 <link rel="stylesheet" href="style.css">
 <script src="main.js" defer></script>

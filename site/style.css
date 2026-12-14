@@ -5,16 +5,12 @@
   font-display: swap;
 }
 :root {
-  color-scheme: light;
-  --bg:#f8faf9; --paper:#fff; --ink:#101f21; --muted:#526367; --line:#dce5e2;
-  --brand:#007564; --button:#112729; --onbutton:#fff; --tint:#e1f8ef;
-  --grid:#98c6bb; --glow:#dff7ee; --shadow:#1f493f12;
+  --paper:var(--panel); --ink:var(--text); --line:var(--border);
+  --brand:var(--accent); --button:var(--action-primary); --onbutton:var(--on-fill);
+  --tint:var(--selected); --grid:#c2c2c9; --glow:#eaeaee; --shadow:#1d1d1f12;
 }
 [data-theme="dark"] {
-  color-scheme: dark;
-  --bg:#0d1919; --paper:#132324; --ink:#f2f8f7; --muted:#a8bebb; --line:#293e3e;
-  --brand:#5de8c5; --button:#65efca; --onbutton:#082620; --tint:#153932;
-  --grid:#3f7066; --glow:#134236; --shadow:#0004;
+  --grid:#49494f; --glow:#29292d; --shadow:#0004;
 }
 * { box-sizing:border-box }
 [hidden], #mobile, #browse, .sun, [data-theme="dark"] .moon { display:none }
@@ -56,7 +52,7 @@ nav a:hover, summary:hover, a[aria-current], footer a:hover, .brand:hover { colo
 .actions { gap:18px }
 #theme, #mobile { width:40px; height:40px; border-radius:10px }
 .button { justify-content:center; padding:0 23px; min-height:53px; font-size:15px; font-weight:750; gap:11px; background:var(--button); color:var(--onbutton); border-radius:12px; border:1px solid transparent }
-.button:not(.secondary):hover { background:var(--brand); color:var(--onbutton) }
+.button:not(.secondary):hover { background:var(--action-hover); color:var(--onbutton) }
 .small { font-size:14px; min-height:43px; padding:0 17px; border-radius:10px; gap:8px }
 .secondary { background:var(--paper); color:var(--ink); border-color:var(--line); box-shadow:0 2px 4px var(--shadow) }
 .row { gap:12px; flex-wrap:wrap }
@@ -70,11 +66,11 @@ nav a:hover, summary:hover, a[aria-current], footer a:hover, .brand:hover { colo
 em { color:var(--brand); font-style:normal }
 .pitch p, .product>p, .downloads>p { max-width:466px; font-size:clamp(17px,1.44vw,20px); line-height:1.6; margin:24px 0 32px }
 .art { position:relative; isolation:isolate; display:grid; place-items:center; min-width:0 }
-.art img { width:83%; height:auto; position:relative; filter:drop-shadow(0 28px 18px #0444362e) }
+.art img { width:83%; height:auto; position:relative; filter:drop-shadow(0 28px 18px #052c692e) }
 .grid { position:absolute; inset:-30% -34%; transform:rotate(-2deg); opacity:.47; mask-image:radial-gradient(ellipse 50% 49%,black,transparent) }
 .grid:before, .grid:after { content:""; position:absolute; inset:0; background:repeating-linear-gradient(30deg,var(--grid) 0 1px,transparent 1px 43px) }
 .grid:after { transform:scaleX(-1) }
-.pin { display:flex; align-items:center; gap:9px; position:absolute; bottom:17%; right:1%; background:var(--paper); box-shadow:0 9px 36px #00261e28; padding:12px 15px; border-radius:13px; border:1px solid var(--line); font-size:14px; font-weight:800 }
+.pin { display:flex; align-items:center; gap:9px; position:absolute; bottom:17%; right:1%; background:var(--paper); box-shadow:0 9px 36px #061f4828; padding:12px 15px; border-radius:13px; border:1px solid var(--line); font-size:14px; font-weight:800 }
 .pin b { font:600 14px Consolas,monospace; color:var(--muted); border-left:1px solid var(--line); padding-left:10px }
 .shield { color:var(--brand); width:23px; height:23px }
 .tools { padding:54px 0 76px }
@@ -88,9 +84,7 @@ em { color:var(--brand); font-style:normal }
 .platform { color:var(--muted); font-size:11px }
 .symbol { display:grid; width:48px; height:48px; place-items:center; border-radius:14px; flex:none }
 .symbol svg { width:25px; height:25px; stroke-width:2.4 }
-.symbol.trade-bot { background:#c9f7e9; color:#006552 }
-.symbol.rolimons { background:#e0e6ff; color:#4849ce }
-.symbol.catalog { background:#ffe9b4; color:#934901 }
+.symbol { background:var(--selected); color:var(--accent) }
 .products .symbol { width:34px; height:34px; border-radius:9px }
 .products .symbol svg { width:18px; height:18px }
 .demo { padding:68px 0; display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:10%; border-top:1px solid var(--line) }

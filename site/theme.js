@@ -2,7 +2,7 @@
 function setTheme(value) {
   document.documentElement.dataset.theme = value;
   document.querySelector('meta[name="theme-color"]').content =
-    value === "dark" ? "#0d1919" : "#f8faf9";
+    getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
 }
 let initial = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 try {
