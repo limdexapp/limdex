@@ -34,7 +34,7 @@
     "id": "install",
     "group": "Get started",
     "title": "Install on Windows",
-    "intro": "Choose Trades or Market for Windows x64. Each ZIP includes the desktop runtime. For Chrome filters, use the [Catalog guide](docs-catalog.html).",
+    "intro": "Choose Trades or Market for Windows x64. Both ZIPs include Python. For Chrome filters, use the [Catalog guide](docs-catalog.html).",
     "next": "trade-bot",
     "sections": [
       {
@@ -65,7 +65,8 @@
       {
         "title": "Check the first launch",
         "steps": [
-          "Read `README.txt` and open the executable. Startup can contact providers. Keep credentials blank and leave browser helpers off. An empty inventory is normal.",
+          "Install any missing Visual C++ v14 x64 and WebView2 Evergreen runtimes from Microsoft. Current builds include the official download links in `README.txt`.",
+          "Review the included notices and open the executable. Startup can contact providers. Keep credentials blank and leave browser helpers off. An empty inventory is normal.",
           "Open `Settings`. Leave Trades stopped. In Market, choose `Keep stopped` if prompted. If settings look unfamiliar, quit and [check the app folder](docs-troubleshooting.html#part-1).",
           "Close the app and confirm `dist\\data\\config.json` exists. For Trades drop detection, review `dist\\resources\\Values.txt` and copy it into `dist\\data` only if no tier file exists there."
         ],
@@ -481,7 +482,7 @@
           "# Trades only\npython tools/prepare_release.py --exe UnifiedApp.exe",
           "# Market only\npython tools/prepare_release.py --exe RolimonsApp.exe"
         ],
-        "note": "Check the executable, `_internal` and notices in `dist`. Keep runtime data out. Find the ZIP in `build\\release`. Compare its digest to the matching `.sha256` file and its `BUILD.json` commit to the checkout. Local builds can differ from the listed releases."
+        "note": "Use the ZIP in `build\\release`. Keep `dist` private. It can contain extra Microsoft runtime files or user data. Compare its digest to the matching `.sha256` file and its `BUILD.json` commit to the checkout. Local builds can differ from the listed releases."
       },
       {
         "title": "Build the site and contribute",
