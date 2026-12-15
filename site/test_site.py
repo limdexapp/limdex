@@ -19,6 +19,7 @@ class Document(HTMLParser):
         self.ids = []
         self.links = []
         self.headings = []
+        self.captures = []
         self.html = file.read_text(encoding="utf8")
         self.feed(self.html)
         self.close()
@@ -31,6 +32,8 @@ class Document(HTMLParser):
             self.headings.append(tag)
         if tag == "img" and not {"alt", "height", "width"}.issubset(attrs):
             raise ValueError("Image needs a description and dimensions")
+        if tag == "img" and attrs.get("src", "").endswith(".webp"):
+            self.captures.append(attrs)
         for key in ("src", "href", "srcset", "data-light-href"):
             if key in attrs:
                 self.links.append(urlsplit(attrs[key]))
@@ -179,6 +182,15 @@ class SiteTests(unittest.TestCase):
         for release in build.RELEASES.values():
             self.assertIn(release["commit"], html)
             self.assertIn("Get-FileHash -Algorithm SHA256 .\\" + release["filename"], html)
+
+    def test_only_initial_home_preview_loads_eagerly(self):
+        home = self.pages["index.html"].captures
+        self.assertEqual(home[0]["fetchpriority"], "high")
+        self.assertNotEqual(home[0].get("loading"), "lazy")
+        for name, page in self.pages.items():
+            for image in page.captures[1:] if name == "index.html" else page.captures:
+                with self.subTest(page=name, image=image["src"]):
+                    self.assertEqual(image.get("loading"), "lazy")
 
     def test_every_capture_has_a_static_alternative(self):
         combined = "".join(page.html for page in self.pages.values())

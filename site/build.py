@@ -164,8 +164,10 @@ def demo(stem):
 def product(p):
     key, name = p["id"], p["name"]
     articles = []
-    for i, (stem, heading, description) in enumerate(p["shots"]):
-        media = demo(stem) if stem in DEMOS else still(stem, first=not i)
+    # Let the browser select the themed crop before fetching step images.
+    # Only the active home preview needs to load ahead of layout.
+    for stem, heading, description in p["shots"]:
+        media = demo(stem) if stem in DEMOS else still(stem)
         articles.append(f"""<section class="step" id="{stem}"><div>
         <h2>{escape(heading)}</h2><p>{escape(description)}</p></div>{media}</section>""")
     return page(key, name, p["summary"], f"""
