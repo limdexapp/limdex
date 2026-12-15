@@ -233,6 +233,8 @@ def feature_links(product, current=None):
 
 
 def example(slug):
+    option = ""
+    controls = "amount"
     if slug == "ad-poster":
         return """<div class="rotation">
         <ol aria-label="Example drafts" aria-live="polite">
@@ -241,8 +243,11 @@ def example(slug):
         </ol>
         <button type="button" class="swap" hidden>Swap drafts</button></div>"""
     if slug == "adurite-deals":
-        label, low, high, step, value = "Max rate per 1,000", 1, 5, 0.25, 3
-        amount, limit, result = "$3.00", "Maximum price $15.00", "The $15 listing qualifies."
+        label, low, high, step, value = "Max rate per 1,000", 1, 5, 0.1, 3
+        amount, limit, result = "$3.00", "Maximum price $15.00", "$14 qualifies · UAID private"
+        controls += " public-only"
+        option = """<label class="copy-filter" hidden>
+          <input id="public-only" type="checkbox"> Public UAID only</label>"""
     elif slug == "trade-alerts":
         label, low, high, step, value = "Max extra value", 0, 100, 5, 50
         amount, limit, result = "50%", "Up to 500 in extras", "This ad matches."
@@ -254,7 +259,8 @@ def example(slug):
       <div class="range-title"><label for="amount">{label}</label><strong>{amount}</strong></div>
       <input id="amount" type="range" min="{low}" max="{high}" step="{step}" value="{value}"
         aria-valuetext="{amount}" disabled>
-      <output for="amount"><b>{limit}</b> <span>{result}</span></output>
+      {option}
+      <output for="{controls}"><b>{limit}</b> <span>{result}</span></output>
     </div>"""
 
 

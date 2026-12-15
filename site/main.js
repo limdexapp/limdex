@@ -296,7 +296,7 @@ if (search) {
     "docs-catalog.html#part-1": "install extension chrome setup custom filters sellers",
     "docs-catalog.html#part-2": "export copy download ids",
     "docs-privacy.html#part-2": "credential sync cookie cookies importer permissions extension",
-    "docs-rolimons.html#part-3": "adurite deals free listing scraper snipe",
+    "docs-rolimons.html#part-3": "adurite deals free listing scraper snipe public uaid copy item history",
     "docs-rolimons.html#part-5": "adurite helper extension sniper tampermonkey",
     "docs-privacy.html#part-3": "security report",
     "docs-troubleshooting.html#part-1": "help problem error",
@@ -440,7 +440,8 @@ if (location.protocol === "https:" || location.protocol === "http:") {
 // These examples only compare fixed sample values. They never access an account.
 const calculation = select(".calculation");
 if (calculation) {
-  const slider = calculation.querySelector("input");
+  const slider = calculation.querySelector("#amount");
+  const publicOnly = calculation.querySelector("#public-only");
   const number = n => n.toLocaleString("en-US");
   const money = n => "$" + n.toFixed(2);
   function display(amount, total, result) {
@@ -453,9 +454,11 @@ if (calculation) {
     const kind = calculation.dataset.example;
     const n = slider.valueAsNumber;
     if (kind === "adurite-deals") {
-      const price = n * 5000 / 1000;
-      display(money(n), "Maximum price " + money(price),
-        price >= 15 ? "The $15 listing qualifies." : "The $15 listing is over budget.");
+      const limit = n * 5000 / 1000;
+      const price = publicOnly.checked ? 15 : 14;
+      const match = publicOnly.checked ? "$15 qualifies · Public UAID" : "$14 qualifies · UAID private";
+      display(money(n), "Maximum price " + money(limit),
+        limit >= price ? match : (publicOnly.checked ? "The $15 copy is over budget." : "Both copies are over budget."));
     } else if (kind === "trade-alerts") {
       const extra = n * 1000 / 100;
       display(n + "%", "Up to " + number(extra) + " in extras",
@@ -469,6 +472,10 @@ if (calculation) {
     }
   }
   slider.disabled = false;
+  if (publicOnly) {
+    publicOnly.closest("label").hidden = false;
+    publicOnly.onchange = compare;
+  }
   slider.oninput = compare;
   window.addEventListener("pageshow", compare);
   compare();

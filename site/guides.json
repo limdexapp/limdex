@@ -199,11 +199,12 @@
         "bullets": [
           "With no targets, Deals scans valued items between `Min value` and `Max value`. Specific targets bypass this range and can use RAP when a value is missing.",
           "Check `Payment methods` and `Max rate ($ per 1k value)`. A $15 listing for 5,000 value costs $3 per 1,000.",
+          "In the Market preview, `Public UAID only` skips listings without a shared copy ID. When a seller shares it, choose `Item history` in the Discord alert to check that copy on Rolimon’s.",
           "Set `Poll interval` in seconds. `Start deals` begins monitoring. Clearing targets broadens the search. `Stop` ends monitoring.",
           "For Discord alerts, set `Settings` → `Credentials` → `Discord Bot Token` and `Settings` → `Adurite` → `Bot Alert Channel ID`. Choose `Save changes`. Without both, Market logs matches locally.",
           "`View on Adurite` opens the regular homepage unless Market detects [Adurite Helper](docs-rolimons.html#part-5) and helper links are enabled. The extension can highlight a match in Chrome."
         ],
-        "shot": "deals"
+        "shot": "scraper"
       },
       {
         "title": "Keep services stopped",
@@ -278,6 +279,7 @@
           "`Load staged items` replaces the selection with the saved IDs. Check the selected count under `Item Selector`.",
           "`Load filters` asks Rolimon’s for current data and applies the results. Inspect any `Not evaluated` criteria. If there are no matches, Market keeps the previous selection."
         ],
+        "shot": "deals",
         "note": "Loading sets the targets. `Start deals` begins monitoring. A running service can use changed targets on its next poll."
       },
       {

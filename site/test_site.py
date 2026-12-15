@@ -381,6 +381,18 @@ class SiteTests(unittest.TestCase):
             self.assertIn(second + ".webp", html)
             self.assertIn("Play demo", html)
 
+    def test_public_copy_example_and_setup_are_available_offline(self):
+        page = self.pages["market/adurite-deals/index.html"].html
+        self.assertIn('id="public-only" type="checkbox"', page)
+        self.assertIn('<output for="amount public-only">', page)
+        self.assertIn("$14 qualifies", page)
+        self.assertIn("Market preview", page)
+        guide = self.pages["docs-rolimons.html"].html
+        for control in ("Public UAID only", "Item history"):
+            self.assertIn(build.inline(f"`{control}`"), guide)
+        self.assertIn('class="shot scraper"', guide)
+        self.assertIn('class="shot deals"', self.pages["docs-catalog.html"].html)
+
     def test_feature_navigation_and_static_examples(self):
         for slug, feature in build.FEATURES.items():
             key = feature["product"]

@@ -179,18 +179,18 @@
     ]
   },
   "scraper": {
-    "caption": "PayPal and Card listings up to $3 per 1,000 in value.",
+    "caption": "PayPal or Card, public UAIDs only.",
     "full": [
       1120,
-      794
+      808
     ],
     "detail": [
       866,
-      241
+      260
     ],
     "phone": [
       452,
-      403
+      422
     ]
   },
   "upgrade": {

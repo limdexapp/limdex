@@ -33,12 +33,12 @@
     "features": [
       ["Ad Poster", "Rotate ads on Rolimon’s and RoUtility."],
       ["Trade Alerts", "Get alerts when someone wants your item or offers one you want."],
-      ["Adurite Deals", "A free listing scraper tracks each item’s lowest price."],
+      ["Adurite Deals", "A free listing scraper finds the lowest price that fits your filters."],
       ["Discord Sender", "Post to selected channels at intervals you set."]
     ],
     "feature": "ad-poster",
     "shots": [
-      ["deals", "Set your price per 1,000", "At $3 per 1,000 in value, an item worth 5,000 qualifies at $15 or less. Track individual items or a [Catalog list](docs-catalog.html#part-4). The optional [Adurite Helper](extensions.html#adurite-helper) highlights the matching price in Chrome."],
+      ["deals", "Set your price per 1,000", "At $3 per 1,000, you’d pay up to $15 for an item worth 5,000. Try the [public UAID filter](market/adurite-deals/index.html) in the preview. The optional [Adurite Helper](extensions.html#adurite-helper) highlights matching prices in Chrome."],
       ["ad-poster", "Run different ads on each site", "Set the order and timing of ads on Rolimon’s and RoUtility. `Start poster` can publish both lists."],
       ["trade-alerts", "Skip ads that ask for too much", "If your item is worth 1,000, setting `Max extra value` to 50% hides requests for more than 500 in extras."]
     ]

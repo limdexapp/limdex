@@ -3,15 +3,15 @@
     "product": "rolimons",
     "label": "Adurite Deals",
     "title": "Free Adurite scraper",
-    "description": "Watch specific limiteds or an entire value range. Market finds the lowest price for each item that fits your rate and payment methods.",
+    "description": "Get alerts for the cheapest listing that matches your rate and payment methods.",
     "image": "scraper",
     "guide": 3,
-    "example": "What’s your price limit?",
-    "scenario": "An item worth 5,000 is listed for $15. That works out to $3 per 1,000 in value.",
+    "example": "Which copy matches?",
+    "scenario": "An item worth 5,000 has two listings. The $14 seller keeps the UAID private. The $15 seller shares it.",
     "notes": [
-      ["Choose what to watch", "Select individual items to ignore the value range. With no items selected, Market scans the full range you set."],
-      ["Get a match", "Review matches in Market or [set up Discord alerts](docs-rolimons.html#part-3). The scraper works without a Chrome extension."],
-      ["Open the listing", "New alerts open Adurite’s homepage. The optional [Adurite Helper](extensions.html#adurite-helper) highlights the matching item and price in Chrome. You confirm any purchase."]
+      ["Choose what to watch", "Pick individual limiteds or leave the selection empty to scan a value range."],
+      ["Check a copy’s history", "In the Market preview, [Discord alerts](docs-rolimons.html#part-3) link to that copy on Rolimon’s when the seller shares its UAID."],
+      ["Open Adurite", "Alerts open Adurite’s homepage. The optional [Adurite Helper](extensions.html#adurite-helper) highlights the item and price in Chrome."]
     ]
   },
   "trade-alerts": {

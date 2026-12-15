@@ -468,7 +468,11 @@ dialog:has(#zoom[aria-pressed="true"]) .canvas img { max-width:none; max-height:
 .range-title,.calculation output { display:flex; flex-wrap:wrap; align-items:center; gap:3px 16px; justify-content:space-between }
 .range-title { font-weight:740 }
 .range-title strong { color:var(--accent); font-size:23px; letter-spacing:-.04em }
-.calculation input { accent-color:var(--accent); width:100%; height:44px; margin:0; display:block; cursor:pointer }
+.calculation input { accent-color:var(--accent); margin:0; display:block; cursor:pointer }
+.calculation input[type=range] { width:100%; height:44px }
+.copy-filter:not([hidden]) { display:flex; gap:10px; align-items:center; min-height:40px; cursor:pointer; width:fit-content }
+.copy-filter input { width:18px; height:18px }
+.copy-filter+output { margin-top:10px; padding-top:12px; border-top:1px solid var(--border) }
 .calculation output { font-size:15px; min-height:30px }
 .calculation output span { color:var(--muted) }
 .rotation { display:flex; align-items:center; flex-wrap:wrap; gap:12px 24px; justify-content:space-between }
