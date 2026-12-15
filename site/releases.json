@@ -9,12 +9,12 @@
   },
   "limdex-market": {
     "version": "0.2.0",
-    "commit": "0bbab60f3d9dcb4d7336f43a65701e4170f04809",
+    "commit": "3dc91ef032eeded4ef423c67d2537b19bb15ab98",
     "filename": "rolimons-app-windows-x64.zip",
     "filename_x86": "rolimons-app-windows-x86.zip",
     "executable": "RolimonsApp.exe",
     "folder": "Rolimons Ecosystem",
-    "helper_sha256": "91154e0be6fa4d13ebfe5d0c755d499020a36af902f7b880f9903e59e1352dda"
+    "helper_sha256": "91522f1b081f391b02486dfe44a9fa64cf66af38733158ba126fb63c4a99458f"
   },
   "limdex-catalog": {
     "version": "1.3.0",
