@@ -18,4 +18,4 @@ jobs:
       - run: |
           for file in site/dist/*.js; do node --check "$file"; done
       - run: python tools/package_site.py
-      - run: cd build && sha256sum --check *.zip.sha256
+      - run: cd build && sha256sum --check -- *.zip.sha256
