@@ -230,6 +230,8 @@ def features(page, width):
                 assert low in status.inner_text()
                 slider.press("End")
                 assert high in status.inner_text()
+                if slug == "adurite-deals":
+                    assert slider.input_value() == "10" and "Maximum price $50.00" in status.inner_text()
                 slider.fill(edge)
                 assert text in status.inner_text()
                 if slug == "adurite-deals":

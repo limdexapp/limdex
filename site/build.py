@@ -243,7 +243,7 @@ def example(slug):
         </ol>
         <button type="button" class="swap" hidden>Swap drafts</button></div>"""
     if slug == "adurite-deals":
-        label, low, high, step, value = "Max rate per 1,000", 1, 5, 0.1, 3
+        label, low, high, step, value = "Max rate per 1,000", 0.01, 10, 0.01, 3
         amount, limit, result = "$3.00", "Maximum price $15.00", "$14 qualifies · UAID private"
         controls += " public-only"
         option = """<label class="copy-filter" hidden>

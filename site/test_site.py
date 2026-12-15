@@ -384,6 +384,7 @@ class SiteTests(unittest.TestCase):
     def test_public_copy_example_and_setup_are_available_offline(self):
         page = self.pages["market/adurite-deals/index.html"].html
         self.assertIn('id="public-only" type="checkbox"', page)
+        self.assertIn('min="0.01" max="10" step="0.01" value="3"', page)
         self.assertIn('<output for="amount public-only">', page)
         self.assertIn("$14 qualifies", page)
         self.assertIn("Market preview", page)

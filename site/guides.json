@@ -198,7 +198,7 @@
         ],
         "bullets": [
           "With no targets, Deals scans valued items between `Min value` and `Max value`. Specific targets bypass this range and can use RAP when a value is missing.",
-          "Check `Payment methods` and `Max rate ($ per 1k value)`. A $15 listing for 5,000 value costs $3 per 1,000.",
+          "Choose `Payment methods` and set `Max rate` up to $10 per 1,000 value. A $15 total for 5,000 value costs $3 per 1,000.",
           "In the Market preview, `Public UAID only` skips listings without a shared copy ID. When a seller shares it, choose `Item history` in the Discord alert to check that copy on Rolimon’s.",
           "Set `Poll interval` in seconds. `Start deals` begins monitoring. Clearing targets broadens the search. `Stop` ends monitoring.",
           "For Discord alerts, set `Settings` → `Credentials` → `Discord Bot Token` and `Settings` → `Adurite` → `Bot Alert Channel ID`. Choose `Save changes`. Without both, Market logs matches locally.",
