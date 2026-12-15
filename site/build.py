@@ -170,7 +170,7 @@ def product(p):
     <div class="wrap product"><div class="intro">
     <p class="product-name">{icon(key)} {name} <span>{p['platform']}</span></p>
     <h1>{p['headline']}</h1><p>{p['summary']}</p>
-    <div class="actions"><a class="button" href="downloads.html#{key}">Get {name.removeprefix("Limdex ")}</a>
+    <div class="actions"><a class="button" href="downloads.html#{key}">Build and install</a>
     <a class="text" href="docs-{key}.html">Read the guide {icon('arrow')}</a></div></div>
     {''.join(articles)}</div>""")
 
@@ -185,23 +185,22 @@ def downloads():
     for p in PRODUCTS:
         r = RELEASES[p["repo"]]
         key, name = p["id"], p["name"]
-        href = f'{GITHUB}{p["repo"]}/releases/tag/{r["version"]}'
+        build_section = "part-3" if key == "catalog" else "part-4"
         guide = "catalog" if key == "catalog" else "install"
         rows.append(f"""<section id="{key}" class="release">
-        <div><h2>{icon(key)}{name}</h2><p>{p['platform']} · {r['version']} · <a href="#access">Access</a></p></div>
+        <div><h2>{icon(key)}{name}</h2><p>{p['platform']}</p></div>
         <div class="actions"><a class="text" aria-label="Setup guide for {name}" href="docs-{guide}.html">Setup guide</a>
-        <a class="button" aria-label="Private release for {name} {r['version']}" href="{href}">Private release {icon('out')}</a></div>
-        <details><summary>Verify {r['filename']} {icon('down')}</summary>
-        <p>Run in PowerShell in the folder containing this ZIP. Compare the full digest before extracting.</p>
+        <a class="button" aria-label="Build guide for {name}" href="docs-source.html#{build_section}">Build guide {icon('arrow')}</a></div>
+        <details><summary>Check an archived ZIP · {r['version']} {icon('down')}</summary>
+        <p>This SHA-256 applies only to the archived {name} {r['version']} ZIP. Run this in PowerShell in the folder containing the file.</p>
         {command('(Get-FileHash -Algorithm SHA256 .\\' + r["filename"] + ').Hash')}
         <p>Expected SHA-256</p><code class="digest">{r['sha256']}</code></details></section>""")
-    return page("downloads", "Downloads", "Check private release versions, verify a ZIP and install Limdex.", f"""
+    return page("downloads", "Downloads", "Build Limdex from source, install a package or check an archived ZIP.", f"""
     <div class="wrap downloads" id="access"><h1>Downloads</h1>
-    <p>Releases are private. Open GitHub with repository access to get the listed version.
-    Without access you may see a 404. The examples show the current interface. These earlier releases may look different.</p>
-    <p>Check the owner and repository against the <a href="docs-source.html">source links</a>.
-    If the hash differs, stop before extracting.</p>
-    <p>Extract into an empty folder. These ZIPs include their own product folders. Leave the optional Credential Sync helper in Trades v0.1.2 uninstalled for the walkthroughs.</p>
+    <p>Package downloads are currently unavailable. With access to the
+    <a href="docs-source.html#part-1">private repositories</a>, you can build a ZIP from source.</p>
+    <p>Verify a new ZIP against its own <code>.zip.sha256</code> file. The checksums below are for older copies only.
+    If the checksum differs, stop before extracting.</p>
     {''.join(rows)}
     <a class="text" href="docs-updates.html">Back up, update or roll back {icon('arrow')}</a></div>""")
 

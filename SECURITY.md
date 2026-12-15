@@ -12,4 +12,4 @@ Application startup can contact providers. A dry run does not guarantee network 
 
 ## Testing and releases
 
-Use disposable copies with blank settings, mock responses and external traffic blocked from startup. Treat executable files from forks as independent builds. Confirm the project owner, repository, release tag and ZIP digest through the official project links. A matching hash alone cannot identify a publisher.
+Use disposable copies with blank settings, mock responses and external traffic blocked from startup. Treat executable files from forks as independent builds. Check the owner and repository against the [project links](README.md). Verify each ZIP against its matching `.zip.sha256` file and compare the commit in `BUILD.json` with the source revision you built. A matching hash alone cannot identify a publisher.

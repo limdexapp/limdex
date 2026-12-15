@@ -40,27 +40,27 @@
       {
         "title": "Verify the ZIP",
         "steps": [
-          "On [Downloads](downloads.html), check the version and filename. Compare the GitHub owner and repository with the [source links](docs-source.html). Private releases require access. A fork can use the same name and icon.",
-          "Get the Windows ZIP and the release’s `SHA256SUMS.txt`. Use the entry for that ZIP. Skip GitHub’s automatic source archives.",
-          "Open PowerShell in the download folder. Use the first command for Trades or the second for Market."
+          "Package downloads are currently unavailable. If you have repository access, [check the source](docs-source.html#part-1) and [build the Windows ZIP](docs-source.html#part-4).",
+          "Find the ZIP and its matching `.zip.sha256` file in `build\\release`. The [archived checksums](downloads.html) apply only to earlier packages.",
+          "Open PowerShell in the folder containing the ZIP. Use the first command for Trades or the second for Market."
         ],
         "commands": [
           "(Get-FileHash -Algorithm SHA256 .\\trade-bot-ecosystem-windows-x64.zip).Hash",
           "(Get-FileHash -Algorithm SHA256 .\\rolimons-app-windows-x64.zip).Hash"
         ],
-        "note": "Compare all 64 characters, ignoring letter case. Stop if the hash differs or the source is unclear. A matching hash alone cannot identify the publisher."
+        "note": "Compare all 64 characters with the `.zip.sha256` file, ignoring letter case. Stop if the hash differs or the source is unclear. A matching hash alone cannot identify the publisher."
       },
       {
         "title": "Extract the complete package",
         "paragraphs": [
-          "Use `Extract All` in a fresh private folder away from older installations and scripts. The listed releases include their own named folders. Avoid nesting a second copy. Keep `_internal` beside the executable."
+          "Create the matching `dist` folder below in a new location away from older installations and scripts. Use `Extract All` to unpack the whole ZIP into it. Keep `_internal` beside the executable."
         ],
         "bullets": [
           "Trades opens from `Trade Bot Ecosystem\\dist\\UnifiedApp.exe`.",
           "Market opens from `Rolimons Ecosystem\\dist\\RolimonsApp.exe`.",
           "For [Catalog staging](docs-catalog.html#part-3), put `Rolimons Extension` beside `Rolimons Ecosystem`."
         ],
-        "note": "For a local build with the executable at the ZIP root, extract its contents into the matching `dist` folder above."
+        "note": "Before launching, check that `commit` in `BUILD.json` matches the revision you built. Older packages can include their own product folders."
       },
       {
         "title": "Check the first launch",
@@ -121,7 +121,7 @@
           "Search by user, item or trade. Wait for `Prepared` and check the ranked matches. For review only, stop here."
         ],
         "shot": "prepared-matches",
-        "note": "`Start send` can send real offers without another prompt once prepared. Current builds also let you authorize sending during preparation. The private v0.1.2 release lacks early approval, cached previews and recipient filters."
+        "note": "`Start send` can send real offers without another prompt once prepared. Current builds also let you authorize sending during preparation. The archived v0.1.2 release lacks early approval, cached previews and recipient filters."
       },
       {
         "title": "Filter recipients",
@@ -202,8 +202,8 @@
       {
         "title": "Load Catalog in Chrome",
         "steps": [
-          "Get the [Catalog ZIP](downloads.html#catalog) from the listed repository. Check the ZIP in your download folder with the PowerShell command below. On macOS use `shasum -a 256 rolimons-extension.zip`. On Linux use `sha256sum rolimons-extension.zip`. Compare all 64 characters with the release’s SHA-256, ignoring letter case. Stop if any differ.",
-          "Extract the ZIP. In `chrome://extensions`, enable `Developer mode`, choose `Load unpacked` and select the folder containing `manifest.json`. The listed ZIP calls it `Rolimons Extension`.",
+          "With repository access, [build the Catalog ZIP](docs-source.html#part-3). In the `build` folder, verify the ZIP with the PowerShell command below. On macOS use `shasum -a 256 rolimons-extension.zip`. On Linux use `sha256sum rolimons-extension.zip`. Compare all 64 characters with `rolimons-extension.zip.sha256`, ignoring letter case. Stop if any differ.",
+          "Extract into a new `Rolimons Extension` folder. Confirm `commit` in `BUILD.json` matches the revision you built. In `chrome://extensions`, enable `Developer mode`, choose `Load unpacked` and select the folder containing `manifest.json`.",
           "Reload `https://www.rolimons.com/catalog`. Open `Custom Filters` and set `Min Sellers` to 3. Keep that tab active and open Catalog from Chrome’s Extensions menu."
         ],
         "commands": [
@@ -435,8 +435,8 @@
       {
         "title": "Find a source revision",
         "paragraphs": [
-          "Clone the project with repository access. Check out the exact release tag. Compare `git rev-parse HEAD` with `source_commit` in the listed ZIP’s `BUILD_INFO.json` and confirm the tag in the release record. The default branch can move.",
-          "For that tag’s build, use the instructions included with it. Use a separate clean checkout of the current source for the commands below. Older tags lack some checks and package metadata."
+          "With repository access, open the project below and confirm the owner is `limdexapp`. Clone the repository into a fresh folder. Run the commands below there. A clean checkout prints nothing for `git status --short`.",
+          "Save the full commit ID from `git rev-parse HEAD` before building. Compare it with `commit` in the package’s `BUILD.json`. The default branch can move."
         ],
         "bullets": [
           "[Trades source](https://github.com/limdexapp/trade-bot-ecosystem) and [Trades history](https://github.com/limdexapp/trade-bot-ecosystem/commits/main/)",
@@ -482,7 +482,7 @@
           "# Trades only\npython tools/prepare_release.py --exe UnifiedApp.exe",
           "# Market only\npython tools/prepare_release.py --exe RolimonsApp.exe"
         ],
-        "note": "Use the ZIP in `build\\release`. Keep `dist` private. It can contain extra Microsoft runtime files or user data. Compare its digest to the matching `.sha256` file and its `BUILD.json` commit to the checkout. Local builds can differ from the listed releases."
+        "note": "Use the ZIP in `build\\release`. Keep `dist` private. It can contain extra Microsoft runtime files or user data. Compare the ZIP’s digest with its `.zip.sha256` file and the commit in `BUILD.json` with your checkout."
       },
       {
         "title": "Build the site and contribute",

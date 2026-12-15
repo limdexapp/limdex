@@ -93,9 +93,23 @@ class SiteTests(unittest.TestCase):
             self.assertTrue(re.fullmatch(r"[a-f0-9]{64}", release["sha256"]))
             self.assertRegex(release["version"], r"^v\d+\.\d+\.\d+$")
             self.assertTrue(release["filename"].endswith(".zip"))
-            href = build.GITHUB + product["repo"] + "/releases/tag/" + release["version"]
-            self.assertIn(href, [link.geturl() for link in self.pages["downloads.html"].links])
+            key = product["id"]
+            self.assertIn("downloads.html#" + key, [link.geturl() for link in self.pages[key + ".html"].links])
+            row = self.pages["downloads.html"].html.split(f'<section id="{key}"', 1)[1].split("</section>", 1)[0]
+            section = 3 if key == "catalog" else 4
+            guide = "catalog" if key == "catalog" else "install"
+            self.assertIn(f'href="docs-source.html#part-{section}"', row)
+            self.assertIn(f'href="docs-{guide}.html"', row)
+            archived = row.split("<details>", 1)[1].split("</details>", 1)[0]
+            self.assertIn("archived ZIP", archived)
+            for value in (release["version"], release["sha256"], release["filename"]):
+                self.assertIn(value, archived)
 
+    def test_retired_releases_are_not_download_targets(self):
+        self.assertIn("Package downloads are currently unavailable", self.pages["downloads.html"].html)
+        for page in self.pages.values():
+            for link in page.links:
+                self.assertNotRegex(link.path, r"/releases/(tag|download)/")
 
     def test_output_is_replaced_and_unreferenced_assets_are_omitted(self):
         with tempfile.TemporaryDirectory() as tmp:

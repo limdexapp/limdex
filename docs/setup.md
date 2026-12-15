@@ -1,6 +1,6 @@
 # Set up one tool
 
-Start with the [verified release links](../README.md#verify-and-install). Choose one package for your platform. Use **Extract All** in an empty writable folder. Never merge an update into a running installation. The listed private releases include their own product folders.
+With repository access, [clone the project](#source-checkouts), build the package using its README and [verify the ZIP](../README.md#verify-and-install). Create the matching folder below and use **Extract All** to unpack the ZIP there. Keep your existing installation separate.
 
 - Open `Trade Bot Ecosystem\dist\UnifiedApp.exe` for Windows trade review.
 - Open `Rolimons Ecosystem\dist\RolimonsApp.exe` for Windows ads and alerts.
