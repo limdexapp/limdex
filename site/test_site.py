@@ -175,7 +175,53 @@ class SiteTests(unittest.TestCase):
             titles.add(title)
             self.assertNotRegex(page.html, r'(src|srcset)="(https?:)?//')
         self.assertEqual(len(titles), len(self.pages))
-        self.assertEqual(len(self.pages), 15)
+        expected = {"index", "trade-bot", "rolimons", "catalog", "downloads", "docs",
+                    "docs-install", "docs-trade-bot", "docs-rolimons", "docs-catalog", "docs-shortcuts",
+                    "docs-privacy", "docs-updates", "docs-troubleshooting", "docs-architecture", "docs-source"}
+        self.assertEqual(set(self.pages), {name + ".html" for name in expected})
+
+    def test_downloads_keep_the_original_product_links_and_real_actions(self):
+        html = self.pages["downloads.html"].html
+        self.assertNotIn("beta", html.lower())
+        self.assertIn('id="access"', html)
+        self.assertEqual(html.count('role="tab"'), 3)
+        for p in build.PRODUCTS:
+            key = p["id"]
+            self.assertIn(f'id="get-{key}" role="tab" aria-controls="{key}"', html)
+            section = html.split(f'<section id="{key}"', 1)[1].split("</section>", 1)[0]
+            self.assertIn(f'aria-labelledby="get-{key}"', section)
+            self.assertIn(f'class="shot {p["feature"]}"', section)
+            self.assertEqual(section.count("<details>"), 3)
+            self.assertNotIn("download href=", section)
+            if key != "catalog":
+                record = build.RELEASES[p["repo"]]
+                for text in ["Visual C++ v14 x64", "WebView2 Evergreen", record["executable"], record["folder"]]:
+                    self.assertIn(text, section)
+                self.assertIn(f'{record["reference_bytes"] / 1_000_000:.1f} MB', section)
+
+    def test_shortcuts_in_search_downloads_and_workflows_match(self):
+        self.assertEqual(set(build.SHORTCUTS), {p["id"] for p in build.PRODUCTS})
+        script = (self.dist / "search.js").read_text(encoding="utf8")
+        index = json.loads(script.partition("=")[2].strip().removesuffix(";"))
+        guide = self.pages["docs-shortcuts.html"].html
+        downloads = self.pages["downloads.html"].html
+        for i, p in enumerate(build.PRODUCTS, 1):
+            key = p["id"]
+            href = f"docs-shortcuts.html#part-{i}"
+            product = downloads.split(f'<section id="{key}"', 1)[1].split("</section>", 1)[0]
+            self.assertIn(href, product)
+            self.assertIn(href, self.pages[f"docs-{key}.html"].html)
+            rows = build.shortcut_list(key)
+            self.assertIn(rows, product)
+            self.assertIn(rows, guide)
+            target, = [row for row in index if row[0] == href]
+            self.assertEqual(target[2], p["name"])
+            for binding, action in build.SHORTCUTS[key]:
+                self.assertIn(binding + " " + build.plain(action), target[3])
+                self.assertIn(build.inline(action), rows)
+        self.assertIn("Open an editable copy", dict(build.SHORTCUTS["trade-bot"])["Ctrl+D"])
+        self.assertIn("immediately", dict(build.SHORTCUTS["rolimons"])["Ctrl+D"])
+        self.assertNotIn("Ctrl+D", dict(build.SHORTCUTS["catalog"]))
 
     def test_release_digests_and_integrity_commands(self):
         html = self.pages["downloads.html"].html

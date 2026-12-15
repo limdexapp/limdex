@@ -18,7 +18,8 @@
         "title": "Try a first pass",
         "paragraphs": [
           "[Review an example offer](trade-bot.html) or [inspect an ad draft](rolimons.html) offline. Opening a desktop app or the live catalog can contact providers.",
-          "[Check package access](downloads.html), then [install on Windows](docs-install.html) or [load Catalog in Chrome](docs-catalog.html#part-1). The screenshots show the current interface. Earlier packages can have different names and controls."
+          "[Choose a download](downloads.html), then [install on Windows](docs-install.html) or [load Catalog in Chrome](docs-catalog.html#part-1).",
+          "Use the [keyboard shortcuts](docs-shortcuts.html) to move trades, open action menus or save a filter setup."
         ]
       },
       {
@@ -34,13 +35,13 @@
     "id": "install",
     "group": "Get started",
     "title": "Install on Windows",
-    "intro": "Choose Trades or Market for Windows x64. Both ZIPs include Python. For Chrome filters, use the [Catalog guide](docs-catalog.html).",
+    "intro": "Trades and Market run on 64-bit Windows. Each app’s ZIP includes Python. You only need a separate Python installation to build the app yourself. For Chrome filters, use the [Catalog guide](docs-catalog.html).",
     "next": "trade-bot",
     "sections": [
       {
         "title": "Verify the ZIP",
         "steps": [
-          "Windows apps are built from source. [Check the source](docs-source.html#part-1), then [build the Windows ZIP](docs-source.html#part-4) for your app.",
+          "Select [Trades](downloads.html#trade-bot) or [Market](downloads.html#rolimons). The Windows apps are available as source. [Check the revision](docs-source.html#part-1), then [build the ZIP](docs-source.html#part-4).",
           "Find the ZIP and its matching `.zip.sha256` file in `build\\release`. Check the revision against the one you selected on [Downloads](downloads.html).",
           "Open PowerShell in the folder containing the ZIP. Use the first command for Trades or the second for Market."
         ],
@@ -65,7 +66,7 @@
       {
         "title": "Check the first launch",
         "steps": [
-          "Install any missing Visual C++ v14 x64 and WebView2 Evergreen runtimes from Microsoft. Current builds include the official download links in `README.txt`.",
+          "Check `README.txt` for Microsoft’s download links. Install any missing Visual C++ v14 x64 runtime for the app’s native components and WebView2 Evergreen runtime for its interface.",
           "Review the included notices and open the executable. Startup can contact providers. Keep credentials blank and leave browser helpers off. An empty inventory is normal.",
           "Open `Settings`. Leave Trades stopped. In Market, choose `Keep stopped` if prompted. If settings look unfamiliar, quit and [check the app folder](docs-troubleshooting.html#part-1).",
           "Close the app and confirm `dist\\data\\config.json` exists. For Trades drop detection, review `dist\\resources\\Values.txt` and copy it into `dist\\data` only if no tier file exists there."
@@ -101,6 +102,9 @@
           "Switch `Native prices` to compare valuations. The offer stays the same. To change its contents, open the trade’s menu, choose `Edit` and use `Save changes`.",
           "Clear the search and remove unwanted proposals. `Next` stages the full Review list, including trades hidden by search. Check the staged count in `Send`."
         ],
+        "paragraphs": [
+          "Focus a card and press `Enter` to edit it. With search cleared, use `Alt+↑` or `Alt+↓` to reorder it. [Trades shortcuts](docs-shortcuts.html#part-1) also cover the queue."
+        ],
         "shot": "review"
       },
       {
@@ -119,6 +123,9 @@
           "Open `Run settings`. Check `Max trades / run` and whether to `Count history towards the cap`. Set any [recipient filters](docs-trade-bot.html#part-5) before preparing.",
           "Open `Users`. `Cached` means a provisional match from local records. `Prepare` checks missing data with providers and sends no trades.",
           "Search by user, item or trade. Wait for `Prepared` and check the ranked matches. For review only, stop here."
+        ],
+        "paragraphs": [
+          "With a view button focused, press `←` or `→` to switch between `Sending`, `Users` and `Inventory`."
         ],
         "shot": "prepared-matches",
         "note": "`Start send` can send real offers without another prompt once prepared. Current builds also let you authorize sending during preparation. The archived v0.1.2 release lacks early approval, cached previews and recipient filters."
@@ -159,6 +166,9 @@
           "Choose `Offer` to pick inventory items. Under `Request`, search for an item or choose a tag. Check quantities, currency and totals. Without inventory, use the example below.",
           "Choose `Generate trade` to add a row to the loop. Enter a `Save name` and choose `Save`. Select the saved loop and choose `Load` to check it."
         ],
+        "paragraphs": [
+          "Focus the loop entry itself. `Alt+↑` and `Alt+↓` move it. `Ctrl+D` adds a duplicate immediately. [Market shortcuts](docs-shortcuts.html#part-2) include the actions menu and drag controls."
+        ],
         "shot": "ad-poster",
         "note": "`Start poster` can publish ads from both enabled provider loops. Changing a running loop can affect the next post. Check both lists and `Ad Delay` first."
       },
@@ -168,6 +178,9 @@
           "Open `Trade Alerts`. Use `Inventory` to track requests for items you own. Use `Wanted` to track offers of items you want.",
           "Check both lists. In the example, `Max extra value` of 50% allows up to 500 in extra value alongside a tracked item worth 1,000.",
           "Leave `Start alerts` untouched while reviewing. Starting the service checks Rolimon’s trade listings and can send matches to the configured Discord channel."
+        ],
+        "paragraphs": [
+          "To edit the value filters for one item, focus its `Inventory` card and press `F2`."
         ],
         "shot": "trade-alerts"
       },
@@ -197,7 +210,7 @@
     "group": "Workflows",
     "title": "Use Limdex Catalog",
     "intro": "Filter Roblox limiteds in Chrome and save just the matching item IDs. You can finish the export without Windows, Market or a native helper.",
-    "next": "privacy",
+    "next": "shortcuts",
     "sections": [
       {
         "title": "Load Catalog in Chrome",
@@ -245,10 +258,40 @@
       {
         "title": "Reuse your filters",
         "paragraphs": [
-          "On the catalog page, open `Configs`, enter a new name and select `Add`. Use `Load` to reapply it. `Save` updates an existing setup.",
+          "On the catalog page, open `Configs`, enter a unique name and select `Add` or [press Enter](docs-shortcuts.html#part-3). Reusing a name overwrites its saved filters. Choose `Load` to reapply a setup or `Save` to update it.",
           "In the popup, open `Drop Detection settings`. Review the tiers and tolerance ranges, then use `Save thresholds`. The `Drop Detection` button on the catalog page toggles filtering. Trades uses a separate tier file."
         ],
         "shot": "drop-settings"
+      }
+    ]
+  },
+  {
+    "id": "shortcuts",
+    "group": "Workflows",
+    "title": "Keyboard shortcuts",
+    "intro": "Use `Tab` to focus the card, row or field you want to change. Row shortcuts work on the row itself. If a button or input has focus, move back to the row first.",
+    "next": "privacy",
+    "sections": [
+      {
+        "title": "Limdex Trades",
+        "paragraphs": [
+          "[Review a proposal](docs-trade-bot.html#part-2) before moving it to the queue. Wait for sending and any pending save to stop before editing queued trades."
+        ],
+        "shortcuts": "trade-bot"
+      },
+      {
+        "title": "Limdex Market",
+        "paragraphs": [
+          "Keep the poster stopped while [arranging the loop](docs-rolimons.html#part-1). A change to a running loop can affect the next ad."
+        ],
+        "shortcuts": "rolimons"
+      },
+      {
+        "title": "Limdex Catalog",
+        "paragraphs": [
+          "Use this shortcut on the catalog page when [saving filters](docs-catalog.html#part-5). It works inside the name field."
+        ],
+        "shortcuts": "catalog"
       }
     ]
   },
@@ -475,14 +518,15 @@
       {
         "title": "Build a Windows package",
         "paragraphs": [
-          "Use a fresh checkout with no `.venv`. Close running copies. The first command downloads and verifies Astral’s Windows build of Python 3.12.16 with OpenSSL 3.5.10. Run the shared build commands, then only the preparation command for your app."
+          "On 64-bit Windows, install Git and Python 3.12. Open PowerShell in [a fresh checkout of Trades or Market](docs-source.html#part-1) with no `.venv`. Close any running copies of the app.",
+          "The first command downloads and verifies Astral’s Windows build of Python 3.12.16 with OpenSSL 3.5.10. Run the shared build commands, then only the preparation command for your app."
         ],
         "commands": [
           "python -I tools/release_env.py\n.\\.venv\\Scripts\\Activate.ps1\npython -m pip install -r requirements.lock.txt\npython -m pip check\n.\\build.bat",
           "# Trades only\npython tools/prepare_release.py --exe UnifiedApp.exe",
           "# Market only\npython tools/prepare_release.py --exe RolimonsApp.exe"
         ],
-        "note": "Use the ZIP in `build\\release`. Keep `dist` private. It can contain extra Microsoft runtime files or user data. Compare the ZIP’s digest with its `.zip.sha256` file and the commit in `BUILD.json` with your checkout."
+        "note": "[Verify and install the ZIP](docs-install.html#part-1) from `build\\release`. Keep `dist` private. It can contain extra Microsoft runtime files or user data. If you share a Windows build, keep the notices and library sources together. Read the Windows conditions in `THIRD_PARTY_NOTICES.txt` and obtain agreement to the Microsoft protections from each recipient."
       },
       {
         "title": "Build the site and contribute",

@@ -68,7 +68,7 @@ footer nav { flex-wrap:wrap; gap:0 24px; font-weight:700 }
   padding-block:clamp(52px,7.5vh,110px);
 }
 .pitch h1 { font-size:clamp(46px,5.1vw,75px); line-height:1.05; letter-spacing:-.06em; max-width:12ch }
-.pitch>p,.intro>p:not(.product-name),.downloads>p,.lead {
+.pitch>p,.intro>p:not(.product-name),.lead {
   font-size:clamp(17px,1.4vw,20px); color:var(--muted); line-height:1.55; margin-top:20px; font-weight:550
 }
 [role="tablist"] { margin-top:36px }
@@ -134,17 +134,51 @@ figure { min-width:0 }
   .play { display:none }
   button:active,.button:active { transform:none }
 }
-.downloads { max-width:900px }
-.downloads>p { font-size:17px; max-width:76ch }
-.release { border-top:1px solid var(--border); padding:30px 0; display:grid; grid-template-columns:1fr auto; gap:14px var(--space) }
-.release:first-of-type { margin-top:36px }
-.release h2 { font-size:24px; display:flex; align-items:center; gap:12px }
-.release h2 svg { color:var(--accent); width:24px }
-.release>div p { margin-top:6px; color:var(--muted); font-weight:650; margin-left:36px }
-.release details { grid-column:1/-1; background:var(--panel); border:1px solid var(--border); padding:0 16px; border-radius:10px; min-width:0 }
-.release summary { font-size:15px; padding-block:8px }
-.release .command { margin:6px 0 18px; background:var(--bg) }
+.downloads { max-width:960px; padding-block:clamp(32px,4vw,56px) 48px }
+.downloads h1 { font-size:clamp(30px,3vw,40px) }
+.downloads .download-tabs {
+  display:flex; gap:clamp(18px,4vw,48px); margin-top:20px; border:0;
+  border-bottom:1px solid var(--border); padding:0; border-radius:0; background:none
+}
+.download-tabs [role="tab"] {
+  width:auto; flex:none; gap:9px; min-height:54px; padding:0 4px; border-radius:0;
+  margin-bottom:-1px; border-bottom:3px solid transparent
+}
+.download-tabs [role="tab"] .icon { width:21px; height:21px }
+.download-tabs [role="tab"]:hover { background:none; color:var(--accent) }
+.download-tabs [role="tab"][aria-selected="true"] { background:none; box-shadow:none; border-color:var(--accent) }
+.release { scroll-margin-top:160px }
+.release-overview {
+  display:grid; grid-template-columns:minmax(0,1fr) 42%; align-items:center;
+  gap:var(--space); padding-block:34px
+}
+.release h2 { font-size:clamp(34px,4.2vw,54px); letter-spacing:-.055em }
+.release .description { margin:14px 0 24px; font-size:18px; color:var(--muted); max-width:38ch }
+.release .actions { gap:4px 22px }
+.release .button { min-height:50px; font-size:16px }
+.package-meta { color:var(--muted); font-weight:630; font-size:14px; margin-top:12px }
+.release .shot { justify-self:center; width:100%; max-width:380px }
+.release .shot.ad-poster { max-width:284px }
+.release .shot.popup { max-width:270px }
+.release .caption { margin:8px 0 0; font-size:13px }
+.release details { border-top:1px solid var(--border); padding-bottom:0 }
+.release details[open] { padding-bottom:20px }
+.release details p { max-width:72ch }
+.release summary { min-height:56px; gap:8px }
+.release .command { margin:12px 0 18px }
+.release-links { display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 14px; padding-top:14px; border-top:1px solid var(--border) }
+.release-links .text { font-size:14px }
 .digest { display:block; margin:6px 0 18px; user-select:all }
+.shortcuts { margin:0; font-size:15px; line-height:1.6 }
+.shortcuts>div { display:grid; grid-template-columns:190px minmax(0,1fr); gap:8px 16px; padding-block:12px }
+.shortcuts>div+div { border-top:1px solid var(--border) }
+.shortcuts dd { margin:0 }
+.shortcuts code { font:760 1em/1.5 Manrope, sans-serif }
+.chord { display:inline-flex; align-items:center; gap:3px; font-size:13px; white-space:nowrap }
+kbd {
+  display:inline-block; min-width:24px; padding:1px 6px; border:1px solid var(--control-line);
+  border-bottom-width:2px; border-radius:5px; background:var(--panel); font:700 14px/1.5 Manrope,sans-serif; text-align:center
+}
 
 /* Reference navigation stays independent of the reading column. */
 .docs {
@@ -272,11 +306,12 @@ dialog:has(#zoom[aria-pressed="true"]) .canvas img { max-width:none; max-height:
   .chooser { padding-block:32px 42px; gap:24px }
   .pitch h1 { font-size:clamp(36px,9.6vw,48px); max-width:14ch }
   .selection h2 { font-size:21px }
-  .release { grid-template-columns:minmax(0,1fr); gap:16px; padding-block:22px }
-  .release .actions { justify-content:space-between; gap:12px }
+  .product { padding-top:34px }
+  .product h1 { font-size:clamp(34px,8vw,42px) }
+  .release-overview { gap:24px; grid-template-columns:minmax(0,1fr) 40% }
+  .release .actions { gap:4px 14px }
   .release .button { padding-inline:14px }
-  .product,.downloads { padding-top:34px }
-  .product h1,.downloads h1 { font-size:clamp(34px,8vw,42px) }
+  .release .description { font-size:16px; margin:10px 0 18px }
   .product-name { font-size:16px; margin-bottom:16px }
   .step { gap:20px }
   .step>div p { font-size:16px; margin-top:12px }
@@ -285,6 +320,19 @@ dialog:has(#zoom[aria-pressed="true"]) .canvas img { max-width:none; max-height:
   .command button { align-self:flex-end; min-width:86px }
 }
 @media(max-width:600px) {
+  .downloads { max-width:460px; padding-block:26px 34px }
+  .downloads h1 { font-size:28px }
+  .downloads .download-tabs { gap:0; justify-content:space-between; margin-top:12px }
+  .download-tabs [role="tab"] { min-height:48px; padding-inline:2px; gap:5px; font-size:15px }
+  .download-tabs [role="tab"] .icon { display:block; width:18px; height:18px }
+  .release-overview { grid-template-columns:minmax(0,1fr); padding-block:25px; gap:20px }
+  .release .actions { justify-content:space-between }
+  .release .button { font-size:15px; min-height:46px }
+  .release .package-meta { margin-top:9px; font-size:13px }
+  .release .shot { max-width:326px }
+  .release .shot.ad-poster,.release .shot.popup { max-width:238px }
+  .release summary { font-size:15px; min-height:52px }
+  .shortcuts>div { grid-template-columns:minmax(0,1fr) }
   .shot img { aspect-ratio:var(--phone,var(--detail)) }
   .bar .button .icon { display:none }
   .preview .image { aspect-ratio:auto }
@@ -316,7 +364,11 @@ dialog:has(#zoom[aria-pressed="true"]) .canvas img { max-width:none; max-height:
   .actions .button { padding-inline:13px }
   .actions a { font-size:14px }
   .release summary { font-size:14px }
-  .release details { padding:0 10px }
+  .download-tabs [role="tab"] .icon { display:none }
+  .release .actions { gap:0 10px }
+  .release .actions a { padding-inline:10px }
+  .release .actions .text { padding-inline:0 }
+  .release-links .text { font-size:13px }
   .demo-controls button { padding-inline:10px }
   .demo-controls { display:grid; grid-template-columns:1fr }
 }

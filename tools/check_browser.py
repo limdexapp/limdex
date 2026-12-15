@@ -34,7 +34,8 @@ def check_examples(page):
         const img = shot.querySelector("img");
         img.loading = "eager";
         await img.decode();
-        const phone = innerWidth <= 600 && shot.querySelector('source[width]');
+        const phone = shot.closest(".release") ? shot.matches(".owned-copies, .ad-poster")
+            : innerWidth <= 600 && shot.querySelector('source[width]');
         return [shot.classList[1], phone ? "-phone" : "-detail", img.currentSrc, shot.href];
     }))""")
     for stem, crop, preview, full in captures:
@@ -70,11 +71,39 @@ def interactions(page, width):
         page.locator("#mobile").click()
         page.keyboard.press("Escape")
         assert page.locator("#mobile").get_attribute("aria-expanded") == "false"
+    visit("downloads")
+    for key, target in [("End", "catalog"), ("ArrowRight", "trade-bot"), ("ArrowLeft", "catalog"),
+                        ("Home", "trade-bot"), ("ArrowRight", "rolimons")]:
+        page.locator('[role=tab][aria-selected=true]').press(key)
+        assert page.url.endswith("#" + target)
+        assert page.locator('[role=tab]:focus').get_attribute("aria-controls") == target
+        assert page.get_by_role("tabpanel").get_attribute("id") == target
+    page.reload()
+    page.locator("#rolimons .actions .text").click()
+    assert page.url.endswith("docs-install.html")
+    page.go_back()
+    assert page.get_by_role("tabpanel").get_attribute("id") == "rolimons"
+    page.locator("#theme").click()
+    check_examples(page)
+    page.locator("#theme").click()
+    for i, key in enumerate(("trade-bot", "rolimons", "catalog"), 1):
+        page.goto((DIST / "downloads.html").as_uri() + "#" + key)
+        panel = page.get_by_role("tabpanel")
+        assert panel.get_attribute("id") == key
+        panel.locator("summary").nth(1).click()
+        assert panel.locator(".shortcuts kbd").first.is_visible()
+        panel.locator("details a").click()
+        assert page.url.endswith(f"docs-shortcuts.html#part-{i}")
     visit("docs")
     search = page.get_by_role("searchbox")
     search.fill("no-such-result-12345")
     assert "No matches" in page.locator("#count").inner_text()
     for query, target in [("privacy", "privacy.html#part-1"), ("windows", "install.html#part-1"),
+                          ("keybinds", "shortcuts.html#part-1"), ("key bindings", "shortcuts.html#part-1"),
+                          ("keyboard shortcuts", "shortcuts.html#part-1"), ("Alt+ArrowUp", "shortcuts.html#part-1"),
+                          ("Ctrl+D", "shortcuts.html#part-1"), ("Market Ctrl+D", "shortcuts.html#part-2"),
+                          ("Ctrl+drag", "shortcuts.html#part-2"), ("F2", "shortcuts.html#part-2"),
+                          ("Catalog shortcuts", "shortcuts.html#part-3"),
                           ("how to export", "catalog.html#part-2"), ("serial", "trade-bot.html#part-3")]:
         search.fill(query)
         assert page.locator("#results a").first.get_attribute("href") == "docs-" + target
@@ -138,11 +167,16 @@ def main():
                     }""")
                     if path.name == "downloads.html":
                         page.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)")
-                    if page.evaluate("document.documentElement.scrollWidth > innerWidth"):
-                        errors.append((path.name, theme, width, "horizontal overflow"))
-                    if axe:
-                        for issue in accessibility(page, axe):
-                            errors.append((path.name, theme, width, issue))
+                    tabs = page.locator(".download-tabs [role=tab]").all()
+                    for tab in tabs or [None]:
+                        if tab:
+                            tab.click()
+                        state = (path.name, theme, width, tab.inner_text() if tab else "")
+                        if page.evaluate("document.documentElement.scrollWidth > innerWidth"):
+                            errors.append((*state, "horizontal overflow"))
+                        if axe:
+                            for issue in accessibility(page, axe):
+                                errors.append((*state, issue))
                     checked += 1
                 interactions(page, width)
                 page.close()

@@ -69,14 +69,18 @@ narrow.addEventListener("change", alignMenu);
 alignMenu();
 window.addEventListener("pageshow", () => toggle(menu, false));
 
-// Preserve the selected workflow when returning from a product or guide.
+// Downloads uses the original section fragments. Home links to the selector itself.
 const tabs = all('[role="tab"]');
 if (tabs.length) {
   const tablist = select('[role="tablist"]');
-  const vertical = matchMedia("(min-width:901px)");
-  const orient = () => tablist.setAttribute("aria-orientation", vertical.matches ? "vertical" : "horizontal");
-  vertical.addEventListener("change", orient);
-  orient();
+  const downloads = tablist.classList.contains("download-tabs");
+  const fragment = tab => "#" + (downloads ? tab.getAttribute("aria-controls") : tab.id);
+  if (!downloads) {
+    const vertical = matchMedia("(min-width:901px)");
+    const orient = () => tablist.setAttribute("aria-orientation", vertical.matches ? "vertical" : "horizontal");
+    vertical.addEventListener("change", orient);
+    orient();
+  }
   function show(tab) {
     for (const item of tabs) {
       const current = item === tab;
@@ -86,15 +90,18 @@ if (tabs.length) {
     }
   }
   function restore() {
-    show(tabs.find(tab => "#" + tab.id === location.hash) || tabs[0]);
+    show(tabs.find(tab => fragment(tab) === location.hash) || tabs[0]);
   }
   for (const [index, item] of tabs.entries()) {
+    if (downloads) document.getElementById(item.getAttribute("aria-controls")).setAttribute("role", "tabpanel");
     item.onclick = () => {
       show(item);
-      history.replaceState(null, "", "#" + item.id);
+      history.replaceState(null, "", fragment(item));
     };
     item.onkeydown = event => {
-      const offsets = { ArrowRight: 1, ArrowDown: 1, ArrowUp: -1, ArrowLeft: -1 };
+      if (event.ctrlKey || event.altKey || event.metaKey) return;
+      const offsets = downloads ? { ArrowRight: 1, ArrowLeft: -1 } :
+        { ArrowRight: 1, ArrowDown: 1, ArrowUp: -1, ArrowLeft: -1 };
       const n = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 :
         (index + offsets[event.key] + tabs.length) % tabs.length;
       if (tabs[n]) {
@@ -107,6 +114,7 @@ if (tabs.length) {
   window.addEventListener("pageshow", restore);
   window.addEventListener("hashchange", restore);
   restore();
+  tablist.hidden = false;
 }
 
 const reduceMotion = matchMedia("(prefers-reduced-motion:reduce)");
@@ -206,7 +214,14 @@ if (search) {
   const rows = window.guideIndex;
   browse.onclick = () => toggle(browse, !guides.classList.contains("open"));
   // Rank a named task ahead of a passing mention in a different guide.
-  const normalize = text => text.toLowerCase().replace(/sha-256/g, "sha256").replace(/[^a-z0-9]+/g, " ").trim();
+  const arrows = { "↑": "up", "↓": "down", "←": "left", "→": "right" };
+  const normalize = text => text.toLowerCase().replace(/sha-256/g, "sha256")
+    .replace(/\b(?:key\s*bind(?:ing)?s?|hot\s*keys?|shortcuts?)\b/g, "shortcuts")
+    .replace(/\bcontrol\b/g, "ctrl").replace(/\bescape\b/g, "esc")
+    .replace(/[↑↓←→]/g, arrow => " " + arrows[arrow] + " ")
+    .replace(/\barrow\s*(up|down|left|right)\b/g, "$1")
+    .replace(/[^a-z0-9]+/g, " ").trim()
+    .replace(/\b(ctrl d|ctrl drag|shift f10|alt up|alt down)\b/g, chord => chord.replace(" ", ""));
   const topics = {
     "docs-install.html#part-1": "download checksum hash sha256 setup",
     "docs-trade-bot.html#part-3": "copy protection serial blacklist exclude",
@@ -218,7 +233,10 @@ if (search) {
     "docs-privacy.html#part-2": "credential sync cookies permissions",
     "docs-privacy.html#part-3": "security report",
     "docs-troubleshooting.html#part-1": "help problem error",
-    "docs-source.html#part-1": "github source history repository"
+    "docs-source.html#part-1": "github source history repository",
+    "docs-shortcuts.html#part-1": "ctrld shiftf10 altup altdown reorder arrow keys",
+    "docs-shortcuts.html#part-2": "ctrld ctrldrag shiftf10 altup altdown reorder arrow keys f2",
+    "docs-shortcuts.html#part-3": "config enter"
   };
   const entries = (rows || []).map(row => ({
     row, guide: normalize(row[1]), title: normalize(row[2]),

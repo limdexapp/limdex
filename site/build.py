@@ -15,6 +15,8 @@ GITHUB = "https://github.com/limdexapp/"
 PRODUCTS = json.loads((ROOT / "products.json").read_text(encoding="utf8"))
 RELEASES = json.loads((ROOT / "releases.json").read_text(encoding="utf8"))
 IMAGES = json.loads((ROOT / "images.json").read_text(encoding="utf8"))
+SHORTCUTS = json.loads((ROOT / "shortcuts.json").read_text(encoding="utf8"))
+GUIDES = json.loads((ROOT / "guides.json").read_text(encoding="utf8"))
 GLYPHS = {
     "trade-bot": "M3 8h18l-5-5M21 16H3l5 5",
     "rolimons": "M3 19V9m6 10V5m6 14v-6m6 6V3",
@@ -92,12 +94,13 @@ def page(name, title, description, body, *, docs=False):
     return html
 
 
-def picture(stem, *, first=False):
+def picture(stem, *, first=False, compact=False):
     data = IMAGES[stem]
-    w, h = data["detail"]
+    crop = "phone" if compact and "phone" in data else "detail"
+    w, h = data[crop]
     ratio = f"--detail:{w}/{h}"
     source = ""
-    if "phone" in data:
+    if "phone" in data and not compact:
         sw, sh = data["phone"]
         ratio += f";--phone:{sw}/{sh}"
         source = (f'<source media="(prefers-color-scheme: light) and (max-width: 600px)" '
@@ -106,14 +109,15 @@ def picture(stem, *, first=False):
                   f'<source media="(max-width: 600px)" width="{sw}" height="{sh}" '
                   f'srcset="assets/{stem}-phone.webp">')
     source += (f'<source media="(prefers-color-scheme: light)" data-light-media="all" '
-               f'srcset="assets/{stem}-detail-light.webp">')
+               f'srcset="assets/{stem}-{crop}-light.webp">')
     caption = escape(data["caption"])
+    label = "Example data" if compact else "Example data · " + caption
     priority = 'fetchpriority="high"' if first else 'loading="lazy"'
     return f"""<a class="shot {stem}" href="assets/{stem}.webp" data-light-href="assets/{stem}-light.webp"
     aria-label="Enlarge example. {caption}">
-    <span class="image" style="{ratio}"><picture>{source}<img width="{w}" height="{h}" src="assets/{stem}-detail.webp"
+    <span class="image" style="{ratio}"><picture>{source}<img width="{w}" height="{h}" src="assets/{stem}-{crop}.webp"
     alt="{caption}" {priority}></picture></span>
-    <span class="caption"><span>Example data · {caption}</span>{icon("enlarge")}</span></a>"""
+    <span class="caption"><span>{label}</span>{icon("enlarge")}</span></a>"""
 
 
 def still(stem, *, first=False):
@@ -196,40 +200,80 @@ def catalog_package(path):
     return package
 
 
-def downloads(with_catalog=False):
+def shortcut_list(product):
+    def keys(combo):
+        return '<span class="chord">' + "+".join(
+            f'<kbd>{escape(key)}</kbd>' for key in combo.split("+")
+        ) + "</span>"
+
     rows = []
+    for binding, action in SHORTCUTS[product]:
+        combos = " or ".join(keys(combo) for combo in binding.split(" or "))
+        rows.append(f'<div><dt>{combos}</dt><dd>{inline(action)}</dd></div>')
+    return '<dl class="shortcuts">' + "".join(rows) + "</dl>"
+
+
+def downloads(package=None):
+    tabs, rows = [], []
+    guide = next(g for g in GUIDES if g["id"] == "shortcuts")
+    reference = {s["shortcuts"]: f"{document(guide)}#part-{i}"
+                 for i, s in enumerate(guide["sections"], 1)}
     for p in PRODUCTS:
         r = RELEASES[p["repo"]]
         key, name = p["id"], p["name"]
-        build_section = "part-3" if key == "catalog" else "part-4"
-        guide = "catalog" if key == "catalog" else "install"
-        packaged = key == "catalog" and with_catalog
+        short = name.removeprefix("Limdex ")
+        is_catalog = key == "catalog"
+        packaged = is_catalog and package is not None
+        tabs.append(f'<button id="get-{key}" role="tab" aria-controls="{key}">{icon(key)}{short}</button>')
         source = f'{GITHUB}{p["repo"]}/tree/{r["commit"]}'
-        build_link = f'<a class="button" aria-label="Build guide for {name}" href="docs-source.html#{build_section}">Build guide {icon("arrow")}</a>'
+        if is_catalog:
+            setup = "docs-catalog.html"
+            requirements = "Install in Chrome"
+            instructions = ('Extract the verified ZIP. In <code>chrome://extensions</code>, enable '
+                            '<code>Developer mode</code> and choose <code>Load unpacked</code>. '
+                            'Select the folder containing <code>manifest.json</code> and reload the catalog. '
+                            'You can export IDs without installing a Windows app.')
+            size = f" · {len(package) / 1000:.1f} KB ZIP" if packaged else " · Source build"
+        else:
+            setup = "docs-install.html"
+            requirements = "System requirements and setup"
+            instructions = (f'Use 64-bit Windows with Microsoft Visual C++ v14 x64 and WebView2 Evergreen. '
+                            f'The built ZIP includes Python. Extract it into <code>{r["folder"]}\\dist</code> '
+                            f'and open <code>{r["executable"]}</code>. Keep <code>_internal</code> beside it.')
+            size = f' · About {r["reference_bytes"] / 1_000_000:.1f} MB ZIP'
         if packaged:
-            action = f'<a class="button" download href="downloads/{r["filename"]}">{icon("download")} Catalog ZIP</a>'
+            action = f'<a class="button" download href="downloads/{r["filename"]}">{icon("download")} Download Catalog ZIP</a>'
             check = f'<p>Expected SHA-256</p><code class="digest">{r["sha256"]}</code>'
         else:
-            action = build_link
+            section = "part-3" if is_catalog else "part-4"
+            platform = "Chrome" if is_catalog else "Windows"
+            action = f'<a class="button" href="docs-source.html#{section}">Build for {platform} {icon("arrow")}</a>'
             check = f'<p>Compare all 64 characters with <code>{r["filename"]}.sha256</code> from the same build.</p>'
-        label = "Verify the Catalog ZIP" if packaged else "Verify your build"
-        rows.append(f"""<section id="{key}" class="release">
-        <div><h2>{icon(key)}{name}</h2><p>{p['platform']} · {r['version']} ·
-        <a href="{source}" aria-label="Source for {name} {r['version']}">Source {icon('out')}</a></p></div>
-        <div class="actions"><a class="text" aria-label="Setup guide for {name}" href="docs-{guide}.html">Setup guide</a>
-        {action}</div>
+        label = "Verify this ZIP" if packaged else "Verify your build"
+        rows.append(f"""<section id="{key}" class="release" aria-labelledby="get-{key}">
+        <div class="release-overview">
+          <div><h2>{name}</h2><p class="description">{escape(p['download'])}</p>
+          <div class="actions">{action}<a class="text" href="{setup}">Setup guide</a></div>
+          <p class="package-meta">{p['platform']} · v{r['version']}{size}</p></div>
+          {picture(p["feature"], compact=True)}
+        </div>
+        <details><summary>{requirements} {icon('down')}</summary>
+        <p>{instructions}</p></details>
+        <details><summary>Keyboard shortcuts {icon('down')}</summary>
+        {shortcut_list(key)}
+        <a class="text" href="{reference[key]}">Open the shortcuts guide {icon('arrow')}</a></details>
         <details><summary>{label} {icon('down')}</summary>
-        <p>Open PowerShell in the folder containing the ZIP.</p>
+        <p>Before extracting, open PowerShell in the ZIP folder and run this command.</p>
         {command('(Get-FileHash -Algorithm SHA256 .\\' + r["filename"] + ').Hash')}
-        {check}<p>Check the commit in <code>BUILD.json</code> against this revision.</p>
-        <code class="digest">{r['commit']}</code></details></section>""")
-    intro = ("Download Catalog for Chrome or build either Windows app from source." if with_catalog
-             else "Build the Windows apps or Chrome extension from source with the guides below.")
-    return page("downloads", "Downloads", "Get Limdex for Chrome and Windows and check your package.", f"""
-    <div class="wrap downloads" id="access"><h1>Downloads</h1>
-    <p>{intro} Check the ZIP before extracting. Stop if the checksum differs.</p>
-    {''.join(rows)}
-    <a class="text" href="docs-updates.html">Back up, update or roll back {icon('arrow')}</a></div>""")
+        {check}<p>Stop if the checksum differs. After extraction, match the commit in <code>BUILD.json</code> to this revision.</p>
+        <code class="digest">{r['commit']}</code></details>
+        <div class="release-links"><a class="text" href="docs-updates.html">Update or roll back</a>
+        <a class="text" href="{source}" aria-label="Source for {name} {r['version']}">Source code {icon('out')}</a></div>
+        </section>""")
+    return page("downloads", "Download Limdex", "Get Limdex for Chrome and Windows and check your package.", f"""
+    <div class="wrap downloads" id="access"><h1>Download Limdex</h1>
+    <div class="download-tabs" role="tablist" aria-label="Choose a product" hidden>{''.join(tabs)}</div>
+    {''.join(rows)}</div>""")
 
 
 TOKENS = re.compile(r"`([^`]+)`|\[([^\]]+)\]\(([^)]+)\)")
@@ -273,6 +317,8 @@ def render(section):
                 out.extend(command(x) for x in values)
             case "shot":
                 out.append(still(values))
+            case "shortcuts":
+                out.append(shortcut_list(values))
             case _:
                 raise ValueError(key)
     return "".join(out)
@@ -283,7 +329,7 @@ def document(guide):
 
 
 def docs():
-    guides = json.loads((ROOT / "guides.json").read_text(encoding="utf8"))
+    guides = GUIDES
     lookup = {g["id"]: g for g in guides}
     pages, index = {}, []
     for guide in guides:
@@ -303,7 +349,9 @@ def docs():
                 <a href="#{anchor}">{title} {icon('link')}</a></h2>{render(section)}</section>""")
             words = [plain(guide["intro"])]
             for key, value in section.items():
-                if key not in {"title", "shot"}:
+                if key == "shortcuts":
+                    words.extend(combo + " " + plain(action) for combo, action in SHORTCUTS[value])
+                elif key not in {"title", "shot"}:
                     words.extend(plain(x) for x in (value if isinstance(value, list) else [value]))
             index.append([document(guide) + "#" + anchor, guide["title"], section["title"], " ".join(words)])
         following = lookup[guide["next"]]
@@ -333,7 +381,7 @@ def docs():
 
 def build(catalog_zip=None):
     package = catalog_package(catalog_zip)
-    files = {"index.html": home(), "downloads.html": downloads(package is not None), **docs()}
+    files = {"index.html": home(), "downloads.html": downloads(package), **docs()}
     for product_info in PRODUCTS:
         files[product_info["id"] + ".html"] = product(product_info)
     # Inline the font for direct file opening without a cross-origin font fetch.
