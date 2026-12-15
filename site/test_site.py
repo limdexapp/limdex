@@ -237,12 +237,46 @@ class SiteTests(unittest.TestCase):
                 record = build.RELEASES[p["repo"]]
                 for text in ["Visual C++ v14 x64", "WebView2 Evergreen", record["executable"], record["folder"]]:
                     self.assertIn(text, section)
-                for text in ["64-bit (x64)", "32-bit (x86)", "Source build", "WOW64", "Visual C++ v14 x86",
+                for text in ["64-bit (x64)", "32-bit (x86)", "Source build", "Visual C++ v14 x86",
                              record["filename_x86"] + ".sha256"]:
                     self.assertIn(text, section)
                 self.assertIn("Get-FileHash -Algorithm SHA256 .\\" + record["filename_x86"], section)
             else:
                 self.assertNotIn('type="radio"', section)
+
+    def test_extensions_section_and_revisions(self):
+        html = self.pages["downloads.html"].html
+        self.assertIn("Optional Chrome extensions", html)
+        for anchor in ("extensions", "credential-sync", "adurite-helper"):
+            self.assertIn(anchor, self.pages["downloads.html"].ids)
+        for repo, folder in [("limdex-trades", "extension"), ("limdex-market", "adurite-extension")]:
+            self.assertIn(f'{build.GITHUB}{repo}/tree/{build.RELEASES[repo]["commit"]}/{folder}', html)
+        self.assertIn("unencrypted", html)
+        self.assertIn("Use Adurite Helper links", self.pages["docs-rolimons.html"].html)
+        for page in self.pages.values():
+            self.assertNotRegex(page.html, r"(?i)wow64|native 32-bit windows|\]\(downloads\.html")
+
+    def test_adurite_helper_is_optional_and_verified_independently(self):
+        record = build.RELEASES["limdex-market"]
+        fixture = b"Adurite Helper test archive"
+        digest = hashlib.sha256(fixture).hexdigest()
+        with tempfile.TemporaryDirectory() as td, patch.dict(record, helper_sha256=digest):
+            archive = Path(td) / "adurite-helper.zip"
+            target = "downloads/" + archive.name
+            dist = Path(td) / "site"
+            archive.write_bytes(fixture)
+            with patch.object(build, "OUTPUT", dist):
+                build.build(adurite_zip=archive)
+                doc = Document(dist / "downloads.html")
+                self.assertEqual([link.path for link in doc.links if link.path.endswith(".zip")], [target])
+                self.assertIn(digest, doc.html)
+                self.assertEqual((dist / target).read_bytes(), fixture)
+                archive.write_bytes(b"corrupt")
+                with self.assertRaisesRegex(ValueError, "SHA-256"):
+                    build.build(adurite_zip=archive)
+                self.assertEqual((dist / target).read_bytes(), fixture)
+                build.build()
+                self.assertFalse((dist / target).exists())
 
     def test_build_and_install_guides_cover_both_architectures(self):
         install = self.pages["docs-install.html"].html

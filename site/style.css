@@ -165,7 +165,22 @@ figure { min-width:0 }
 .architecture label { display:flex; align-items:center; min-height:44px; gap:8px; font-weight:720 }
 .architecture label:is(:hover,:has(:checked)) { color:var(--accent) }
 .architecture input { margin:0; width:18px; height:24px; accent-color:var(--accent); cursor:pointer }
-.compatibility { color:var(--muted); font-size:14px; max-width:44ch; margin:-8px 0 18px }
+.download-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 20px }
+.download-heading .text { font-size:15px }
+.helpers { margin-top:38px }
+.helpers h2 { font-size:clamp(23px,2vw,28px); margin-bottom:16px }
+.helper { display:grid; grid-template-columns:30% minmax(0,1fr); gap:8px 4%; padding:24px 0; border-top:1px solid var(--border) }
+.helper h3 { font-size:20px; margin:0; line-height:1.35; letter-spacing:-.035em }
+.helper .package-meta { margin-top:6px }
+.helper .actions { margin-top:6px; gap:0 20px; font-size:15px }
+.helper details { margin-top:4px; font-size:15px }
+.helper summary { justify-content:flex-start; gap:8px }
+.helper .digest { margin-top:6px }
+.helper:target h3 { color:var(--accent) }
+@media (max-width:720px) {
+  .helper { grid-template-columns:minmax(0,1fr); padding:20px 0 }
+  .helpers { margin-top:26px }
+}
 .release .description:has(+ .architecture) { margin-bottom:12px }
 .release .actions { gap:4px 22px }
 .release .button { min-height:50px; font-size:16px }
@@ -409,4 +424,23 @@ dialog:has(#zoom[aria-pressed="true"]) .canvas img { max-width:none; max-height:
     .bar nav { display:flex; order:1; width:100%; position:static; padding:0; justify-content:space-between; gap:6px; border:0 }
     .bar nav a { font-size:14px; padding:0 }
   }
+}
+
+.product-overview {
+  display:grid; grid-template-columns:1fr 1fr; gap:clamp(42px,6vw,90px); align-items:center;
+  padding-bottom:var(--space)
+}
+.product-overview .intro { padding-bottom:0 }
+.product-features { margin:0 }
+.product-features>div { display:grid; grid-template-columns:9em 1fr; gap:16px; padding-block:16px }
+.product-features>div+div { border-top:1px solid var(--border) }
+.product-features dt { font-weight:800; letter-spacing:-.025em }
+.product-features dd { margin:0; color:var(--muted); text-wrap:pretty }
+@media(max-width:900px) {
+  .product-overview { grid-template-columns:1fr; gap:20px; padding-bottom:14px }
+  .product-features { border-top:1px solid var(--border) }
+}
+@media(max-width:560px),(min-width:901px) and (max-width:1050px) {
+  .product-features>div { grid-template-columns:1fr; gap:3px; padding-block:12px }
+  .product-features dd { font-size:15px }
 }

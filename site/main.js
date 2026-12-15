@@ -128,6 +128,12 @@ if (tabs.length) {
     }
   }
   function restore() {
+    // Helper anchors remain visible below every product without switching an open tab.
+    if (downloads && ["#extensions", "#credential-sync", "#adurite-helper"].includes(location.hash)) {
+      show(tabs.find(tab => tab.getAttribute("aria-selected") === "true") ||
+        (location.hash === "#adurite-helper" ? select("#get-rolimons") : tabs[0]));
+      return;
+    }
     show(tabs.find(tab => fragment(tab) === location.hash) || tabs[0]);
   }
   for (const [index, item] of tabs.entries()) {
@@ -280,7 +286,9 @@ if (search) {
     "docs-rolimons.html#part-1": "ad poster",
     "docs-catalog.html#part-1": "install extension chrome setup custom filters sellers",
     "docs-catalog.html#part-2": "export copy download ids",
-    "docs-privacy.html#part-2": "credential sync cookies permissions",
+    "docs-privacy.html#part-2": "credential sync cookie cookies importer permissions extension",
+    "docs-rolimons.html#part-3": "adurite deals free listing scraper snipe",
+    "docs-rolimons.html#part-5": "adurite helper extension sniper tampermonkey",
     "docs-privacy.html#part-3": "security report",
     "docs-troubleshooting.html#part-1": "help problem error",
     "docs-source.html#part-1": "github source history repository",

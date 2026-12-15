@@ -39,12 +39,16 @@ def package(name, files, commit):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--catalog-zip", type=Path)
-    catalog = parser.parse_args().catalog_zip
+    parser.add_argument("--adurite-zip", type=Path)
+    args = parser.parse_args()
+    catalog = args.catalog_zip
     if git("status", "--porcelain", "--untracked-files=all").strip():
         raise SystemExit("Package from a clean checkout without local changes")
     commit = git("rev-parse", "HEAD").decode().strip()
     ARTIFACTS.mkdir(exist_ok=True)
     extra = ["--catalog-zip", str(catalog.resolve())] if catalog else []
+    if args.adurite_zip:
+        extra.extend(["--adurite-zip", str(args.adurite_zip.resolve())])
     subprocess.run([sys.executable, "site/build.py", *extra], check=True, cwd=ROOT)
     top = {"index.html", "downloads.html", "trade-bot.html", "rolimons.html", "catalog.html",
            "docs.html", "style.css", "theme.js", "main.js", "search.js", "LICENSE.txt", "_headers"}
@@ -52,6 +56,8 @@ def main():
     top.update(f'docs-{g["id"]}.html' for g in guides if g["id"] != "start")
     if catalog:
         top.add("downloads/rolimons-extension.zip")
+    if args.adurite_zip:
+        top.add("downloads/adurite-helper.zip")
     tracked = git("ls-tree", "-r", "--name-only", "-z", commit, "--", "LICENSE", "site",
                   "tools/package_site.py", "tools/sync_brand.py", "tools/check_browser.py").decode().strip("\0").split("\0")
     source = {name: git("show", f"{commit}:{name}") for name in tracked}
@@ -70,6 +76,10 @@ def main():
         expected = json.loads(source["site/releases.json"])["limdex-catalog"]["sha256"]
         if sha256(static["downloads/rolimons-extension.zip"]).hexdigest() != expected:
             raise ValueError("Unexpected Catalog ZIP")
+    if args.adurite_zip:
+        expected = json.loads(source["site/releases.json"])["limdex-market"]["helper_sha256"]
+        if sha256(static["downloads/adurite-helper.zip"]).hexdigest() != expected:
+            raise ValueError("Unexpected Adurite Helper ZIP")
     package("limdex-site", static, commit)
     package("limdex-site-source", source, commit)
 

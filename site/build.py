@@ -61,6 +61,8 @@ def validate_content():
         if (not re.fullmatch(r"[0-9a-f]{40}", release["commit"]) or
                 not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", release["version"])):
             raise ValueError("Invalid release revision or version")
+        if repo == "limdex-market" and not re.fullmatch(r"[0-9a-f]{64}", release["helper_sha256"]):
+            raise ValueError("Invalid Adurite Helper digest")
         if repo == "limdex-catalog":
             if (release["filename"] != "rolimons-extension.zip" or
                     not re.fullmatch(r"[0-9a-f]{64}", release["sha256"])):
@@ -204,19 +206,24 @@ def demo(stem):
 
 def product(p):
     key, name = p["id"], p["name"]
+    features = "".join(
+        f'<div><dt>{escape(label)}</dt><dd>{escape(benefit)}</dd></div>'
+        for label, benefit in p["features"]
+    )
     articles = []
     # Let the browser select the themed crop before fetching step images.
     # Only the active home preview needs to load ahead of layout.
     for stem, heading, description in p["shots"]:
         media = demo(stem) if stem in DEMOS else still(stem)
         articles.append(f"""<section class="step" id="{stem}"><div>
-        <h2>{escape(heading)}</h2><p>{escape(description)}</p></div>{media}</section>""")
+        <h2>{escape(heading)}</h2><p>{inline(description)}</p></div>{media}</section>""")
     return page(key, name, p["summary"], f"""
-    <div class="wrap product"><div class="intro">
+    <div class="wrap product"><div class="product-overview"><div class="intro">
     <p class="product-name">{icon(key)} {escape(name)} <span>{escape(p['platform'])}</span></p>
-    <h1>{escape(p['headline'])}</h1><p>{escape(p['summary'])}</p>
+    <h1>{escape(p['headline'])}</h1><p>{inline(p['summary'])}</p>
     <div class="actions"><a class="button" href="downloads.html#{key}">{"Get Catalog" if key == "catalog" else "Build and install"}</a>
     <a class="text" href="docs-{key}.html">Read the guide {icon('arrow')}</a></div></div>
+    <dl class="product-features">{features}</dl></div>
     {''.join(articles)}</div>""")
 
 
@@ -226,10 +233,7 @@ def architecture(group):
     <label><input type="radio" name="{group}" value="x64" checked>64-bit (x64)</label>
     <label><input type="radio" name="{group}" value="x86">32-bit (x86)</label>
     </fieldset>
-    <p class="compatibility" data-x86-only hidden>Tested on Windows 10 x64 with WOW64.
-    Native 32-bit Windows is unverified.</p>
-    <noscript><p>For 32-bit builds, replace <code>x64</code> with <code>x86</code> in the commands.
-    Native 32-bit Windows is unverified.</p></noscript>"""
+    <noscript><p>For 32-bit builds, replace <code>x64</code> with <code>x86</code> in the commands.</p></noscript>"""
 
 
 def command(value, x86=None):
@@ -263,7 +267,39 @@ def shortcut_list(product):
     return '<dl class="shortcuts">' + "".join(rows) + "</dl>"
 
 
-def downloads(package=None):
+def optional_extensions(helper):
+    trades = RELEASES["limdex-trades"]["commit"]
+    market = RELEASES["limdex-market"]["commit"]
+    sync_url = f"{GITHUB}limdex-trades/tree/{trades}/extension"
+    helper_url = f"{GITHUB}limdex-market/tree/{market}/adurite-extension"
+    download = ""
+    verify = ""
+    if helper is not None:
+        checksum = command(r'(Get-FileHash -Algorithm SHA256 .\adurite-helper.zip).Hash')
+        digest = RELEASES["limdex-market"]["helper_sha256"]
+        download = f'<a class="text" download href="downloads/adurite-helper.zip">{icon("download")} Download Helper ZIP</a>'
+        verify = f"""<details><summary>Verify the ZIP {icon("down")}</summary>
+        {checksum}
+        <p>Expected SHA-256</p><code class="digest">{digest}</code></details>"""
+    return f"""<section class="helpers" id="extensions" aria-labelledby="extensions-heading">
+    <h2 id="extensions-heading">Optional Chrome extensions</h2>
+    <div id="credential-sync" class="helper">
+      <div><h3>Credential Sync</h3><p class="package-meta">Trades and Market · Windows</p></div>
+      <div><p>Import cookies from your own browser into both desktop apps. Choose each service separately.
+      Sessions are saved in unencrypted files. Sync starts off.</p>
+      <div class="actions"><a class="text" href="docs-privacy.html#part-2">Setup and permissions</a>
+      <a class="text" href="{sync_url}">Trades extension folder {icon("out")}</a></div></div>
+    </div>
+    <div id="adurite-helper" class="helper">
+      <div><h3>Adurite Helper</h3><p class="package-meta">Market · Chrome</p></div>
+      <div><p>Find the item and price from an Adurite Deals alert. You review the listing and confirm any purchase.
+      Without the helper, alerts open the usual Adurite homepage.</p>
+      <div class="actions">{download}<a class="text" href="docs-rolimons.html#part-5">Setup guide</a>
+      <a class="text" href="{helper_url}">Source code {icon("out")}</a></div>{verify}</div>
+    </div></section>"""
+
+
+def downloads(package=None, helper=None):
     tabs, rows = [], []
     guide = next(g for g in GUIDES if g["id"] == "shortcuts")
     reference = {s["shortcuts"]: f"{document(guide)}#part-{i}"
@@ -328,9 +364,11 @@ def downloads(package=None):
         <a class="text" href="{source}" aria-label="Source for {name} {r['version']}">Source code {icon('out')}</a></div>
         </section>""")
     return page("downloads", "Download Limdex", "Get Limdex for Chrome and Windows and check your package.", f"""
-    <div class="wrap downloads" id="access"><h1>Download Limdex</h1>
+    <div class="wrap downloads" id="access">
+    <div class="download-heading"><h1>Download Limdex</h1>
+    <a class="text" href="#extensions">Optional extensions {icon("down")}</a></div>
     <div class="download-tabs" role="tablist" aria-label="Choose a product">{''.join(tabs)}</div>
-    {''.join(rows)}</div>""")
+    {''.join(rows)}{optional_extensions(helper)}</div>""")
 
 
 TOKENS = re.compile(r"`([^`]+)`|\[([^\]]+)\]\(([^)]+)\)")
@@ -419,7 +457,7 @@ def docs():
                 if key == "shortcuts":
                     words.extend(combo + " " + plain(action) for combo, action in SHORTCUTS[value])
                 elif key == "architecture":
-                    words.append("Windows x64 64-bit x86 32-bit WOW64")
+                    words.append("Windows x64 64-bit x86 32-bit")
                 elif key == "market_x86":
                     words.extend(plain(x) for x in value.values())
                 elif key not in {"title", "shot"}:
@@ -460,10 +498,17 @@ def asset_path(name):
     return path
 
 
-def build(catalog_zip=None):
+def build(catalog_zip=None, adurite_zip=None):
     validate_content()
     package = catalog_package(catalog_zip)
-    files = {"index.html": home(), "downloads.html": downloads(package), "_headers": HEADERS, **docs()}
+    helper = None
+    if adurite_zip is not None:
+        if adurite_zip.name != "adurite-helper.zip":
+            raise ValueError("Select the reviewed Adurite Helper ZIP")
+        helper = adurite_zip.read_bytes()
+        if hashlib.sha256(helper).hexdigest() != RELEASES["limdex-market"]["helper_sha256"]:
+            raise ValueError("Adurite Helper differs from the reviewed SHA-256")
+    files = {"index.html": home(), "downloads.html": downloads(package, helper), "_headers": HEADERS, **docs()}
     for product_info in PRODUCTS:
         files[product_info["id"] + ".html"] = product(product_info)
     # Inline the font for direct file opening without a cross-origin font fetch.
@@ -480,10 +525,11 @@ def build(catalog_zip=None):
     with TemporaryDirectory(dir=OUTPUT.parent) as temp:
         stage = Path(temp) / "site"
         (stage / "assets").mkdir(parents=True)
-        if package is not None:
-            folder = stage / "downloads"
-            folder.mkdir()
-            (folder / "rolimons-extension.zip").write_bytes(package)
+        for filename, data in (("rolimons-extension.zip", package), ("adurite-helper.zip", helper)):
+            if data is not None:
+                folder = stage / "downloads"
+                folder.mkdir(exist_ok=True)
+                (folder / filename).write_bytes(data)
         shutil.copyfile(ROOT.parent / "LICENSE", stage / "LICENSE.txt")
         for asset in sorted(assets):
             shutil.copyfile(asset_path(asset), stage / "assets" / asset)
@@ -502,4 +548,6 @@ def build(catalog_zip=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--catalog-zip", type=Path, help="Include the reviewed Limdex Catalog package")
-    build(parser.parse_args().catalog_zip)
+    parser.add_argument("--adurite-zip", type=Path, help="Include the reviewed Adurite Helper package")
+    args = parser.parse_args()
+    build(args.catalog_zip, args.adurite_zip)

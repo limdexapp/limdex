@@ -94,7 +94,8 @@ def interactions(page, width):
     market.get_by_role("radio", name="32-bit (x86)").check()
     assert page.url.endswith("?arch=x86#rolimons")
     page.reload()
-    assert market.locator(".compatibility").is_visible()
+    assert market.get_by_role("radio", name="32-bit (x86)").is_checked()
+    assert "WOW64" not in market.inner_text()
     assert "Visual C++ v14 x86" in market.locator("details").first.text_content()
     assert "rolimons-app-windows-x86.zip" in market.locator(".command code").text_content()
     assert market.locator(".actions .text").get_attribute("href") == "docs-install.html?arch=x86"
@@ -133,6 +134,11 @@ def interactions(page, width):
     for query in ("curl_cffi", "wow64", "32bit"):
         search.fill(query)
         assert page.locator("#results a").first.get_attribute("href") == "docs-source.html?arch=x86#part-4", query
+    for query, destination in [("cookie importer", "privacy.html#part-2"),
+                               ("Adurite sniper", "rolimons.html#part-5"),
+                               ("free scraper", "rolimons.html#part-3")]:
+        search.fill(query)
+        assert page.locator("#results a").first.get_attribute("href") == "docs-" + destination, query
     search.fill("x32")
     search.press("ArrowDown")
     assert page.locator("#results a:focus").get_attribute("href") == "docs-source.html?arch=x86#part-4"

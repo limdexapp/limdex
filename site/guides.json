@@ -26,7 +26,8 @@
         "title": "Choose optional connections",
         "paragraphs": [
           "Catalog’s Windows helper can [stage a shortlist in Market](docs-catalog.html#part-3). Leave it out if you only need text files.",
-          "[Credential Sync](docs-privacy.html#part-2) is a separate Chrome extension that can copy browser sessions into desktop files. Leave it uninstalled for these walkthroughs."
+          "[Credential Sync](downloads.html#credential-sync) is an optional cookie importer for Trades and Market. You choose the services. Both apps can save sessions in unencrypted files.",
+          "[Adurite Helper](downloads.html#adurite-helper) can highlight an item and price from a Market alert. You can run Adurite Deals without installing it."
         ]
       }
     ]
@@ -188,12 +189,14 @@
       {
         "title": "Check Adurite deals",
         "paragraphs": [
-          "In `Adurite Deals`, use `Item Selector` for manual targets or `Extension` for a [Catalog shortlist](docs-catalog.html#part-4). Confirm the selection count."
+          "Market’s free listing scraper watches Adurite for the cheapest qualifying listing per item. In `Adurite Deals`, use `Item Selector` for manual targets or `Extension` for a [Catalog shortlist](docs-catalog.html#part-4). Confirm the selection count."
         ],
         "bullets": [
           "With no targets, Deals scans valued items between `Min value` and `Max value`. Specific targets bypass this range and can use RAP when a value is missing.",
           "Check `Payment methods` and `Max rate ($ per 1k value)`. A $15 listing for 5,000 value costs $3 per 1,000.",
-          "Set `Poll interval` in seconds. `Start deals` begins checking listings and can send alerts to Discord. Clearing targets broadens the search. `Stop` ends monitoring."
+          "Set `Poll interval` in seconds. `Start deals` begins monitoring. Clearing targets broadens the search. `Stop` ends monitoring.",
+          "For Discord alerts, set `Settings` → `Credentials` → `Discord Bot Token` and `Settings` → `Adurite` → `Bot Alert Channel ID`. Choose `Save changes`. Without both, Market logs matches locally.",
+          "`View on Adurite` opens the regular homepage. To locate the item and price in Chrome, set up the [optional Adurite Helper](docs-rolimons.html#part-5)."
         ],
         "shot": "deals"
       },
@@ -203,6 +206,20 @@
           "A running service can continue while you switch tabs or hide Market. The Windows tray menu can start a service too. Choose `Show Limdex Market`, select `Stop` on each running tab and verify `Stopped` before `Quit`.",
           "At `Resume services?`, choose `Keep stopped` during setup. `Resume` starts the listed services. Check provider rules before enabling automation. Discord prohibits automating normal user accounts, so leave `Discord Sender` off."
         ]
+      },
+      {
+        "title": "Find a listing with Adurite Helper",
+        "paragraphs": [
+          "This optional Chrome extension replaces the Tampermonkey sniper script. It searches for the item in an empty search box and highlights an exact price. You choose the listing and confirm any purchase."
+        ],
+        "steps": [
+          "Disable the old script in Tampermonkey. It can select a different listing if the price changes.",
+          "Get [Adurite Helper](downloads.html#adurite-helper). For the ZIP, compare its SHA-256 with the value on Downloads, then extract it to a permanent folder. For a Market source checkout, use `adurite-extension`.",
+          "In `chrome://extensions`, enable `Developer mode` and choose `Load unpacked`. Select the folder containing the helper’s `manifest.json`.",
+          "In Market, open `Settings` → `Adurite`, turn on `Use Adurite Helper links` and select `Save changes`. This affects new alerts only.",
+          "Open `View on Adurite` from a new alert in that Chrome profile. Open the highlighted item. Check the price, seller and payment method yourself. If an exact match is missing or ambiguous, compare listings manually."
+        ],
+        "note": "The helper stops looking after 30 seconds. Select `Dismiss` to clear it sooner. To return to plain links, turn off the setting and save. You can then remove the extension in Chrome."
       }
     ]
   },
@@ -312,20 +329,28 @@
           "Current Catalog builds use `activeTab` to check the selected tab, `storage` for thresholds and `nativeMessaging` for optional staging. Scripts run on Rolimon’s catalog, deals and player pages. The site can read locally saved filters and IDs.",
           "These guides use local search and save the color theme in your browser when allowed. Opening a GitHub link contacts GitHub."
         ],
-        "note": "Desktop startup, preparation and dry runs can contact providers. Use the offline screenshots for a network-free walkthrough."
+        "note": "Desktop startup, preparation and dry runs can contact providers. Use the offline screenshots for a network-free walkthrough.",
+        "paragraphs": [
+          "[Adurite Helper](docs-rolimons.html#part-5) reads the Adurite homepage and uses the site’s search. It requests no cookie access, storage or native host. Anyone with an enhanced alert link can see its item name, ID, type, price and any listing ID after `#`."
+        ]
       },
       {
         "title": "Understand Credential Sync",
         "paragraphs": [
-          "Credential Sync is a separate Chrome extension in the Trades source and the v0.1.2 release’s `extension` folder. It requests cookie access, storage and native messaging. Services and `Sync automatically` start off.",
-          "`Save preferences` requests access to selected sites. `Sync now` copies sessions. Automatic sync can run at Chrome startup and when sessions change."
+          "[Credential Sync](downloads.html#credential-sync) is the optional Chrome cookie importer for Trades and Market on Windows. It requests cookie access, storage and native messaging. Each service and `Sync automatically` start off. Local session files are unencrypted.",
+          "Use only your own account on a trusted PC. Keep the `extension` folder in `Trade Bot Ecosystem`. If you use Market, put `Rolimons Ecosystem` beside it. Check for older installations in parent folders before syncing. [Check the folder layout](docs-install.html#part-2), open each app once to create settings and close it."
+        ],
+        "steps": [
+          "Use the [Trades extension folder](downloads.html#credential-sync) from the current source checkout. In `chrome://extensions`, enable `Developer mode`, choose `Load unpacked` and select that folder.",
+          "With Python 3 on PATH, review and run `install_host.bat` from that folder. Enter the ID of your unpacked extension. Restart Chrome and reload the extension.",
+          "Select the services in the popup. `Save preferences` asks for access to those sites. Choose `Sync now` for a single transfer or enable automatic sync for browser startup and session changes. Check the popup for `OK`."
         ],
         "bullets": [
           "Roblox sync contacts Roblox for the account ID. The local helper can save the ID and session cookie in both apps.",
           "Rolimon’s session data goes to Trades. Its verification cookie can also go to Market.",
           "RoUtility’s secure HTTP-only session cookies, excluding Cloudflare, go into Market’s `routility-session.json`. Adurite cookies, including clearance cookies, go into Market’s configuration."
         ],
-        "note": "Chrome extension storage keeps preferences and sync status. The helper can write to both packaged and source configurations. It leaves two-factor secrets and Cloud API keys unchanged."
+        "note": "Chrome stores preferences and sync status. The local host can update both packaged and source settings. Two-factor secrets and Cloud API keys stay unchanged. [Revoking access](docs-privacy.html#part-4) leaves previously saved sessions in place."
       },
       {
         "title": "Report a problem safely",
@@ -343,7 +368,7 @@
           "Quit the apps. Revoke old sessions at the provider and remove saved credentials from every installation and backup. Remember Market’s separate RoUtility session file.",
           "Back up what you need before removing an extracted folder. Check downloaded exports, host logs and staged data separately. Clearing Rolimon’s site data erases saved filters and can sign you out."
         ],
-        "note": "Catalog v1.2.2 requests broader `tabs` access. Its installer and the Trades v0.1.2 helper could register other browsers and system-wide hosts. The current uninstaller covers only its own Chrome registration for this user. [Review older registrations](docs-architecture.html#part-4) separately."
+        "note": "The current uninstaller covers its own Chrome registration for this user. If you previously used an older installer, [review other registrations](docs-architecture.html#part-4) separately."
       }
     ]
   },
@@ -376,7 +401,7 @@
           "Record Catalog’s filters and export important IDs. Check the unpacked folder and extension ID at `chrome://extensions`. After an update, choose `Reload`, refresh the catalog page and [test an export](docs-catalog.html#part-2). Recheck site permissions before enabling helpers.",
           "If anything is missing, close the new version and open the previous installation with its matching backup. Confirm your saved setup loads. Check for trades or posts already submitted since the backup before restarting services."
         ],
-        "note": "Moving a helper or changing its extension ID requires registration again. Remove its old registration first. Keep Credential Sync off until you have checked both app folders."
+        "note": "Only Catalog staging and Credential Sync need a registered host. Unregister the old host before moving either folder or changing its extension ID. Keep Credential Sync off until you have checked both app folders. For Adurite Helper, reload the extension and open a new alert."
       }
     ]
   },
@@ -422,6 +447,16 @@
         "paragraphs": [
           "Restore brings back the proposals. Recheck the offered copies, quantities, recipient limits and ownership, then choose `Prepare`. A countdown means the app is waiting for quota. When `Prepared` appears, open `Users` to check the ranked matches.",
           "If a provider keeps failing, pause and try again later. If you still need help, [report the problem privately](docs-privacy.html#part-3) with a sanitized example."
+        ]
+      },
+      {
+        "title": "An Adurite alert opens the homepage",
+        "paragraphs": [
+          "Plain links are the default. If you want a highlight, check [Adurite Helper setup](docs-rolimons.html#part-5), then use a new alert in the Chrome profile where you installed it. Links opened in another browser or stripped of the part after `#` open the normal page."
+        ],
+        "bullets": [
+          "Clear any search you already entered before reopening the link. The helper leaves your own search alone.",
+          "If the item sold, the price changed or the site layout changed, check the live listing manually. An alert never reserves an item."
         ]
       }
     ]
