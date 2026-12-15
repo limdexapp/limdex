@@ -24,7 +24,7 @@ def package(name, files, commit):
         assert archive.testzip() is None
         assert set(archive.namelist()) == set(files)
     digest = sha256(output.read_bytes()).hexdigest()
-    output.with_suffix(".zip.sha256").write_text(f"{digest}  {output.name}\n", encoding="utf8")
+    output.with_suffix(".zip.sha256").write_text(f"{digest}  {output.name}\n", encoding="utf8", newline="\n")
     manifest = {"commit": commit, "archive": output.name, "sha256": digest,
                 "files": {path: sha256(data).hexdigest() for path, data in sorted(files.items())}}
     output.with_suffix(".zip.build.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf8")

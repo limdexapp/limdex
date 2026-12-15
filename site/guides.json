@@ -475,10 +475,10 @@
       {
         "title": "Build a Windows package",
         "paragraphs": [
-          "Start in a fresh, clean Git checkout. Close running copies. Build in a separate environment, then run only the preparation command for your app."
+          "Use a fresh checkout with no `.venv`. Close running copies. The first command downloads and verifies Astral’s Windows build of Python 3.12.16 with OpenSSL 3.5.10. Run the shared build commands, then only the preparation command for your app."
         ],
         "commands": [
-          "python -m venv .venv\n.\\.venv\\Scripts\\Activate.ps1\npython -m pip install -r requirements.lock.txt\npython -m pip check\n.\\build.bat",
+          "python -I tools/release_env.py\n.\\.venv\\Scripts\\Activate.ps1\npython -m pip install -r requirements.lock.txt\npython -m pip check\n.\\build.bat",
           "# Trades only\npython tools/prepare_release.py --exe UnifiedApp.exe",
           "# Market only\npython tools/prepare_release.py --exe RolimonsApp.exe"
         ],

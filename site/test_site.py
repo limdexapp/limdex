@@ -1,5 +1,7 @@
 """Offline link and release checks. Run from the site folder."""
+import hashlib
 import json
+import sys
 import re
 import tempfile
 import unittest
@@ -43,6 +45,14 @@ class SiteTests(unittest.TestCase):
         with patch.object(build, "OUTPUT", cls.dist):
             build.build()
         cls.pages = {f.name: Document(f) for f in cls.dist.glob("*.html")}
+
+    def test_zip_checksum_uses_lf_on_all_platforms(self):
+        with patch.object(sys, "path", [str(build.ROOT.parent), *sys.path]):
+            from tools import package_site
+        with tempfile.TemporaryDirectory() as tmp, patch.object(package_site, "ARTIFACTS", Path(tmp)):
+            package_site.package("site", {"index.html": b"fixture"}, "a" * 40)
+            digest = hashlib.sha256((Path(tmp) / "site.zip").read_bytes()).hexdigest()
+            self.assertEqual((Path(tmp) / "site.zip.sha256").read_bytes(), f"{digest}  site.zip\n".encode())
 
     def test_distribution_includes_license_notices(self):
         for source, destination in [
