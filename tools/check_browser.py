@@ -77,6 +77,17 @@ def interactions(page, width):
         page.keyboard.press("Escape")
         assert page.locator("#mobile").get_attribute("aria-expanded") == "false"
     visit("downloads")
+    page.locator('.download-heading a[href="#extensions"]').click()
+    page.locator('.helper a[href="#catalog"]').click()
+    assert page.get_by_role("tabpanel").get_attribute("id") == "catalog"
+    assert page.locator("#catalog h2").evaluate("""h => {
+        const top = h.getBoundingClientRect().top;
+        return top >= document.querySelector("header").getBoundingClientRect().bottom && top < innerHeight;
+    }""")
+    page.locator('.helpers a[href="docs.html#part-3"]').click()
+    assert page.url.endswith("docs.html#part-3")
+    assert "Not detected" in page.locator("#part-3").locator("..").inner_text()
+    visit("downloads")
     page.locator("#get-trade-bot").press("Space")
     assert page.url.endswith("#trade-bot")
     for key, target in [("End", "catalog"), ("ArrowRight", "trade-bot"), ("ArrowLeft", "catalog"),
@@ -134,6 +145,9 @@ def interactions(page, width):
     for query in ("curl_cffi", "wow64", "32bit"):
         search.fill(query)
         assert page.locator("#results a").first.get_attribute("href") == "docs-source.html?arch=x86#part-4", query
+    for query in ("extensions", "puzzle", "not detected"):
+        search.fill(query)
+        assert page.locator("#results a").first.get_attribute("href") == "docs.html#part-3", query
     for query, destination in [("cookie importer", "privacy.html#part-2"),
                                ("Adurite sniper", "rolimons.html#part-5"),
                                ("free scraper", "rolimons.html#part-3")]:

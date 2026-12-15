@@ -164,6 +164,13 @@ if (tabs.length) {
   }
   window.addEventListener("pageshow", restore);
   window.addEventListener("hashchange", restore);
+  // Reveal the panel before the browser scrolls to its fragment.
+  if (downloads) {
+    select('.helpers a[href="#catalog"]').onclick = event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      show(select("#get-catalog"));
+    };
+  }
   restore();
 }
 
@@ -278,6 +285,7 @@ if (search) {
     .replace(/[^a-z0-9]+/g, " ").trim()
     .replace(/\b(ctrl d|ctrl drag|shift f10|alt up|alt down)\b/g, chord => chord.replace(" ", ""));
   const topics = {
+    "docs.html#part-3": "extensions extension setup puzzle settings connected connection detected detection missing offline",
     "docs-install.html#part-1": "download checksum hash sha256 setup",
     "docs-source.html#part-4": "x32 x86 x64 wow64 32 64 bit build",
     "docs-trade-bot.html#part-3": "copy protection serial blacklist exclude",

@@ -168,7 +168,8 @@ figure { min-width:0 }
 .download-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 20px }
 .download-heading .text { font-size:15px }
 .helpers { margin-top:38px }
-.helpers h2 { font-size:clamp(23px,2vw,28px); margin-bottom:16px }
+.helpers h2 { font-size:clamp(23px,2vw,28px); margin-bottom:8px }
+.helpers > p { margin-bottom:20px; color:var(--muted) }
 .helper { display:grid; grid-template-columns:30% minmax(0,1fr); gap:8px 4%; padding:24px 0; border-top:1px solid var(--border) }
 .helper h3 { font-size:20px; margin:0; line-height:1.35; letter-spacing:-.035em }
 .helper .package-meta { margin-top:6px }

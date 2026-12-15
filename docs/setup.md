@@ -10,7 +10,7 @@ Keep the desktop runtime folder `_internal` beside its executable. Startup can c
 
 ## Source checkouts
 
-Build Windows apps on x64 using a separate checkout per architecture. Choose `--arch x64` for a 64-bit build or `--arch x86` for a 32-bit build in both environment setup and release preparation. Market x86 has an additional curl build step in its README. The x86 runtime was tested on Windows 10 x64 with WOW64. Native 32-bit Windows remains unverified. Install WebView2 Evergreen and the matching Visual C++ v14 runtime even if another architecture is already installed.
+Build Windows apps on x64 using a separate checkout per architecture. Choose `--arch x64` for a 64-bit build or `--arch x86` for a 32-bit build in both environment setup and release preparation. Market x86 has an additional curl build step in its README. Install WebView2 Evergreen and the matching Visual C++ v14 runtime even if another architecture is already installed.
 
 With repository access, clone the components you need. The optional native helpers rely on these sibling names. For a flat ZIP from current source, create the corresponding product folder and extract Windows files under `dist` or Chrome files directly into `Rolimons Extension`.
 
@@ -24,6 +24,10 @@ Use each component README for setup and tests. Use separate Python 3.12 environm
 
 ## Optional helpers
 
-Catalog can stage IDs and filters for Market. Credential Sync is a separate extension in Trades source and the earlier v0.1.2 ZIP. It can copy sensitive browser sessions into local settings. Leave both helpers uninstalled for the first walkthrough.
+In Market, select the puzzle piece beside Settings or open **Settings → Extensions**. Choose **Set up** for any extension you want. Keep Chrome open and allow about a minute for **Connected**. If you see **Not detected**, check that the latest extension is enabled at `chrome://extensions`. Market checks for a [local signal](architecture.md) from each extension independently.
+
+- [Catalog](https://github.com/limdexapp/limdex-catalog) adds **Adurite Deals → Catalog** while connected. Install its Windows host to stage IDs and filters. The tab stays available with staged items, saved filters or loaded Catalog targets.
+- [Adurite Helper](https://github.com/limdexapp/limdex-market/tree/main/adurite-extension) works with new Market alerts while connected. For plain Adurite links, clear **Use Adurite Helper when connected** and save.
+- [Credential Sync](https://github.com/limdexapp/limdex-trades/tree/main/extension) starts with every service off. Detection never enables syncing or grants site access. Review the Windows host and file locations before opting in. Session files are unencrypted.
 
 [Build the local guides](../site/README.md) for permissions, updates, troubleshooting and removal.

@@ -23,12 +23,17 @@
         ]
       },
       {
-        "title": "Choose optional connections",
+        "title": "Connect optional extensions",
         "paragraphs": [
-          "Catalog’s Windows helper can [stage a shortlist in Market](docs-catalog.html#part-3). Leave it out if you only need text files.",
-          "[Credential Sync](downloads.html#credential-sync) is an optional cookie importer for Trades and Market. You choose the services. Both apps can save sessions in unencrypted files.",
-          "[Adurite Helper](downloads.html#adurite-helper) can highlight an item and price from a Market alert. You can run Adurite Deals without installing it."
-        ]
+          "In Market, select the puzzle piece beside Settings or open `Settings` → `Extensions`. Choose `Set up` for the tools you want. You can use any combination or skip them all.",
+          "Keep Chrome open. Each extension shows `Connected` when Market receives its local signal. If you see `Not detected`, give it a minute, then check that the latest version is enabled at `chrome://extensions`."
+        ],
+        "bullets": [
+          "[Catalog](downloads.html#catalog) adds a tab in Adurite Deals. To send a shortlist there, set up the [Windows staging helper](docs-catalog.html#part-3).",
+          "[Adurite Helper](downloads.html#adurite-helper) highlights the item and price from a new Market alert. Without it, you get the usual Adurite homepage.",
+          "[Credential Sync](downloads.html#credential-sync) can import selected browser sessions into unencrypted Trades and Market settings. Sync stays off until you [choose services and grant access](docs-privacy.html#part-2)."
+        ],
+        "note": "A connection only confirms a recent signal. It can take a couple of minutes to expire after Chrome closes. [Check what the extensions share](docs-privacy.html#part-1)."
       }
     ]
   },
@@ -189,14 +194,14 @@
       {
         "title": "Check Adurite deals",
         "paragraphs": [
-          "Market’s free listing scraper watches Adurite for the cheapest qualifying listing per item. In `Adurite Deals`, use `Item Selector` for manual targets or `Extension` for a [Catalog shortlist](docs-catalog.html#part-4). Confirm the selection count."
+          "Market’s free listing scraper watches Adurite for the cheapest qualifying listing per item. In `Adurite Deals`, choose targets in `Item Selector` or [load a staged shortlist](docs-catalog.html#part-4) in `Catalog`. Confirm the selection count."
         ],
         "bullets": [
           "With no targets, Deals scans valued items between `Min value` and `Max value`. Specific targets bypass this range and can use RAP when a value is missing.",
           "Check `Payment methods` and `Max rate ($ per 1k value)`. A $15 listing for 5,000 value costs $3 per 1,000.",
           "Set `Poll interval` in seconds. `Start deals` begins monitoring. Clearing targets broadens the search. `Stop` ends monitoring.",
           "For Discord alerts, set `Settings` → `Credentials` → `Discord Bot Token` and `Settings` → `Adurite` → `Bot Alert Channel ID`. Choose `Save changes`. Without both, Market logs matches locally.",
-          "`View on Adurite` opens the regular homepage. To locate the item and price in Chrome, set up the [optional Adurite Helper](docs-rolimons.html#part-5)."
+          "`View on Adurite` opens the regular homepage unless Market detects [Adurite Helper](docs-rolimons.html#part-5) and helper links are enabled. The extension can highlight a match in Chrome."
         ],
         "shot": "deals"
       },
@@ -216,10 +221,10 @@
           "Disable the old script in Tampermonkey. It can select a different listing if the price changes.",
           "Get [Adurite Helper](downloads.html#adurite-helper). For the ZIP, compare its SHA-256 with the value on Downloads, then extract it to a permanent folder. For a Market source checkout, use `adurite-extension`.",
           "In `chrome://extensions`, enable `Developer mode` and choose `Load unpacked`. Select the folder containing the helper’s `manifest.json`.",
-          "In Market, open `Settings` → `Adurite`, turn on `Use Adurite Helper links` and select `Save changes`. This affects new alerts only.",
+          "In Market, open `Settings` → `Extensions` and look for `Connected` beside Adurite Helper. Allow about a minute. `Use Adurite Helper when connected` is on by default. Existing alerts keep their links.",
           "Open `View on Adurite` from a new alert in that Chrome profile. Open the highlighted item. Check the price, seller and payment method yourself. If an exact match is missing or ambiguous, compare listings manually."
         ],
-        "note": "The helper stops looking after 30 seconds. Select `Dismiss` to clear it sooner. To return to plain links, turn off the setting and save. You can then remove the extension in Chrome."
+        "note": "The helper stops looking after 30 seconds. Select `Dismiss` to clear it sooner. For plain links even while connected, clear the checkbox in Extensions and select `Save changes`."
       }
     ]
   },
@@ -254,7 +259,8 @@
       {
         "title": "Stage a list for Market",
         "paragraphs": [
-          "Use Python 3.12 on PATH and [build the current Catalog package](docs-source.html#part-3) for this optional Windows step. Extract it into `Rolimons Extension` beside `Rolimons Ecosystem` before loading it in Chrome. Moving the folder can change the extension ID. Check that `register_host.py` and `uninstall_host.bat` are present. The older v1.2.2 installer can register additional browsers and machine-wide locations. [Check permissions first](docs-privacy.html#part-4)."
+          "Market can [detect Catalog](docs.html#part-3) without a Windows helper. Only `Stage` needs the helper. Copy and Download work on their own.",
+          "Use Python 3.12 on PATH and the [current ZIP](downloads.html#catalog) or [build Catalog](docs-source.html#part-3). Extract it into `Rolimons Extension` beside `Rolimons Ecosystem` before loading it in Chrome. Moving the folder can change the extension ID. Check that `register_host.py` and `uninstall_host.bat` are present. The older v1.2.2 installer can register additional browsers and machine-wide locations. [Check permissions first](docs-privacy.html#part-4)."
         ],
         "steps": [
           "Use `Load unpacked` for this copy, then [open Market once](docs-install.html#part-3) to create settings, stop its services and quit.",
@@ -265,7 +271,8 @@
       {
         "title": "Load the list in Market",
         "paragraphs": [
-          "Open `Adurite Deals` → `Extension` with monitoring stopped. Use `Filter staged items` to find an expected item. Record any manual targets before using `Clear targets` in `Item Selector`."
+          "Open `Adurite Deals` → `Catalog` with monitoring stopped. The tab appears when Market detects Catalog. It stays available after disconnection if you have staged items, saved filters or targets loaded from Catalog.",
+          "Use `Filter staged items` to find an expected item. Record any manual targets before using `Clear targets` in `Item Selector`."
         ],
         "bullets": [
           "`Load staged items` replaces the selection with the saved IDs. Check the selected count under `Item Selector`.",
@@ -331,6 +338,7 @@
         ],
         "note": "Desktop startup, preparation and dry runs can contact providers. Use the offline screenshots for a network-free walkthrough.",
         "paragraphs": [
+          "Catalog, Adurite Helper and Credential Sync use Chrome’s `alarms` permission to signal Market at `127.0.0.1:5100` about once a minute. The signal identifies the extension and carries no account details, cookies, browsing history or item data. Market checks for recent signals without scanning browser profiles. Disable an extension in Chrome to stop its signal.",
           "[Adurite Helper](docs-rolimons.html#part-5) reads the Adurite homepage and uses the site’s search. It requests no cookie access, storage or native host. Anyone with an enhanced alert link can see its item name, ID, type, price and any listing ID after `#`."
         ]
       },
@@ -338,6 +346,7 @@
         "title": "Understand Credential Sync",
         "paragraphs": [
           "[Credential Sync](downloads.html#credential-sync) is the optional Chrome cookie importer for Trades and Market on Windows. It requests cookie access, storage and native messaging. Each service and `Sync automatically` start off. Local session files are unencrypted.",
+          "`Connected` in Market only means the extension checked in. Detection grants no site access and starts no transfers. Check the extension popup for sync status.",
           "Use only your own account on a trusted PC. Keep the `extension` folder in `Trade Bot Ecosystem`. If you use Market, put `Rolimons Ecosystem` beside it. Check for older installations in parent folders before syncing. [Check the folder layout](docs-install.html#part-2), open each app once to create settings and close it."
         ],
         "steps": [
@@ -399,6 +408,7 @@
         "title": "Check Chrome and recover",
         "paragraphs": [
           "Record Catalog’s filters and export important IDs. Check the unpacked folder and extension ID at `chrome://extensions`. After an update, choose `Reload`, refresh the catalog page and [test an export](docs-catalog.html#part-2). Recheck site permissions before enabling helpers.",
+          "[Automatic detection](docs.html#part-3) in Market starts with Catalog 1.3.0, Adurite Helper 1.1.0 and Credential Sync 1.2.0. You can update each extension independently.",
           "If anything is missing, close the new version and open the previous installation with its matching backup. Confirm your saved setup loads. Check for trades or posts already submitted since the backup before restarting services."
         ],
         "note": "Only Catalog staging and Credential Sync need a registered host. Unregister the old host before moving either folder or changing its extension ID. Keep Credential Sync off until you have checked both app folders. For Adurite Helper, reload the extension and open a new alert."
@@ -433,7 +443,7 @@
         "bullets": [
           "Reload the Rolimon’s catalog tab, loosen one limit and reopen the popup while that tab is active. Look for an ID count and a working `Copy` button.",
           "If `Copy` works but `Stage` fails, check Python, the Chrome extension ID and [helper registration](docs-catalog.html#part-3). Restart Chrome. A successful attempt reports the staged count.",
-          "For `Nothing staged`, check the [sibling folder names](docs-install.html#part-2). Open Market once, quit and stage again. Reopen Market and look for matching items in `Adurite Deals` → `Extension`."
+          "For `Nothing staged`, check the [sibling folder names](docs-install.html#part-2). Open Market once, quit and stage again. Reopen Market and check `Adurite Deals` → `Catalog`. If the tab is missing, [check the connection](docs.html#part-3)."
         ]
       },
       {
@@ -452,7 +462,7 @@
       {
         "title": "An Adurite alert opens the homepage",
         "paragraphs": [
-          "Plain links are the default. If you want a highlight, check [Adurite Helper setup](docs-rolimons.html#part-5), then use a new alert in the Chrome profile where you installed it. Links opened in another browser or stripped of the part after `#` open the normal page."
+          "Open `Settings` → `Extensions` in Market. Check that Adurite Helper shows `Connected` and `Use Adurite Helper when connected` is checked. [Review setup](docs-rolimons.html#part-5), then open a new alert in the Chrome profile where you installed it. Links opened in another browser or stripped of the part after `#` open the normal page."
         ],
         "bullets": [
           "Clear any search you already entered before reopening the link. The helper leaves your own search alone.",
@@ -471,7 +481,8 @@
       {
         "title": "Desktop processes",
         "paragraphs": [
-          "Each `main.py` starts a Flask server on `127.0.0.1` and opens a pywebview window. Trades uses port `5000` and Market uses `5100`. Keep both interfaces local."
+          "Each `main.py` starts a Flask server on `127.0.0.1` and opens a pywebview window. Trades uses port `5000` and Market uses `5100`. Keep both interfaces local.",
+          "Market keeps [extension status](docs.html#part-3) in memory. Each signal expires after 135 seconds. This does not test native host registration, grant access or verify a sync. The website never checks your browser for extensions."
         ],
         "bullets": [
           "Each process reads `data\\config.json` relative to its executable or source root. A packaged app in `dist` can import newer files or missing settings from its parent’s `data` folder on first migration.",

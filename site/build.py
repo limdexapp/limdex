@@ -283,19 +283,27 @@ def optional_extensions(helper):
         <p>Expected SHA-256</p><code class="digest">{digest}</code></details>"""
     return f"""<section class="helpers" id="extensions" aria-labelledby="extensions-heading">
     <h2 id="extensions-heading">Optional Chrome extensions</h2>
-    <div id="credential-sync" class="helper">
-      <div><h3>Credential Sync</h3><p class="package-meta">Trades and Market · Windows</p></div>
-      <div><p>Import cookies from your own browser into both desktop apps. Choose each service separately.
-      Sessions are saved in unencrypted files. Sync starts off.</p>
-      <div class="actions"><a class="text" href="docs-privacy.html#part-2">Setup and permissions</a>
-      <a class="text" href="{sync_url}">Trades extension folder {icon("out")}</a></div></div>
+    <p>Choose any combination. In Market, select the puzzle piece beside Settings to
+    <a href="docs.html#part-3">check connections</a>.</p>
+    <div class="helper">
+      <div><h3>Catalog</h3><p class="package-meta">Chrome · Works on its own</p></div>
+      <div><p>Filter items and copy matching IDs. Add the Windows helper to send a shortlist to Adurite Deals.</p>
+      <div class="actions"><a class="text" href="#catalog">Get Catalog {icon("arrow")}</a>
+      <a class="text" href="docs-catalog.html#part-3">Set up staging</a></div></div>
     </div>
     <div id="adurite-helper" class="helper">
       <div><h3>Adurite Helper</h3><p class="package-meta">Market · Chrome</p></div>
-      <div><p>Find the item and price from an Adurite Deals alert. You review the listing and confirm any purchase.
-      Without the helper, alerts open the usual Adurite homepage.</p>
+      <div><p>Highlight the item and price from a new alert. Market switches links automatically
+      when connected. Without the helper, alerts open the usual Adurite homepage.</p>
       <div class="actions">{download}<a class="text" href="docs-rolimons.html#part-5">Setup guide</a>
       <a class="text" href="{helper_url}">Source code {icon("out")}</a></div>{verify}</div>
+    </div>
+    <div id="credential-sync" class="helper">
+      <div><h3>Credential Sync</h3><p class="package-meta">Trades and Market · Windows</p></div>
+      <div><p>Import cookies from your own browser into both desktop apps. Choose each service separately.
+      Sessions are saved in unencrypted files. Sync starts off, even when connected.</p>
+      <div class="actions"><a class="text" href="docs-privacy.html#part-2">Setup and permissions</a>
+      <a class="text" href="{sync_url}">Trades extension folder {icon("out")}</a></div></div>
     </div></section>"""
 
 

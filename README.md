@@ -1,6 +1,6 @@
 # Limdex
 
-Tools for Roblox limiteds traders. Choose a Windows app or use the Chrome extension on its own.
+Tools for Roblox limiteds traders. Choose a Windows app or use Catalog on its own in Chrome.
 
 | Project | What you can do | Platform |
 | --- | --- | --- |
@@ -18,9 +18,17 @@ Build both Windows targets on x64. Install WebView2 Evergreen and the Visual C++
 
 For Windows, [clone the project](docs/setup.md#source-checkouts) and follow its README to build the ZIP. For Chrome, use the Catalog ZIP if included with the site or [build Catalog](https://github.com/limdexapp/limdex-catalog#build-and-test). Confirm the owner `limdexapp` and the repository against the table above. Record `git rev-parse HEAD` in the project folder.
 
-Run `Get-FileHash -Algorithm SHA256` with the ZIP path in PowerShell. For the packaged Catalog extension, compare the result with its [recorded digest](site/releases.json). For a local build, use the matching `.zip.sha256` file. Stop if any of the 64 characters differ. A hash alone cannot identify the publisher.
+Run `Get-FileHash -Algorithm SHA256` with the ZIP path in PowerShell. For the packaged Catalog or Adurite Helper extension, compare the result with its [recorded digest](site/releases.json). For a local build, use the matching `.zip.sha256` file. Stop if any of the 64 characters differ. A hash alone cannot identify the publisher.
 
-Extract into a new private folder. Check that `commit` in `BUILD.json` matches the revision you recorded. Desktop startup can contact providers. Keep accounts blank and optional helpers off while exploring. Catalog exports IDs. Optional [Credential Sync](https://github.com/limdexapp/limdex-trades/tree/main/extension) can copy selected browser sessions into unencrypted Trades and Market settings. [Adurite Helper](https://github.com/limdexapp/limdex-market/tree/main/adurite-extension) can highlight a matching listing from a Market alert. Both desktop apps work without these extensions.
+Extract into a new private folder. Check that `commit` in `BUILD.json` matches the revision you recorded. Desktop startup can contact providers. Keep accounts blank and optional helpers off while exploring.
+
+## Optional Chrome extensions
+
+Both Windows apps work without extensions. In Market, select the puzzle piece beside Settings to [check connections and set up each extension](docs/setup.md#optional-helpers).
+
+- [Catalog](https://github.com/limdexapp/limdex-catalog) exports IDs. Its optional Windows helper stages shortlists for Adurite Deals.
+- [Adurite Helper](https://github.com/limdexapp/limdex-market/tree/main/adurite-extension) can highlight a matching listing from a new Market alert while connected.
+- [Credential Sync](https://github.com/limdexapp/limdex-trades/tree/main/extension) can copy selected browser sessions into unencrypted Trades and Market settings. Sync starts off.
 
 ## Build the site and guides
 

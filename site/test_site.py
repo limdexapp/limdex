@@ -252,9 +252,33 @@ class SiteTests(unittest.TestCase):
         for repo, folder in [("limdex-trades", "extension"), ("limdex-market", "adurite-extension")]:
             self.assertIn(f'{build.GITHUB}{repo}/tree/{build.RELEASES[repo]["commit"]}/{folder}', html)
         self.assertIn("unencrypted", html)
-        self.assertIn("Use Adurite Helper links", self.pages["docs-rolimons.html"].html)
+        helpers = html.split('<section class="helpers"', 1)[1].split("</section>", 1)[0]
+        self.assertEqual(re.findall(r"<h3>([^<]+)</h3>", helpers), ["Catalog", "Adurite Helper", "Credential Sync"])
+        for path in ("docs.html#part-3", "#catalog", "docs-catalog.html#part-3",
+                     "docs-privacy.html#part-2", "docs-rolimons.html#part-5"):
+            self.assertIn(f'href="{path}"', helpers)
         for page in self.pages.values():
             self.assertNotRegex(page.html, r"(?i)wow64|native 32-bit windows|\]\(downloads\.html")
+
+    def test_market_connection_guide_and_offline_fallbacks(self):
+        start = self.pages["docs.html"].html
+        for word in ("puzzle piece", "Connected", "Not detected", "Set up"):
+            self.assertIn(word, start)
+        self.assertIn(build.inline("`Settings` → `Extensions`"), start)
+        market = self.pages["docs-rolimons.html"].html
+        self.assertIn("Use Adurite Helper when connected", market)
+        self.assertIn("regular homepage", market)
+        self.assertIn("plain links", market)
+        catalog = self.pages["docs-catalog.html"].html
+        self.assertIn(build.inline("`Adurite Deals` → `Catalog`"), catalog)
+        self.assertIn("after disconnection", catalog)
+        self.assertIn("saved filters", catalog)
+        privacy = self.pages["docs-privacy.html"].html
+        for word in ("127.0.0.1:5100", "alarms", "grants no site access", "start off"):
+            self.assertIn(word, privacy)
+        for page in self.pages.values():
+            self.assertNotIn("Use Adurite Helper links", page.html)
+            self.assertNotIn(build.inline("`Adurite Deals` → `Extension`"), page.html)
 
     def test_adurite_helper_is_optional_and_verified_independently(self):
         record = build.RELEASES["limdex-market"]

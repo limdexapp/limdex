@@ -38,7 +38,7 @@
     ],
     "feature": "ad-poster",
     "shots": [
-      ["deals", "Pick the deals you want to see", "Choose items in Item Selector or load a [Catalog](catalog.html) shortlist in the Extension tab. Alerts open Adurite’s homepage by default. The optional [Adurite Helper](downloads.html#adurite-helper) can highlight the item and price from an alert."],
+      ["deals", "Pick the deals you want to see", "Choose items in Item Selector or load a [Catalog shortlist](docs-catalog.html#part-4). The optional [Adurite Helper](downloads.html#adurite-helper) can highlight the item and price in Chrome. When it’s disconnected, new alerts open the regular homepage."],
       ["ad-poster", "Build a rotation of trade ads", "Choose your offer and request in Ad Poster. Save the list, reorder drafts and set the delay between ads. Check both providers before you start posting."],
       ["trade-alerts", "Catch requests for your items", "In Trade Alerts, add what you own to Inventory and what you’re looking for to Wanted. Set a limit on the extra value you’ll accept alongside an item."]
     ]
@@ -61,7 +61,7 @@
     "feature": "popup",
     "shots": [
       ["filters", "Save a search you’ll use again", "Try a 15% maximum upmark and at least three sellers in Custom Filters. Give the combination a name in Configs so you can load it next time."],
-      ["popup", "Take your item IDs with you", "Preview the matches, choose a separator and copy the IDs or download a text file. On Windows, the optional [Market connection](docs-catalog.html#part-3) lets you stage a list for Adurite Deals."],
+      ["popup", "Take your item IDs with you", "Copy matching IDs or download a text file. Market detects Catalog automatically. To send the list to Adurite Deals, set up the optional [Windows staging helper](docs-catalog.html#part-3)."],
       ["drop-settings", "Tune drop detection", "Set a different dollar tolerance for each value range. Save thresholds in the popup, then toggle Drop Detection on the catalog page to compare the results."]
     ]
   }
