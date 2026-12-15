@@ -1,15 +1,15 @@
 {
   "trade-bot": [
-    ["Alt+↑ or Alt+↓", "Move a focused `Review` card or queued trade one position. Clear the search first."],
+    ["Alt+Up or Alt+Down", "Move a focused `Review` card or queued trade one position. Clear the search first."],
     ["Enter", "Edit the focused `Review` card."],
     ["Ctrl+D", "Open an editable copy of a queued trade while idle. Change an item or Robux amount, then choose `Add copy`."],
     ["Shift+F10", "Open the actions menu for a focused proposal or queued trade."],
-    ["← or →", "With a `Send` view button focused, switch between `Sending`, `Users` and `Inventory`."],
+    ["Left or Right", "With a `Send` view button focused, use the arrow keys to switch between `Sending`, `Users` and `Inventory`."],
     ["Home or End", "Jump to `Sending` or `Inventory` from the same view controls."],
     ["Esc", "Close the trade menu or cancel a drag before dropping the card."]
   ],
   "rolimons": [
-    ["Alt+↑ or Alt+↓", "Move the focused trade one position in the `Ad Poster` loop."],
+    ["Alt+Up or Alt+Down", "Move the focused trade one position in the `Ad Poster` loop."],
     ["Ctrl+D", "Duplicate the focused loop entry immediately after the original."],
     ["Ctrl+drag", "Copy a loop entry to a different position. Hold `Ctrl` until you drop it."],
     ["Shift+F10", "Open the focused loop entry’s actions menu."],

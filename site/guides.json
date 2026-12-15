@@ -125,7 +125,7 @@
           "Search by user, item or trade. Wait for `Prepared` and check the ranked matches. For review only, stop here."
         ],
         "paragraphs": [
-          "With a view button focused, press `←` or `→` to switch between `Sending`, `Users` and `Inventory`."
+          "With a view button focused, press the left or right arrow key to switch between `Sending`, `Users` and `Inventory`."
         ],
         "shot": "prepared-matches",
         "note": "`Start send` can send real offers without another prompt once prepared. Current builds also let you authorize sending during preparation. The archived v0.1.2 release lacks early approval, cached previews and recipient filters."

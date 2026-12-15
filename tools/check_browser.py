@@ -72,6 +72,8 @@ def interactions(page, width):
         page.keyboard.press("Escape")
         assert page.locator("#mobile").get_attribute("aria-expanded") == "false"
     visit("downloads")
+    page.locator("#get-trade-bot").press("Space")
+    assert page.url.endswith("#trade-bot")
     for key, target in [("End", "catalog"), ("ArrowRight", "trade-bot"), ("ArrowLeft", "catalog"),
                         ("Home", "trade-bot"), ("ArrowRight", "rolimons")]:
         page.locator('[role=tab][aria-selected=true]').press(key)
@@ -148,6 +150,13 @@ def main():
     checked = 0
     with sync_playwright() as runner:
         browser = runner.chromium.launch()
+        page = browser.new_page(offline=True, java_script_enabled=False)
+        page.goto((DIST / "downloads.html").as_uri())
+        for key in ("catalog", "rolimons", "trade-bot"):
+            page.locator("#get-" + key).click()
+            assert page.locator("#" + key).is_visible()
+            assert page.locator("#" + key + " .button").is_visible()
+        page.close()
         for theme in ("light", "dark"):
             for width in (320, 390, 768, 1024, 1440):
                 page = browser.new_page(offline=True, service_workers="block", color_scheme=theme,

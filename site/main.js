@@ -94,12 +94,19 @@ if (tabs.length) {
   }
   for (const [index, item] of tabs.entries()) {
     if (downloads) document.getElementById(item.getAttribute("aria-controls")).setAttribute("role", "tabpanel");
-    item.onclick = () => {
+    item.onclick = event => {
+      if (downloads && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) return;
+      event.preventDefault();
       show(item);
       history.replaceState(null, "", fragment(item));
     };
     item.onkeydown = event => {
       if (event.ctrlKey || event.altKey || event.metaKey) return;
+      if (downloads && event.key === " ") {
+        event.preventDefault();
+        item.click();
+        return;
+      }
       const offsets = downloads ? { ArrowRight: 1, ArrowLeft: -1 } :
         { ArrowRight: 1, ArrowDown: 1, ArrowUp: -1, ArrowLeft: -1 };
       const n = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 :
@@ -114,7 +121,6 @@ if (tabs.length) {
   window.addEventListener("pageshow", restore);
   window.addEventListener("hashchange", restore);
   restore();
-  tablist.hidden = false;
 }
 
 const reduceMotion = matchMedia("(prefers-reduced-motion:reduce)");

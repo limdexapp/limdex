@@ -224,7 +224,7 @@ def downloads(package=None):
         short = name.removeprefix("Limdex ")
         is_catalog = key == "catalog"
         packaged = is_catalog and package is not None
-        tabs.append(f'<button id="get-{key}" role="tab" aria-controls="{key}">{icon(key)}{short}</button>')
+        tabs.append(f'<a id="get-{key}" role="tab" aria-controls="{key}" href="#{key}">{icon(key)}{short}</a>')
         source = f'{GITHUB}{p["repo"]}/tree/{r["commit"]}'
         if is_catalog:
             setup = "docs-catalog.html"
@@ -272,7 +272,7 @@ def downloads(package=None):
         </section>""")
     return page("downloads", "Download Limdex", "Get Limdex for Chrome and Windows and check your package.", f"""
     <div class="wrap downloads" id="access"><h1>Download Limdex</h1>
-    <div class="download-tabs" role="tablist" aria-label="Choose a product" hidden>{''.join(tabs)}</div>
+    <div class="download-tabs" role="tablist" aria-label="Choose a product">{''.join(tabs)}</div>
     {''.join(rows)}</div>""")
 
 

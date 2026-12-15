@@ -187,7 +187,7 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(html.count('role="tab"'), 3)
         for p in build.PRODUCTS:
             key = p["id"]
-            self.assertIn(f'id="get-{key}" role="tab" aria-controls="{key}"', html)
+            self.assertIn(f'id="get-{key}" role="tab" aria-controls="{key}" href="#{key}"', html)
             section = html.split(f'<section id="{key}"', 1)[1].split("</section>", 1)[0]
             self.assertIn(f'aria-labelledby="get-{key}"', section)
             self.assertIn(f'class="shot {p["feature"]}"', section)

@@ -142,11 +142,15 @@ figure { min-width:0 }
 }
 .download-tabs [role="tab"] {
   width:auto; flex:none; gap:9px; min-height:54px; padding:0 4px; border-radius:0;
+  font-weight:750; text-decoration:none;
   margin-bottom:-1px; border-bottom:3px solid transparent
 }
 .download-tabs [role="tab"] .icon { width:21px; height:21px }
 .download-tabs [role="tab"]:hover { background:none; color:var(--accent) }
 .download-tabs [role="tab"][aria-selected="true"] { background:none; box-shadow:none; border-color:var(--accent) }
+/* Match the initial panel before deferred scripts run. The links also work offline without JS. */
+.downloads:not(:has(.release:target)) .release:not([role]):not(:first-of-type),
+.downloads:has(.release:target) .release:not([role]):not(:target) { display:none }
 .release { scroll-margin-top:160px }
 .release-overview {
   display:grid; grid-template-columns:minmax(0,1fr) 42%; align-items:center;
@@ -170,7 +174,7 @@ figure { min-width:0 }
 .release-links .text { font-size:14px }
 .digest { display:block; margin:6px 0 18px; user-select:all }
 .shortcuts { margin:0; font-size:15px; line-height:1.6 }
-.shortcuts>div { display:grid; grid-template-columns:190px minmax(0,1fr); gap:8px 16px; padding-block:12px }
+.shortcuts>div { display:grid; grid-template-columns:210px minmax(0,1fr); gap:8px 16px; padding-block:12px }
 .shortcuts>div+div { border-top:1px solid var(--border) }
 .shortcuts dd { margin:0 }
 .shortcuts code { font:760 1em/1.5 Manrope, sans-serif }
