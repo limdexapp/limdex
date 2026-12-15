@@ -1,6 +1,6 @@
 {
   "owned-copies": {
-    "caption": "Serial 42 is excluded. Serial 781 stays eligible.",
+    "caption": "Serial 42 is excluded. You can still trade serial 781.",
     "full": [
       1280,
       944
@@ -15,7 +15,7 @@
     ]
   },
   "all-copies": {
-    "caption": "Serials 42 and 781 are both eligible.",
+    "caption": "You can trade both serial 42 and serial 781.",
     "full": [
       1280,
       944
@@ -45,7 +45,7 @@
     ]
   },
   "prepared-matches": {
-    "caption": "Four matches prepared. No trades sent.",
+    "caption": "Four potential matches. No trades sent.",
     "full": [
       1280,
       944
@@ -75,7 +75,7 @@
     ]
   },
   "ad-poster": {
-    "caption": "Two items offered for one requested item in Ad Poster.",
+    "caption": "Two items offered for one.",
     "full": [
       1280,
       944
@@ -90,7 +90,7 @@
     ]
   },
   "trade-alerts": {
-    "caption": "Trade Alerts with Inventory and Wanted items selected.",
+    "caption": "Items you own and items you want.",
     "full": [
       1280,
       944
@@ -105,7 +105,7 @@
     ]
   },
   "deals": {
-    "caption": "Three staged items in the Catalog tab of Adurite Deals.",
+    "caption": "Three items from Catalog, ready to load.",
     "full": [
       1280,
       944
@@ -120,7 +120,7 @@
     ]
   },
   "filters": {
-    "caption": "Custom Filters with a 15% maximum upmark and at least three sellers. Offline host layout.",
+    "caption": "Up to 15% above value, with at least three sellers.",
     "full": [
       680,
       321
@@ -131,7 +131,7 @@
     ]
   },
   "popup": {
-    "caption": "Five IDs with New line selected.",
+    "caption": "Five item IDs, one per line.",
     "full": [
       680,
       392
@@ -142,7 +142,7 @@
     ]
   },
   "comma-list": {
-    "caption": "Custom separates the same five IDs with commas.",
+    "caption": "The same five IDs, separated by commas.",
     "full": [
       680,
       429
@@ -153,7 +153,7 @@
     ]
   },
   "drop-settings": {
-    "caption": "Previous value tiers and three tolerance ranges.",
+    "caption": "Price limits for three value ranges.",
     "full": [
       680,
       546
@@ -161,6 +161,66 @@
     "detail": [
       320,
       502
+    ]
+  },
+  "connections": {
+    "caption": "Market detects Catalog and Adurite Helper.",
+    "full": [
+      1160,
+      830
+    ],
+    "detail": [
+      848,
+      292
+    ],
+    "phone": [
+      307,
+      484
+    ]
+  },
+  "scraper": {
+    "caption": "PayPal and Card listings up to $3 per 1,000 in value.",
+    "full": [
+      1120,
+      794
+    ],
+    "detail": [
+      866,
+      241
+    ],
+    "phone": [
+      452,
+      403
+    ]
+  },
+  "upgrade": {
+    "caption": "Azure serial 42 is excluded from upgrades. Serial 781 is still available.",
+    "full": [
+      1200,
+      560
+    ],
+    "detail": [
+      740,
+      480
+    ],
+    "phone": [
+      396,
+      416
+    ]
+  },
+  "downgrade": {
+    "caption": "Targets of 2,700 for two items, 2,800 for three and 2,900 for four.",
+    "full": [
+      1200,
+      560
+    ],
+    "detail": [
+      604,
+      420
+    ],
+    "phone": [
+      340,
+      386
     ]
   }
 }

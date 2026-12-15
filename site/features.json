@@ -1,0 +1,77 @@
+{
+  "adurite-deals": {
+    "product": "rolimons",
+    "label": "Adurite Deals",
+    "title": "Free Adurite scraper",
+    "description": "Watch specific limiteds or an entire value range. Market finds the lowest price for each item that fits your rate and payment methods.",
+    "image": "scraper",
+    "guide": 3,
+    "example": "What’s your price limit?",
+    "scenario": "An item worth 5,000 is listed for $15. That works out to $3 per 1,000 in value.",
+    "notes": [
+      ["Choose what to watch", "Select individual items to ignore the value range. With no items selected, Market scans the full range you set."],
+      ["Get a match", "Review matches in Market or [set up Discord alerts](docs-rolimons.html#part-3). The scraper works without a Chrome extension."],
+      ["Open the listing", "New alerts open Adurite’s homepage. The optional [Adurite Helper](extensions.html#adurite-helper) highlights the matching item and price in Chrome. You confirm any purchase."]
+    ]
+  },
+  "trade-alerts": {
+    "product": "rolimons",
+    "label": "Trade Alerts",
+    "title": "Trade alerts for Rolimon’s",
+    "description": "Know when someone asks for an item you own or offers one you want. Send matching trade ads to your Discord channel.",
+    "image": "trade-alerts",
+    "guide": 2,
+    "example": "Would this ad match?",
+    "scenario": "Someone wants your item worth 1,000 plus another worth 400. That’s 40% extra.",
+    "notes": [
+      ["Inventory", "Pick items you own to find people asking for them. For example, select an Azure crystal to see ads requesting one."],
+      ["Wanted", "Add an Amber crystal to find people offering one."],
+      ["Cut down on alerts", "Set a value range for an individual item. Focus its Inventory card and press `F2` to change the filter."]
+    ]
+  },
+  "ad-poster": {
+    "product": "rolimons",
+    "label": "Ad Poster",
+    "title": "Trade ad poster",
+    "description": "Build a rotation of trade ads for Rolimon’s and RoUtility. Each site gets its own list, so you can ask for different trades on each.",
+    "image": "ad-poster",
+    "guide": 1,
+    "example": "Which ad goes first?",
+    "scenario": "Market cycles through your list from top to bottom. This example only rearranges drafts.",
+    "notes": [
+      ["Build a draft", "Choose what to offer from your inventory. Ask for specific items or use a tag to leave the request open."],
+      ["Keep a rotation", "Save a named list and reload it later. In Market, focus an ad and use `Alt+↑` or `Alt+↓` to move it."],
+      ["Check both sites", "Review the order and `Ad Delay` before using `Start poster`. It can publish both enabled lists. Edits can affect the next post."]
+    ]
+  },
+  "upgrade-finder": {
+    "product": "trade-bot",
+    "label": "Upgrade",
+    "title": "Upgrade finder",
+    "description": "Find one higher-value limited you could get for several smaller ones. Choose the copies you’d trade and how much Robux to add.",
+    "image": "upgrade",
+    "guide": 1,
+    "example": "How much would you give?",
+    "scenario": "You offer two items for one worth 2,600. Your first item is worth 1,200. How much room does that leave for the second?",
+    "notes": [
+      ["Pick the copies", "Keep a favorite serial out of the search. To protect that copy when sending, also exclude it in [Send → Inventory](docs-trade-bot.html#part-3)."],
+      ["Compare offers", "Use `Generate upgrades` to find proposals. In Review, change price sources to see how the overpay changes."],
+      ["Check before sending", "Remove unwanted offers first. `Next` queues every proposal, including hidden results. `Prepare` checks owners without sending. `Start send` can authorize real trades during preparation."]
+    ]
+  },
+  "downgrade-finder": {
+    "product": "trade-bot",
+    "label": "Downgrade",
+    "title": "Downgrade finder",
+    "description": "See which smaller limiteds you could get for one you own. Compare their combined value with the item you’d give up.",
+    "image": "downgrade",
+    "guide": 1,
+    "example": "Does the bundle add up?",
+    "scenario": "Your Amber crystal is worth 2,600. You’re asking for two items, including one worth 1,200.",
+    "notes": [
+      ["Choose a starting item", "Select a limited in Downgrade and pick a price source. One inventory card can represent several copies."],
+      ["Compare combinations", "Set your targets and choose `Generate combos`. In Review, compare what you’d receive or edit either side of the offer."],
+      ["Keep control of the queue", "Clear your search before `Next`. It queues hidden proposals too. Use `Prepare` to check owners. `Start send` can authorize real trades while those checks run."]
+    ]
+  }
+}

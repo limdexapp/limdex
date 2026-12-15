@@ -54,6 +54,10 @@ def main():
            "docs.html", "style.css", "theme.js", "main.js", "search.js", "LICENSE.txt", "_headers"}
     guides = json.loads((SITE / "guides.json").read_text(encoding="utf8"))
     top.update(f'docs-{g["id"]}.html' for g in guides if g["id"] != "start")
+    top.add("extensions.html")
+    features = json.loads((SITE / "features.json").read_text(encoding="utf8"))
+    folders = {"rolimons": "market", "trade-bot": "trades"}
+    top.update(f'{folders[f["product"]]}/{slug}/index.html' for slug, f in features.items())
     if catalog:
         top.add("downloads/rolimons-extension.zip")
     if args.adurite_zip:

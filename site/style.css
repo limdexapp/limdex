@@ -169,7 +169,7 @@ figure { min-width:0 }
 .download-heading .text { font-size:15px }
 .helpers { margin-top:38px }
 .helpers h2 { font-size:clamp(23px,2vw,28px); margin-bottom:8px }
-.helpers > p { margin-bottom:20px; color:var(--muted) }
+.helpers > .actions { margin-bottom:12px; gap:0 22px }
 .helper { display:grid; grid-template-columns:30% minmax(0,1fr); gap:8px 4%; padding:24px 0; border-top:1px solid var(--border) }
 .helper h3 { font-size:20px; margin:0; line-height:1.35; letter-spacing:-.035em }
 .helper .package-meta { margin-top:6px }
@@ -444,4 +444,88 @@ dialog:has(#zoom[aria-pressed="true"]) .canvas img { max-width:none; max-height:
 @media(max-width:560px),(min-width:901px) and (max-width:1050px) {
   .product-features>div { grid-template-columns:1fr; gap:3px; padding-block:12px }
   .product-features dd { font-size:15px }
+}
+
+/* Feature pages and the extension directory. */
+.feature-page,.extension-hub { padding-block:clamp(32px,5vw,74px) }
+.feature-lead,.worked-example {
+  display:grid; grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);
+  gap:clamp(32px,5vw,76px); align-items:center; padding-bottom:var(--space)
+}
+.feature-lead .intro { padding:0 }
+.product-name a { display:inline-flex; align-items:center; gap:9px; color:var(--text); text-decoration:none }
+.product-name a:hover { color:var(--accent) }
+.feature-lead .product-name { margin-bottom:16px }
+.feature-lead .product-name span { font-size:14px }
+.feature-lead .caption { max-width:100% }
+.feature-lead .actions { gap:4px 24px }
+.feature-lead .button { padding-inline:18px }
+.worked-example,.workflow,.related,.extension-choice,.support-links { border-top:1px solid var(--border) }
+.worked-example { padding-block:clamp(26px,3.4vw,52px) }
+.worked-example p,.workflow dd { color:var(--muted); margin:12px 0 0; line-height:1.65 }
+.calculation,.rotation { padding:18px 24px; border-radius:14px; background:var(--panel) }
+.calculation { font-variant-numeric:tabular-nums }
+.range-title,.calculation output { display:flex; flex-wrap:wrap; align-items:center; gap:3px 16px; justify-content:space-between }
+.range-title { font-weight:740 }
+.range-title strong { color:var(--accent); font-size:23px; letter-spacing:-.04em }
+.calculation input { accent-color:var(--accent); width:100%; height:44px; margin:0; display:block; cursor:pointer }
+.calculation output { font-size:15px; min-height:30px }
+.calculation output span { color:var(--muted) }
+.rotation { display:flex; align-items:center; flex-wrap:wrap; gap:12px 24px; justify-content:space-between }
+.rotation ol { padding-left:24px }
+.rotation li { padding:6px 0 6px 6px }
+.rotation li::marker { font-weight:800; color:var(--accent) }
+.swap { padding:8px 14px; min-height:44px; font-size:15px; border-radius:8px; color:var(--accent); background:var(--selected) }
+.swap:hover { box-shadow:inset 0 0 0 1px var(--accent) }
+.workflow { margin:0; padding-block:clamp(30px,4vw,58px); display:grid; gap:clamp(28px,4vw,64px); grid-template-columns:repeat(3,minmax(0,1fr)) }
+.workflow dt { font-weight:800; font-size:21px; line-height:1.3; letter-spacing:-.035em }
+.workflow dd { margin-top:8px }
+.workflow code,.step code { font:inherit; font-weight:750; color:var(--text) }
+.related,.topics,.support-links { display:flex; align-items:center; flex-wrap:wrap; gap:0 24px; font-weight:720; font-size:15px }
+.related,.support-links { padding-top:20px }
+.related a,.support-links a,.topics a { min-height:44px; display:inline-flex; align-items:center; text-decoration:none; color:var(--accent) }
+.related a:hover,.topics a:hover,.support-links a:hover { text-decoration:underline }
+.topics { margin-top:8px; font-size:14px; gap:0 18px }
+.topics a { color:var(--muted) }
+.product-features dt a { display:inline-flex; align-items:center; gap:8px; text-decoration:none; min-height:44px; margin-block:-10px }
+.product-features dt a:hover { text-decoration:underline }
+.product-features .icon { width:16px; height:16px }
+.extension-choice { display:grid; grid-template-columns:minmax(0, .58fr) minmax(0,1.42fr); gap:12px 5%; padding-block:32px }
+.extension-choice>div:last-child { max-width:68ch }
+.extension-choice h2 { font-size:clamp(22px,2.1vw,30px) }
+.extension-choice:target h2 { color:var(--accent) }
+.extension-choice .actions { margin-top:18px; gap:6px 22px }
+.extension-choice .package-meta { margin-top:8px }
+.extension-choice .button { min-height:44px; padding-inline:15px }
+@media(min-width:761px) and (max-width:980px) {
+  .bar,.bar nav { gap:12px }
+  .bar nav { font-size:14px; margin-right:0 }
+  .bar .button { padding-inline:12px }
+  .bar .button .icon { display:none }
+}
+@media(max-width:900px) {
+  .feature-page,.extension-hub { max-width:680px }
+  .feature-lead,.worked-example,.workflow { grid-template-columns:minmax(0,1fr); gap:24px }
+  .feature-lead h1 { font-size:clamp(34px,6vw,44px) }
+  .worked-example { gap:16px }
+  .workflow dd,.worked-example p { margin-top:6px }
+  .extension-choice { grid-template-columns:minmax(0,1fr); padding-block:26px }
+}
+@media(max-width:600px) {
+  .calculation,.rotation { padding:14px 16px }
+  .calculation output { flex-direction:column; align-items:start; gap:2px }
+  .topics,.related,.support-links { column-gap:16px }
+  .related strong { width:100% }
+  .feature-lead .actions { gap:6px 16px; margin-top:20px }
+  .feature-lead .button { padding-inline:13px }
+  .feature-lead .intro>p:not(.product-name) { margin-top:14px }
+  .feature-lead .product-name { font-size:16px }
+  .feature-lead .product-name span { margin:0; padding-left:10px }
+  .extension-choice .actions { column-gap:16px }
+  .product-features dt a { margin-bottom:-6px }
+}
+@media(scripting:none) {
+  .calculation input { display:none }
+  .calculation output { margin-top:12px }
+  .bar nav { flex-wrap:wrap }
 }

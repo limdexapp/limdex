@@ -4,8 +4,8 @@ Tools for Roblox limiteds traders. Choose a Windows app or use Catalog on its ow
 
 | Project | What you can do | Platform |
 | --- | --- | --- |
-| [Limdex Trades](https://github.com/limdexapp/limdex-trades) | Review offers, protect a serial and prepare matches | Windows x64 and x86 |
-| [Limdex Market](https://github.com/limdexapp/limdex-market) | Plan ads, monitor listings and schedule messages | Windows x64 and x86 |
+| [Limdex Trades](https://github.com/limdexapp/limdex-trades) | Find upgrades and downgrades, compare offers and choose which copies to keep | Windows x64 and x86 |
+| [Limdex Market](https://github.com/limdexapp/limdex-market) | Track Adurite deals for free, rotate ads and get trade alerts | Windows x64 and x86 |
 | [Limdex Catalog](https://github.com/limdexapp/limdex-catalog) | Filter the catalog and export matching IDs | Chrome |
 
 ![Limdex Trades inventory showing one excluded copy and another eligible copy, using example data](docs/screenshots/inventory.png)
@@ -40,6 +40,6 @@ python site/build.py
 Get-ChildItem site/dist/*.js | ForEach-Object { node --check $_.FullName }
 ```
 
-Open `site/dist/index.html` or `site/dist/docs.html` directly. With all three sibling checkouts, run `python tools/sync_brand.py`. Each component README covers its own tests and packaging.
+Open `site/dist/index.html` for the products, `site/dist/extensions.html` for optional Chrome tools or `site/dist/docs.html` for the guides. The [feature pages](site/README.md#product-and-feature-pages) include price and trade examples you can adjust offline. With all three sibling checkouts, run `python tools/sync_brand.py`. Each component README covers its own tests and packaging.
 
 [Site maintenance](site/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE) · [Attribution and third-party terms](docs/attribution.md)

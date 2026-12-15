@@ -288,6 +288,7 @@ if (search) {
     "docs.html#part-3": "extensions extension setup puzzle settings connected connection detected detection missing offline",
     "docs-install.html#part-1": "download checksum hash sha256 setup",
     "docs-source.html#part-4": "x32 x86 x64 wow64 32 64 bit build",
+    "docs-trade-bot.html#part-1": "upgrade downgrade finder",
     "docs-trade-bot.html#part-3": "copy protection serial blacklist exclude",
     "docs-trade-bot.html#part-5": "quota recipient filters",
     "docs-trade-bot.html#part-6": "delay resume waiting limits",
@@ -424,4 +425,57 @@ if (search) {
     requestAnimationFrame(() => { indicate(); updating = false; });
   }, { passive: true });
   indicate();
+}
+
+// Static hosts serve directory indexes. Explicit filenames also work in a local ZIP.
+if (location.protocol === "https:" || location.protocol === "http:") {
+  for (const link of all('a[href$="/index.html"]')) {
+    const path = link.getAttribute("href");
+    if (/^(?:\.\.\/\.\.\/)?(?:market|trades)\/[a-z-]+\/index\.html$/.test(path)) {
+      link.setAttribute("href", path.replace(/index\.html$/, ""));
+    }
+  }
+}
+
+// These examples only compare fixed sample values. They never access an account.
+const calculation = select(".calculation");
+if (calculation) {
+  const slider = calculation.querySelector("input");
+  const number = n => n.toLocaleString("en-US");
+  const money = n => "$" + n.toFixed(2);
+  function display(amount, total, result) {
+    slider.setAttribute("aria-valuetext", amount);
+    calculation.querySelector("strong").textContent = amount;
+    calculation.querySelector("output b").textContent = total;
+    calculation.querySelector("output span").textContent = result;
+  }
+  function compare() {
+    const kind = calculation.dataset.example;
+    const n = slider.valueAsNumber;
+    if (kind === "adurite-deals") {
+      const price = n * 5000 / 1000;
+      display(money(n), "Maximum price " + money(price),
+        price >= 15 ? "The $15 listing qualifies." : "The $15 listing is over budget.");
+    } else if (kind === "trade-alerts") {
+      const extra = n * 1000 / 100;
+      display(n + "%", "Up to " + number(extra) + " in extras",
+        extra >= 400 ? "This ad matches." : "The ad asks for too much.");
+    } else {
+      const bundle = 1200 + n;
+      const diff = kind === "upgrade-finder" ? bundle - 2600 : 2600 - bundle;
+      const difference = diff === 0 ? "Both sides have equal value." :
+        "You " + (diff > 0 ? "give " : "get ") + number(Math.abs(diff)) + " more in value.";
+      display(number(n), "Two items worth " + number(bundle), difference);
+    }
+  }
+  slider.disabled = false;
+  slider.oninput = compare;
+  window.addEventListener("pageshow", compare);
+  compare();
+}
+const swap = select(".rotation .swap");
+if (swap) {
+  const list = select(".rotation ol");
+  swap.hidden = false;
+  swap.onclick = () => list.prepend(list.lastElementChild);
 }

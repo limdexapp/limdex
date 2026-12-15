@@ -2,7 +2,25 @@
 
 From the repository root, run `python site/build.py` with Python 3.12. It replaces generated `site/dist` on success. Keep hand-edited files outside that directory. Open `site/dist/index.html` or `site/dist/docs.html` directly. Search, example controls, images and fonts work from local files. GitHub links require network access and any repository permissions that apply.
 
+## Product and feature pages
+
+The homepage, product overviews and guides all link to the same five interactive examples. Each example uses fixed sample data. A static result remains readable when scripting is off.
+
+| Page | File inside the site ZIP |
+| --- | --- |
+| Chrome extensions | `extensions.html` |
+| Free Adurite scraper | `market/adurite-deals/index.html` |
+| Trade Alerts | `market/trade-alerts/index.html` |
+| Ad Poster | `market/ad-poster/index.html` |
+| Upgrade finder | `trades/upgrade-finder/index.html` |
+| Downgrade finder | `trades/downgrade-finder/index.html` |
+
+Serve `index.html` as the directory index. Keep subdirectories intact. For example, the hosted scraper page uses `market/adurite-deals/`. A local copy uses the explicit filename. Links work beneath a hosting prefix.
+
 ## Edit content
+
+- Use `features.json` for each feature’s slug, parent product, tab label, screenshot, guide section and example text. Keep the sample numbers in sync with the static results in `build.py` and the calculations in `main.js`. Check the slider boundaries and equality cases with `tools/check_browser.py`.
+- Include the actual app controls in example screenshots. The presence of an extension in a Market screenshot illustrates a sample configuration. The website never detects a visitor’s extensions.
 
 - Keep route IDs stable in `products.json` and `guides.json`. Each guide names its next guide. Append sections to preserve existing `#part-N` links.
 - Update bindings and actions in `shortcuts.json` after checking each product’s key handlers. Each `shortcuts` section in `guides.json` selects a product by route ID. The guide, search index and Downloads panels share these entries. Separate simultaneous keys with `+` and alternatives with ` or `. Keep the context of each action explicit.

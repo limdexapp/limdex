@@ -150,6 +150,8 @@ def interactions(page, width):
         assert page.locator("#results a").first.get_attribute("href") == "docs.html#part-3", query
     for query, destination in [("cookie importer", "privacy.html#part-2"),
                                ("Adurite sniper", "rolimons.html#part-5"),
+                               ("upgrade finder", "trade-bot.html#part-1"),
+                               ("downgrade finder", "trade-bot.html#part-1"),
                                ("free scraper", "rolimons.html#part-3")]:
         search.fill(query)
         assert page.locator("#results a").first.get_attribute("href") == "docs-" + destination, query
@@ -198,16 +200,85 @@ def interactions(page, width):
     assert "excluded" in serial.locator(".frame:visible").inner_text()
 
 
+def features(page, width):
+    for product, folder, slugs in [
+        ("rolimons", "market", ("adurite-deals", "trade-alerts", "ad-poster")),
+        ("trade-bot", "trades", ("upgrade-finder", "downgrade-finder")),
+    ]:
+        for slug in slugs:
+            path = f"{folder}/{slug}/index.html"
+            page.goto((DIST / (product + ".html")).as_uri())
+            page.locator(f'.product-features a[href="{path}"]').press("Enter")
+            page.wait_for_url((DIST / path).as_uri())
+            assert page.locator("#navigation [aria-current]").get_attribute("href") == f"../../{product}.html"
+            if slug == "ad-poster":
+                drafts = page.locator(".rotation li")
+                before = drafts.all_text_contents()
+                page.locator(".swap").press("Enter")
+                assert drafts.all_text_contents() == before[::-1]
+            else:
+                slider = page.locator("#amount")
+                status = page.locator("output")
+                messages = {
+                    "adurite-deals": ("over budget", "qualifies", "3", "Maximum price $15.00"),
+                    "trade-alerts": ("too much", "This ad matches.", "40", "Up to 400 in extras"),
+                    "upgrade-finder": ("get 500", "give 500", "1400", "equal value"),
+                    "downgrade-finder": ("give 500", "get 500", "1400", "equal value"),
+                }
+                low, high, edge, text = messages[slug]
+                slider.press("Home")
+                assert low in status.inner_text()
+                slider.press("End")
+                assert high in status.inner_text()
+                slider.fill(edge)
+                assert text in status.inner_text()
+            page.locator(".shot").click()
+            page.locator("#viewer img").evaluate("image => image.decode()")
+            page.keyboard.press("Escape")
+            check_examples(page)
+            for _ in range(2):
+                page.locator("#theme").click()
+                check_examples(page)
+            page.locator(".feature-lead .button").click()
+            assert page.get_by_role("tabpanel").get_attribute("id") == product
+            page.go_back()
+            assert page.url.endswith(path)
+    if width <= 760:
+        page.locator("#mobile").click()
+    page.locator('#navigation a[href$="extensions.html"]').click()
+    check_examples(page)
+    for section in ("catalog", "adurite-helper", "credential-sync"):
+        page.locator(f"#{section} .button").click()
+        page.wait_for_url("**/downloads.html#" + section)
+        page.locator("#" + section).wait_for(state="visible")
+        if section == "catalog":
+            assert page.get_by_role("tabpanel").get_attribute("id") == section
+        page.go_back()
+        page.wait_for_url("**/extensions.html")
+        check_examples(page)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--axe", type=Path, help="Local path to axe.min.js")
     args = parser.parse_args()
     axe = args.axe.read_text(encoding="utf8") if args.axe else None
-    pages = sorted(DIST.glob("*.html"))
+    pages = sorted(DIST.rglob("*.html"))
     if not pages:
         raise SystemExit("Run python site/build.py first")
     errors = []
     checked = 0
+    cancelled = set()
+
+    def failed(request):
+        # Chromium can cancel a picture candidate when a new theme or navigation
+        # supersedes it. Verify every such image separately below.
+        if (request.resource_type == "image" and request.failure == "net::ERR_ABORTED"
+                and request.url.startswith("file:") and request.url.endswith(".webp")):
+            cancelled.add(request.url)
+        else:
+            errors.append((request.url, request.failure))
+
     with sync_playwright() as runner:
         browser = runner.chromium.launch()
         page = browser.new_page(offline=True, java_script_enabled=False)
@@ -222,6 +293,13 @@ def main():
             page.locator("#get-" + key).click()
             assert page.locator("#" + key).is_visible()
             assert page.locator("#" + key + " .button").is_visible()
+        for route in [*sorted(DIST.glob("*/*/index.html")), DIST / "extensions.html"]:
+            page.goto(route.as_uri())
+            assert page.locator(".shot").first.is_visible()
+            assert page.locator(".button").last.is_visible()
+            if route.name == "index.html":
+                assert page.locator("output, .rotation ol").is_visible()
+                assert not page.locator("#amount, .swap").is_visible()
         page.close()
         for theme in ("light", "dark"):
             for width in (320, 390, 768, 1024, 1440):
@@ -231,7 +309,7 @@ def main():
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
                 page.on("request", lambda r: errors.append(r.url) if not r.url.startswith("file:") else None)
-                page.on("requestfailed", lambda r: errors.append(r.url))
+                page.on("requestfailed", failed)
                 for path in pages:
                     page.goto(path.as_uri())
                     page.evaluate("document.fonts.ready")
@@ -246,7 +324,7 @@ def main():
                     for tab in tabs or [None]:
                         if tab:
                             tab.click()
-                        state = (path.name, theme, width, tab.inner_text() if tab else "")
+                        state = (path.relative_to(DIST).as_posix(), theme, width, tab.inner_text() if tab else "")
                         if page.evaluate("document.documentElement.scrollWidth > innerWidth"):
                             errors.append((*state, "horizontal overflow"))
                         if axe:
@@ -254,8 +332,21 @@ def main():
                                 errors.append((*state, issue))
                     checked += 1
                 interactions(page, width)
+                features(page, width)
                 page.close()
                 print(f"{checked} page checks complete", flush=True)
+        # Decode every crop and full-size alternative, even if no test selected it.
+        assets = [file.as_uri() for file in (DIST / "assets").glob("*.webp")]
+        page = browser.new_page(offline=True)
+        page.goto((DIST / "index.html").as_uri())
+        decoded = page.evaluate("""urls => Promise.all(urls.map(async url => {
+            const img = new Image();
+            img.src = url;
+            await img.decode();
+            return img.src;
+        }))""", assets)
+        assert cancelled <= set(decoded), cancelled.difference(decoded)
+        print(f"{len(decoded)} images decoded, including {len(cancelled)} cancelled candidates")
         browser.close()
     if errors:
         raise SystemExit(errors)

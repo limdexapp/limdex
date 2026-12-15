@@ -16,12 +16,16 @@ class ProductPages(unittest.TestCase):
             html = build.product(product)
             for label in labels[product["id"]]:
                 with self.subTest(label=label):
-                    self.assertRegex(html, f"<dt>{label}</dt><dd>[^<]+</dd>")
+                    if label in {"Upgrade", "Downgrade", "Ad Poster", "Trade Alerts", "Adurite Deals"}:
+                        self.assertRegex(html, f'<dt><a href="[^"]+/index.html">{label} <svg.*?</svg></a></dt><dd>[^<]+</dd>')
+                    else:
+                        self.assertRegex(html, f"<dt>{label}</dt><dd>[^<]+</dd>")
 
     def test_desktop_extensions_are_optional(self):
         pages = {p["id"]: build.product(p) for p in build.PRODUCTS}
         for app, helper in [("trade-bot", "credential-sync"), ("rolimons", "adurite-helper")]:
-            self.assertIn(f'href="downloads.html#{helper}"', pages[app])
+            self.assertIn(f'href="extensions.html#{helper}"', pages[app])
+            self.assertIn(f'href="downloads.html#{helper}"', build.extensions())
             self.assertIn("optional", pages[app].lower())
         self.assertIn("free listing scraper", pages["rolimons"].lower())
         self.assertIn("No extension required", pages["rolimons"])

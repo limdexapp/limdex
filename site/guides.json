@@ -2,38 +2,38 @@
   {
     "id": "start",
     "group": "Get started",
-    "title": "Choose your tools",
-    "intro": "Start with one task. Both Windows apps work independently, and Chrome can export item IDs on its own.",
+    "title": "Limdex setup",
+    "intro": "Use Trades and Market on Windows or Catalog in Chrome. Each works on its own.",
     "next": "install",
     "sections": [
       {
-        "title": "Pick a starting point",
+        "title": "Which tool do you need?",
         "bullets": [
-          "[Limdex Trades](docs-trade-bot.html) for Windows compares proposals and protects a specific copy before matching potential recipients.",
-          "[Limdex Market](docs-rolimons.html) for Windows manages ad drafts, trade alerts and Adurite deals.",
-          "[Limdex Catalog](docs-catalog.html) for Chrome filters Rolimon’s catalog and exports matching item IDs."
+          "[Trades](docs-trade-bot.html) finds swaps for your limiteds and shows who owns the items you want.",
+          "[Market](docs-rolimons.html) watches Adurite prices, tracks trade requests and posts your ads.",
+          "[Catalog](docs-catalog.html) filters items on Rolimon’s and saves the matching IDs."
         ]
       },
       {
-        "title": "Try a first pass",
+        "title": "Preview or install",
         "paragraphs": [
-          "[Review an example offer](trade-bot.html) or [inspect an ad draft](rolimons.html) offline. Opening a desktop app or the live catalog can contact providers.",
-          "[Choose a download](downloads.html), then [install on Windows](docs-install.html) or [load Catalog in Chrome](docs-catalog.html#part-1).",
-          "Use the [keyboard shortcuts](docs-shortcuts.html) to move trades, open action menus or save a filter setup."
+          "Preview [a trade](trade-bot.html) or [an ad](rolimons.html) offline. The apps and the live catalog can contact other sites.",
+          "Choose a [download](downloads.html), then [install on Windows](docs-install.html) or [add Catalog to Chrome](docs-catalog.html#part-1).",
+          "See [keyboard shortcuts](docs-shortcuts.html) for editing trades, moving ads and saving filters."
         ]
       },
       {
-        "title": "Connect optional extensions",
+        "title": "Optional extensions",
         "paragraphs": [
-          "In Market, select the puzzle piece beside Settings or open `Settings` → `Extensions`. Choose `Set up` for the tools you want. You can use any combination or skip them all.",
-          "Keep Chrome open. Each extension shows `Connected` when Market receives its local signal. If you see `Not detected`, give it a minute, then check that the latest version is enabled at `chrome://extensions`."
+          "[Compare the extensions](extensions.html). In Market, click the puzzle piece beside Settings or open `Settings` → `Extensions`. Choose `Set up` for each extension you want.",
+          "Keep Chrome open until you see `Connected`. Still `Not detected` after a minute? Check for updates and enable the extension at `chrome://extensions`."
         ],
         "bullets": [
-          "[Catalog](downloads.html#catalog) adds a tab in Adurite Deals. To send a shortlist there, set up the [Windows staging helper](docs-catalog.html#part-3).",
-          "[Adurite Helper](downloads.html#adurite-helper) highlights the item and price from a new Market alert. Without it, you get the usual Adurite homepage.",
-          "[Credential Sync](downloads.html#credential-sync) can import selected browser sessions into unencrypted Trades and Market settings. Sync stays off until you [choose services and grant access](docs-privacy.html#part-2)."
+          "[Catalog](downloads.html#catalog) adds a tab to Adurite Deals. To send items there, [install the Windows helper](docs-catalog.html#part-3).",
+          "[Adurite Helper](downloads.html#adurite-helper) highlights the item and price from a new alert. Without it, the link opens Adurite’s homepage.",
+          "[Credential Sync](downloads.html#credential-sync) lets Trades and Market use your Chrome sign-ins. The apps save cookies in unencrypted files. Sync is off until you [set it up](docs-privacy.html#part-2)."
         ],
-        "note": "A connection only confirms a recent signal. It can take a couple of minutes to expire after Chrome closes. [Check what the extensions share](docs-privacy.html#part-1)."
+        "note": "Market may show an extension as connected for a couple of minutes after Chrome closes. [See what each extension shares](docs-privacy.html#part-1)."
       }
     ]
   },
@@ -88,7 +88,7 @@
     "id": "trade-bot",
     "group": "Workflows",
     "title": "Use Limdex Trades",
-    "intro": "Compare a proposal, keep a particular copy and check who could match the trade. You can finish the review without sending anything.",
+    "intro": "Find an offer, compare both sides and check potential matches without sending a trade.",
     "next": "privacy",
     "sections": [
       {
@@ -97,8 +97,8 @@
           "Use the examples below if your inventory is empty. Rolimon’s restricts automated access to its site and APIs, including owner pages. Check permission before using live lookups."
         ],
         "bullets": [
-          "In `Downgrade`, select an item, choose a pricing source and set targets. Choose `Generate combos`. One card can represent several copies.",
-          "In `Upgrade`, check each serial and `Robux you offer`, then choose `Generate upgrades`. A value override affects every copy of that item for the selected source.",
+          "In [Downgrade](trades/downgrade-finder/index.html), select an item, choose a pricing source and set targets. Choose `Generate combos`. One card can represent several copies.",
+          "In [Upgrade](trades/upgrade-finder/index.html), check each serial and `Robux you offer`, then choose `Generate upgrades`. A value override affects every copy of that item for the selected source.",
           "Read generation warnings. A missing or invalid [tier file](docs-install.html#part-3) can leave proposals unfiltered even when drop detection is on."
         ]
       },
@@ -115,7 +115,7 @@
         "shot": "review"
       },
       {
-        "title": "Protect a serial",
+        "title": "Keep a specific serial",
         "steps": [
           "Open `Send`, then `Inventory`. Find the copy by name and `Serial`. If the serial is missing and copies look identical, stop.",
           "Select the card to exclude it. In the example, the cross marks Azure crystal serial 42. Enlarge the example to see both eligible copies, serials 781 and 2105.",
@@ -125,17 +125,17 @@
         "note": "This protection lasts for the current session. An exclusion in `Upgrade` affects only proposal generation."
       },
       {
-        "title": "Prepare and inspect matches",
+        "title": "Find matching owners",
         "steps": [
           "Open `Run settings`. Check `Max trades / run` and whether to `Count history towards the cap`. Set any [recipient filters](docs-trade-bot.html#part-5) before preparing.",
-          "Open `Users`. `Cached` means a provisional match from local records. `Prepare` checks missing data with providers and sends no trades.",
+          "Open `Users`. `Cached` matches come from saved records. Choose `Prepare` to look up missing details online without sending trades.",
           "Search by user, item or trade. Wait for `Prepared` and check the ranked matches. For review only, stop here."
         ],
         "paragraphs": [
           "With a view button focused, press the left or right arrow key to switch between `Sending`, `Users` and `Inventory`."
         ],
         "shot": "prepared-matches",
-        "note": "`Start send` can send real offers without another prompt once prepared. Current builds also let you authorize sending during preparation. The archived v0.1.2 release lacks early approval, cached previews and recipient filters."
+        "note": "`Start send` authorizes real offers without another prompt. You can authorize sending while checks are still running."
       },
       {
         "title": "Filter recipients",
@@ -163,13 +163,13 @@
     "id": "rolimons",
     "group": "Workflows",
     "title": "Use Limdex Market",
-    "intro": "Build an ad and review two kinds of alerts with services stopped. Rolimon’s, RoUtility and Adurite are independent providers.",
+    "intro": "Draft a trade ad, find ads that match your items and check Adurite prices. Keep services stopped while you set up.",
     "next": "catalog",
     "sections": [
       {
         "title": "Build an ad draft",
         "steps": [
-          "In `Ad Poster`, confirm the status is `Stopped`. Choose `Rolimons` or `RoUtility`. Each provider has its own loop of ads.",
+          "In [Ad Poster](market/ad-poster/index.html), check for `Stopped`. Choose `Rolimons` or `RoUtility`. Each site has its own list of ads.",
           "Choose `Offer` to pick inventory items. Under `Request`, search for an item or choose a tag. Check quantities, currency and totals. Without inventory, use the example below.",
           "Choose `Generate trade` to add a row to the loop. Enter a `Save name` and choose `Save`. Select the saved loop and choose `Load` to check it."
         ],
@@ -177,13 +177,13 @@
           "Focus the loop entry itself. `Alt+↑` and `Alt+↓` move it. `Ctrl+D` adds a duplicate immediately. [Market shortcuts](docs-shortcuts.html#part-2) include the actions menu and drag controls."
         ],
         "shot": "ad-poster",
-        "note": "`Start poster` can publish ads from both enabled provider loops. Changing a running loop can affect the next post. Check both lists and `Ad Delay` first."
+        "note": "`Start poster` can post to both sites. Check both lists and `Ad Delay` first. Edits can affect the next post."
       },
       {
         "title": "Set up trade alerts",
         "steps": [
-          "Open `Trade Alerts`. Use `Inventory` to track requests for items you own. Use `Wanted` to track offers of items you want.",
-          "Check both lists. In the example, `Max extra value` of 50% allows up to 500 in extra value alongside a tracked item worth 1,000.",
+          "Open [Trade Alerts](market/trade-alerts/index.html). Use `Inventory` to track requests for items you own. Use `Wanted` to track offers of items you want.",
+          "For an item worth 1,000, set `Max extra value` to 50% to allow up to 500 more in other items.",
           "Leave `Start alerts` untouched while reviewing. Starting the service checks Rolimon’s trade listings and can send matches to the configured Discord channel."
         ],
         "paragraphs": [
@@ -194,7 +194,7 @@
       {
         "title": "Check Adurite deals",
         "paragraphs": [
-          "Market’s free listing scraper watches Adurite for the cheapest qualifying listing per item. In `Adurite Deals`, choose targets in `Item Selector` or [load a staged shortlist](docs-catalog.html#part-4) in `Catalog`. Confirm the selection count."
+          "Market’s [free listing scraper](market/adurite-deals/index.html) finds the lowest price per item that meets your limits. Choose items in `Item Selector` or [load a list from Catalog](docs-catalog.html#part-4). Check the selected count."
         ],
         "bullets": [
           "With no targets, Deals scans valued items between `Min value` and `Max value`. Specific targets bypass this range and can use RAP when a value is missing.",
@@ -215,7 +215,7 @@
       {
         "title": "Find a listing with Adurite Helper",
         "paragraphs": [
-          "This optional Chrome extension replaces the Tampermonkey sniper script. It searches for the item in an empty search box and highlights an exact price. You choose the listing and confirm any purchase."
+          "This optional Chrome extension replaces the Tampermonkey sniper script. If the search box is empty, it looks for the item and highlights an exact price match. You choose the listing and confirm any purchase."
         ],
         "steps": [
           "Disable the old script in Tampermonkey. It can select a different listing if the price changes.",
@@ -232,7 +232,7 @@
     "id": "catalog",
     "group": "Workflows",
     "title": "Use Limdex Catalog",
-    "intro": "Filter Roblox limiteds in Chrome and save just the matching item IDs. You can finish the export without Windows, Market or a native helper.",
+    "intro": "Use Chrome to filter the Rolimon’s catalog and export item IDs. You only need Windows to send a list to Market.",
     "next": "shortcuts",
     "sections": [
       {
@@ -252,26 +252,26 @@
         "steps": [
           "Check the count and ID preview. If you see `No matching items.`, relax a filter, then reopen the popup.",
           "Choose `New line`, `Tab` or `Custom`. Select `Copy` to put the IDs on your clipboard or `Download` to save a text file.",
-          "Paste into a text editor or open the downloaded file. Check the IDs and separator against the preview. You can stop here."
+          "Check the IDs and separator in the saved file or paste the list into a text editor."
         ],
         "shot": "popup"
       },
       {
-        "title": "Stage a list for Market",
+        "title": "Send a list to Market",
         "paragraphs": [
-          "Market can [detect Catalog](docs.html#part-3) without a Windows helper. Only `Stage` needs the helper. Copy and Download work on their own.",
+          "Market [detects Catalog](docs.html#part-3) automatically. Install the Windows helper below to use `Stage`. You can copy and download IDs without it.",
           "Use Python 3.12 on PATH and the [current ZIP](downloads.html#catalog) or [build Catalog](docs-source.html#part-3). Extract it into `Rolimons Extension` beside `Rolimons Ecosystem` before loading it in Chrome. Moving the folder can change the extension ID. Check that `register_host.py` and `uninstall_host.bat` are present. The older v1.2.2 installer can register additional browsers and machine-wide locations. [Check permissions first](docs-privacy.html#part-4)."
         ],
         "steps": [
           "Use `Load unpacked` for this copy, then [open Market once](docs-install.html#part-3) to create settings, stop its services and quit.",
           "Copy Catalog’s extension ID from `chrome://extensions`. Review and run `install_host.bat` from `Rolimons Extension` and enter that ID. It registers a local program for Chrome under your Windows account.",
-          "Restart Chrome, reload the catalog page and open the popup. Choose `Stage` and check the staged count. This replaces the pending list and filters. The active targets stay unchanged."
+          "Restart Chrome, reload the Rolimon’s catalog and choose `Stage` in the extension. Check the item count. This replaces the saved list and filters. Market keeps watching your current items until you load the new list."
         ]
       },
       {
         "title": "Load the list in Market",
         "paragraphs": [
-          "Open `Adurite Deals` → `Catalog` with monitoring stopped. The tab appears when Market detects Catalog. It stays available after disconnection if you have staged items, saved filters or targets loaded from Catalog.",
+          "Stop monitoring, then open `Adurite Deals` → `Catalog`. This tab appears when Market detects Catalog. It stays visible after disconnection if you have staged items, saved filters or items loaded from Catalog.",
           "Use `Filter staged items` to find an expected item. Record any manual targets before using `Clear targets` in `Item Selector`."
         ],
         "bullets": [
@@ -294,7 +294,7 @@
     "id": "shortcuts",
     "group": "Workflows",
     "title": "Keyboard shortcuts",
-    "intro": "Use `Tab` to focus the card, row or field you want to change. Row shortcuts work on the row itself. If a button or input has focus, move back to the row first.",
+    "intro": "Press `Tab` to move between controls. For row shortcuts, focus the row itself instead of a button or field inside it.",
     "next": "privacy",
     "sections": [
       {
@@ -385,7 +385,7 @@
     "id": "updates",
     "group": "Maintenance",
     "title": "Update or roll back",
-    "intro": "Test the new version in its own folder. Keep the working version and its data together until you’ve checked the replacement.",
+    "intro": "Try each update in a separate folder. Keep your old version and its data together until the new one works.",
     "next": "troubleshooting",
     "sections": [
       {
@@ -475,7 +475,7 @@
     "id": "architecture",
     "group": "Development",
     "title": "How the apps connect",
-    "intro": "Follow a proposal, catalog export or optional browser session from its source to the files each component owns.",
+    "intro": "See how the apps share item lists and sign-ins, and where they save your data.",
     "next": "source",
     "sections": [
       {

@@ -30,6 +30,8 @@ RELEASES = json.loads((ROOT / "releases.json").read_text(encoding="utf8"))
 IMAGES = json.loads((ROOT / "images.json").read_text(encoding="utf8"))
 SHORTCUTS = json.loads((ROOT / "shortcuts.json").read_text(encoding="utf8"))
 GUIDES = json.loads((ROOT / "guides.json").read_text(encoding="utf8"))
+FEATURES = json.loads((ROOT / "features.json").read_text(encoding="utf8"))
+FEATURE_FOLDERS = {"rolimons": "market", "trade-bot": "trades"}
 GLYPHS = {
     "trade-bot": "M3 8h18l-5-5M21 16H3l5 5",
     "rolimons": "M3 19V9m6 10V5m6 14v-6m6 6V3",
@@ -57,6 +59,14 @@ def validate_content():
     if (len(PRODUCTS) != len(REPOSITORIES) or set(RELEASES) != set(REPOSITORIES.values()) or
             {p["id"]: p["repo"] for p in PRODUCTS} != REPOSITORIES):
         raise ValueError("Unexpected product or release repository")
+    labels = {p["id"]: {label for label, _ in p["features"]} for p in PRODUCTS}
+    guides = {g["id"]: len(g["sections"]) for g in GUIDES}
+    for slug, feature in FEATURES.items():
+        owner = feature["product"]
+        if (not re.fullmatch(r"[a-z]+(?:-[a-z]+)*", slug) or owner not in FEATURE_FOLDERS or
+                feature["label"] not in labels[owner] or feature["image"] not in IMAGES or
+                not isinstance(feature["guide"], int) or not 1 <= feature["guide"] <= guides[owner]):
+            raise ValueError("Invalid feature page")
     for repo, release in RELEASES.items():
         if (not re.fullmatch(r"[0-9a-f]{40}", release["commit"]) or
                 not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", release["version"])):
@@ -80,17 +90,18 @@ def icon(key):
             f'stroke-linejoin="round"><path d="{GLYPHS[key]}"/></svg>')
 
 
-def page(name, title, description, body, *, docs=False):
+def page(name, title, description, body, *, docs=False, parent=None):
     page_title = title if "Limdex" in title else f"{title} · Limdex"
     links = {p["id"]: p["name"].removeprefix("Limdex ") for p in PRODUCTS}
+    links["extensions"] = "Extensions"
     links["docs"] = "Guides"
     nav = []
     for key, label in links.items():
         current = ' aria-current="page"' if key == name else (
-            ' aria-current="true"' if key == "docs" and docs else "")
+            ' aria-current="true"' if key == parent or (key == "docs" and docs) else "")
         nav.append(f'<a href="{key}.html"{current}>{escape(label)}</a>')
     active = ' aria-current="page"' if name == "downloads" else ""
-    product_id = name.removeprefix("docs-")
+    product_id = parent or name.removeprefix("docs-")
     destination = "downloads.html" + (f"#{product_id}" if product_id in REPOSITORIES else "")
     index = '<script src="search.js" defer></script>' if docs else ""
     html = f"""<!doctype html>
@@ -133,6 +144,10 @@ def page(name, title, description, body, *, docs=False):
 <div class="canvas" tabindex="0" role="region" aria-label="Screenshot"></div>
 </dialog>
 </body></html>"""
+    if parent:
+        # Shared templates use site-root paths. Keep fragment links on the current
+        # page and preserve the install prefix on both HTTPS and file://.
+        html = re.sub(r'((?:href|src|srcset|data-light-href)=")(?!#|https:)', r'\g<1>../../', html)
     return html
 
 
@@ -171,17 +186,18 @@ def home():
         choices.append(f"""<a id="pick-{key}" href="{key}.html" aria-controls="show-{key}"
         aria-selected="{'false' if i else 'true'}" role="tab">{icon(key)}
         <span><strong>{name}</strong><small>{escape(p['job'])}</small></span></a>""")
+        topics = feature_links(key)
+        shortcuts = f'<nav class="topics" aria-label="{name} features">{topics}</nav>' if topics else ""
         views.append(f"""<section id="show-{key}" aria-labelledby="pick-{key}" role="tabpanel" {'hidden' if i else ''}>
         <div class="selection"><h2>{escape(p['name'])}</h2>
         <p class="selected-job">{escape(p['job'])}</p><span>{escape(p['platform'])}</span></div>
         {still(p["feature"], first=not i)}
         <div class="actions"><a class="button" href="{key}.html">Explore {name}</a>
-        <a class="text" href="docs-{key}.html">{name} guide {icon('arrow')}</a></div></section>""")
+        <a class="text" href="docs-{key}.html">{name} guide {icon('arrow')}</a></div>{shortcuts}</section>""")
     return page('index', 'Tools for Roblox limiteds',
                 'Compare trades, plan ads and filter Roblox limiteds with Limdex for Windows and Chrome.', f"""
     <div class="wrap chooser" id="tools">
     <div class="pitch"><h1>Tools for Roblox limiteds</h1>
-    <p>Review offers, plan ads and export item IDs from the Rolimon’s catalog.</p>
     <div role="tablist" aria-label="Preview a tool">{''.join(choices)}</div></div>
     <div class="preview">{''.join(views)}</div></div>""")
 
@@ -198,23 +214,134 @@ def demo(stem):
     start, end, *labels = DEMOS[stem]
     frames = "".join(f"""<div class="frame" {'hidden' if i else ''}>{picture(file)}</div>""" for i, file in enumerate((start, end)))
     return f"""<figure class="demo">
-    <figcaption>Try this step</figcaption>
     <div aria-live="polite" aria-atomic="true">{frames}</div>
     <div class="demo-controls"><button class="change" data-labels="{escape('|'.join(labels))}">{labels[0]}</button>
     <button class="play">Play demo</button></div></figure>"""
 
 
+def feature_path(slug):
+    folder = FEATURE_FOLDERS[FEATURES[slug]["product"]]
+    return f"{folder}/{slug}/index.html"
+
+
+def feature_links(product, current=None):
+    links = []
+    for slug, f in FEATURES.items():
+        if f["product"] == product and current != slug:
+            links.append(f'<a href="{feature_path(slug)}">{escape(f["label"])}</a>')
+    return "".join(links)
+
+
+def example(slug):
+    if slug == "ad-poster":
+        return """<div class="rotation">
+        <ol aria-label="Example drafts" aria-live="polite">
+          <li>Azure and Amber crystals for a Violet crystal</li>
+          <li>A Violet crystal for a Jade crystal</li>
+        </ol>
+        <button type="button" class="swap" hidden>Swap drafts</button></div>"""
+    if slug == "adurite-deals":
+        label, low, high, step, value = "Max rate per 1,000", 1, 5, 0.25, 3
+        amount, limit, result = "$3.00", "Maximum price $15.00", "The $15 listing qualifies."
+    elif slug == "trade-alerts":
+        label, low, high, step, value = "Max extra value", 0, 100, 5, 50
+        amount, limit, result = "50%", "Up to 500 in extras", "This ad matches."
+    else:
+        label, low, high, step, value = "Second item value", 900, 1900, 50, 1500
+        amount, limit = "1,500", "Two items worth 2,700"
+        result = "You give 100 more in value." if slug == "upgrade-finder" else "You get 100 more in value."
+    return f"""<div class="calculation" data-example="{slug}">
+      <div class="range-title"><label for="amount">{label}</label><strong>{amount}</strong></div>
+      <input id="amount" type="range" min="{low}" max="{high}" step="{step}" value="{value}"
+        aria-valuetext="{amount}" disabled>
+      <output for="amount"><b>{limit}</b> <span>{result}</span></output>
+    </div>"""
+
+
+def feature_page(slug):
+    f = FEATURES[slug]
+    key = f["product"]
+    product = next(p["name"] for p in PRODUCTS if p["id"] == key)
+    short = product.removeprefix("Limdex ")
+    notes = "".join(f"<div><dt>{escape(title)}</dt><dd>{inline(body)}</dd></div>"
+                    for title, body in f["notes"])
+    return page(slug, f'{f["title"]} · {product}', f["description"], f"""
+    <div class="wrap feature-page">
+    <div class="feature-lead">
+      <div class="intro">
+        <p class="product-name"><a href="{key}.html">{icon(key)} {escape(product)}</a> <span>Windows</span></p>
+        <h1>{escape(f["title"])}</h1><p>{inline(f["description"])}</p>
+        <div class="actions">
+          <a class="button" href="downloads.html#{key}">{icon("download")} Get {escape(short)}</a>
+          <a class="text" href="docs-{key}.html#part-{f["guide"]}">Setup guide {icon("arrow")}</a>
+        </div>
+      </div>
+      {still(f["image"], first=True)}
+    </div>
+    <section class="worked-example"><div><h2>{escape(f["example"])}</h2>
+      <p>{escape(f["scenario"])}</p></div>{example(slug)}</section>
+    <dl class="workflow">{notes}</dl>
+    <nav class="related" aria-label="Related features"><strong>More in {escape(short)}</strong>
+      {feature_links(key, slug)}<a href="{key}.html">All {escape(short)} features</a></nav>
+    </div>""", parent=key)
+
+
+def extensions():
+    return page("extensions", "Optional Chrome extensions",
+                "Filter Rolimon’s, highlight Adurite deals or reuse your Chrome sign-ins in Limdex.", f"""
+    <div class="wrap extension-hub">
+      <div class="feature-lead">
+        <div class="intro"><h1>Chrome extensions</h1>
+          <p>Each extension is optional. Use Catalog on its own or connect it to Market to track Adurite prices.</p>
+          <div class="actions"><a class="text" href="docs.html#part-3">Check connections in Market {icon("arrow")}</a></div>
+        </div>
+        {still("connections", first=True)}
+      </div>
+      <section id="catalog" class="extension-choice">
+        <div><h2>Catalog</h2><p class="package-meta">Chrome · Works on its own</p></div>
+        <div><p>Filter the Rolimon’s catalog, check a player’s inventory and export matching item IDs.
+        To watch those items in Adurite Deals, add the Windows helper.</p>
+        <div class="actions"><a class="button" href="downloads.html#catalog">Get Catalog</a>
+          <a class="text" href="docs-catalog.html#part-1">Install in Chrome</a>
+          <a class="text" href="docs-catalog.html#part-3">Connect to Market</a></div></div>
+      </section>
+      <section id="adurite-helper" class="extension-choice">
+        <div><h2>Adurite Helper</h2><p class="package-meta">Chrome with Market</p></div>
+        <div><p>Open a new <a href="{feature_path('adurite-deals')}">deal alert</a> to highlight the matching item and price.
+        You confirm any purchase. Without the helper, new alerts open Adurite’s homepage.</p>
+        <div class="actions"><a class="button" href="downloads.html#adurite-helper">Get Adurite Helper</a>
+          <a class="text" href="docs-rolimons.html#part-5">Replace the userscript</a></div></div>
+      </section>
+      <section id="credential-sync" class="extension-choice">
+        <div><h2>Credential Sync</h2><p class="package-meta">Chrome with Trades and Market on Windows</p></div>
+        <div><p>Choose which Chrome sign-ins to share with your apps. Connecting alone leaves sync off.
+        The apps save session cookies in unencrypted files on your PC.</p>
+        <div class="actions"><a class="button" href="downloads.html#credential-sync">Get Credential Sync</a>
+          <a class="text" href="docs-privacy.html#part-2">Setup and permissions</a></div></div>
+      </section>
+      <div class="support-links"><a href="docs-privacy.html#part-1">What extensions share</a>
+      <a href="docs-privacy.html#part-4">Remove an extension</a>
+      <a href="docs-troubleshooting.html">Troubleshooting</a></div>
+    </div>""")
+
+
 def product(p):
     key, name = p["id"], p["name"]
-    features = "".join(
-        f'<div><dt>{escape(label)}</dt><dd>{escape(benefit)}</dd></div>'
-        for label, benefit in p["features"]
-    )
+    routes = {f["label"]: feature_path(slug) for slug, f in FEATURES.items() if f["product"] == key}
+    features = ""
+    for label, benefit in p["features"]:
+        title = escape(label)
+        if label in routes:
+            title = f'<a href="{routes[label]}">{title} {icon("arrow")}</a>'
+        features += f'<div><dt>{title}</dt><dd>{escape(benefit)}</dd></div>'
+    addon = {"trade-bot": "credential-sync", "rolimons": "adurite-helper"}.get(key)
+    more = (f'<a class="text" href="extensions.html#{addon}">Optional extensions</a>'
+            if addon else "")
     articles = []
     # Let the browser select the themed crop before fetching step images.
     # Only the active home preview needs to load ahead of layout.
     for stem, heading, description in p["shots"]:
-        media = demo(stem) if stem in DEMOS else still(stem)
+        media = demo(stem) if stem in DEMOS else still("scraper" if stem == "deals" else stem)
         articles.append(f"""<section class="step" id="{stem}"><div>
         <h2>{escape(heading)}</h2><p>{inline(description)}</p></div>{media}</section>""")
     return page(key, name, p["summary"], f"""
@@ -222,7 +349,7 @@ def product(p):
     <p class="product-name">{icon(key)} {escape(name)} <span>{escape(p['platform'])}</span></p>
     <h1>{escape(p['headline'])}</h1><p>{inline(p['summary'])}</p>
     <div class="actions"><a class="button" href="downloads.html#{key}">{"Get Catalog" if key == "catalog" else "Build and install"}</a>
-    <a class="text" href="docs-{key}.html">Read the guide {icon('arrow')}</a></div></div>
+    <a class="text" href="docs-{key}.html">Read the guide {icon('arrow')}</a>{more}</div></div>
     <dl class="product-features">{features}</dl></div>
     {''.join(articles)}</div>""")
 
@@ -283,27 +410,25 @@ def optional_extensions(helper):
         <p>Expected SHA-256</p><code class="digest">{digest}</code></details>"""
     return f"""<section class="helpers" id="extensions" aria-labelledby="extensions-heading">
     <h2 id="extensions-heading">Optional Chrome extensions</h2>
-    <p>Choose any combination. In Market, select the puzzle piece beside Settings to
-    <a href="docs.html#part-3">check connections</a>.</p>
+    <div class="actions"><a class="text" href="extensions.html">Compare extensions</a>
+    <a class="text" href="docs.html#part-3">Check connections in Market</a></div>
     <div class="helper">
-      <div><h3>Catalog</h3><p class="package-meta">Chrome · Works on its own</p></div>
-      <div><p>Filter items and copy matching IDs. Add the Windows helper to send a shortlist to Adurite Deals.</p>
+      <div><h3>Catalog</h3><p class="package-meta">Works on its own</p></div>
+      <div><p>Filter items on Rolimon’s and copy their IDs. On Windows, send the list to Adurite Deals.</p>
       <div class="actions"><a class="text" href="#catalog">Get Catalog {icon("arrow")}</a>
-      <a class="text" href="docs-catalog.html#part-3">Set up staging</a></div></div>
+      <a class="text" href="docs-catalog.html#part-3">Connect to Market</a></div></div>
     </div>
     <div id="adurite-helper" class="helper">
-      <div><h3>Adurite Helper</h3><p class="package-meta">Market · Chrome</p></div>
-      <div><p>Highlight the item and price from a new alert. Market switches links automatically
-      when connected. Without the helper, alerts open the usual Adurite homepage.</p>
+      <div><h3>Adurite Helper</h3><p class="package-meta">For Market</p></div>
+      <div><p>Open a new alert to highlight the matching item and price. Without the helper, alerts open Adurite’s homepage.</p>
       <div class="actions">{download}<a class="text" href="docs-rolimons.html#part-5">Setup guide</a>
       <a class="text" href="{helper_url}">Source code {icon("out")}</a></div>{verify}</div>
     </div>
     <div id="credential-sync" class="helper">
-      <div><h3>Credential Sync</h3><p class="package-meta">Trades and Market · Windows</p></div>
-      <div><p>Import cookies from your own browser into both desktop apps. Choose each service separately.
-      Sessions are saved in unencrypted files. Sync starts off, even when connected.</p>
+      <div><h3>Credential Sync</h3><p class="package-meta">For Trades and Market</p></div>
+      <div><p>Choose which Chrome sign-ins to use in both apps. Sync is off by default. The apps save cookies in unencrypted files on your PC.</p>
       <div class="actions"><a class="text" href="docs-privacy.html#part-2">Setup and permissions</a>
-      <a class="text" href="{sync_url}">Trades extension folder {icon("out")}</a></div></div>
+      <a class="text" href="{sync_url}">Extension source {icon("out")}</a></div></div>
     </div></section>"""
 
 
@@ -326,8 +451,7 @@ def downloads(package=None, helper=None):
             requirements = "Install in Chrome"
             instructions = ('Extract the verified ZIP. In <code>chrome://extensions</code>, enable '
                             '<code>Developer mode</code> and choose <code>Load unpacked</code>. '
-                            'Select the folder containing <code>manifest.json</code> and reload the catalog. '
-                            'You can export IDs without installing a Windows app.')
+                            'Select the folder containing <code>manifest.json</code> and reload the catalog.')
             availability = f"{len(package) / 1000:.1f} KB ZIP" if packaged else "Source build"
         else:
             setup = "docs-install.html"
@@ -364,7 +488,7 @@ def downloads(package=None, helper=None):
         {shortcut_list(key)}
         <a class="text" href="{reference[key]}">Open the shortcuts guide {icon('arrow')}</a></details>
         <details><summary>{label} {icon('down')}</summary>
-        <p>Before extracting, open PowerShell in the ZIP folder and run this command.</p>
+        <p>Before extracting, run this in PowerShell from the ZIP folder.</p>
         {verify}
         {check}<p>Stop if the checksum differs. After extraction, match the commit in <code>BUILD.json</code> to this revision.</p>
         <code class="digest">{r['commit']}</code></details>
@@ -394,7 +518,8 @@ def inline(value):
         if code:
             output.append(f'<code translate="no">{escape(code)}</code>')
         elif (re.fullmatch(re.escape(GITHUB) + r"limdex(?:-market|-trades|-catalog)?(?:/commits/main/)?", href)
-              or re.fullmatch(r"[a-z-]+\.html(#[a-z0-9-]+)?", href)):
+              or re.fullmatch(r"[a-z-]+\.html(#[a-z0-9-]+)?", href)
+              or href in {feature_path(slug) for slug in FEATURES}):
             suffix = " " + icon("out") if href.startswith(GITHUB) else ""
             output.append(f'<a href="{escape(href)}">{escape(label)}{suffix}</a>')
         else:
@@ -517,6 +642,9 @@ def build(catalog_zip=None, adurite_zip=None):
         if hashlib.sha256(helper).hexdigest() != RELEASES["limdex-market"]["helper_sha256"]:
             raise ValueError("Adurite Helper differs from the reviewed SHA-256")
     files = {"index.html": home(), "downloads.html": downloads(package, helper), "_headers": HEADERS, **docs()}
+    files["extensions.html"] = extensions()
+    for slug in FEATURES:
+        files[feature_path(slug)] = feature_page(slug)
     for product_info in PRODUCTS:
         files[product_info["id"] + ".html"] = product(product_info)
     # Inline the font for direct file opening without a cross-origin font fetch.
@@ -526,7 +654,7 @@ def build(catalog_zip=None, adurite_zip=None):
     for name in ("theme.js", "main.js"):
         files[name] = (ROOT / name).read_text(encoding="utf8")
     sources = "\n".join(files.values())
-    assets = set(re.findall(r'(?:href|src|srcset)="assets/([a-z0-9.-]+)"', sources)) | {"OFL.txt"}
+    assets = set(re.findall(r'(?:href|src|srcset)="(?:\.\./\.\./)?assets/([a-z0-9.-]+)"', sources)) | {"OFL.txt"}
     # Stage before replacing generated output. Never follow a redirected dist folder.
     if OUTPUT.is_symlink() or OUTPUT.is_junction():
         raise ValueError("Refusing to replace linked output")
@@ -542,6 +670,7 @@ def build(catalog_zip=None, adurite_zip=None):
         for asset in sorted(assets):
             shutil.copyfile(asset_path(asset), stage / "assets" / asset)
         for name, content in files.items():
+            (stage / name).parent.mkdir(parents=True, exist_ok=True)
             (stage / name).write_text(content.strip() + "\n", encoding="utf8", newline="\n")
         if OUTPUT.exists():
             OUTPUT.rename(Path(temp) / "previous")

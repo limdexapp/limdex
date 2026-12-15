@@ -1,5 +1,6 @@
 """Offline link and release checks. Run from the site folder."""
 import hashlib
+import posixpath
 import json
 import sys
 import re
@@ -39,6 +40,10 @@ class Document(HTMLParser):
                 self.links.append(urlsplit(attrs[key]))
 
 
+def resolve(name, path):
+    return posixpath.normpath(posixpath.join(posixpath.dirname(name), path)) if path else name
+
+
 class SiteTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -47,7 +52,7 @@ class SiteTests(unittest.TestCase):
         cls.dist = Path(temp.name)
         with patch.object(build, "OUTPUT", cls.dist):
             build.build()
-        cls.pages = {f.name: Document(f) for f in cls.dist.glob("*.html")}
+        cls.pages = {f.relative_to(cls.dist).as_posix(): Document(f) for f in cls.dist.rglob("*.html")}
 
     def test_zip_checksum_uses_lf_on_all_platforms(self):
         with patch.object(sys, "path", [str(build.ROOT.parent), *sys.path]):
@@ -112,7 +117,8 @@ class SiteTests(unittest.TestCase):
                 if link.scheme:
                     self.assertTrue(link.geturl().startswith(build.GITHUB))
                     continue
-                file = link.path or name
+                file = resolve(name, link.path)
+                self.assertFalse(file.startswith(("../", "/")), (name, file))
                 self.assertTrue((self.dist / file).is_file(), (name, link))
                 if link.fragment:
                     self.assertIn(link.fragment, self.pages[file].ids, (name, file))
@@ -125,7 +131,8 @@ class SiteTests(unittest.TestCase):
             if name in seen:
                 continue
             seen.add(name)
-            queue.extend(link.path for link in self.pages[name].links if link.path in self.pages)
+            queue.extend(resolve(name, link.path) for link in self.pages[name].links
+                         if resolve(name, link.path) in self.pages)
         self.assertEqual(seen, set(self.pages))
 
     def test_product_and_release_pairing(self):
@@ -193,7 +200,7 @@ class SiteTests(unittest.TestCase):
             with patch.object(build, "OUTPUT", output):
                 build.build()
             self.assertFalse((output / "obsolete.html").exists())
-            referenced = {link.path for page in self.pages.values() for link in page.links}
+            referenced = {resolve(name, link.path) for name, page in self.pages.items() for link in page.links}
             for asset in (output / "assets").iterdir():
                 if asset.name != "OFL.txt":
                     self.assertIn("assets/" + asset.name, referenced)
@@ -218,7 +225,11 @@ class SiteTests(unittest.TestCase):
         expected = {"index", "trade-bot", "rolimons", "catalog", "downloads", "docs",
                     "docs-install", "docs-trade-bot", "docs-rolimons", "docs-catalog", "docs-shortcuts",
                     "docs-privacy", "docs-updates", "docs-troubleshooting", "docs-architecture", "docs-source"}
-        self.assertEqual(set(self.pages), {name + ".html" for name in expected})
+        expected.add("extensions")
+        nested = {"market/adurite-deals/index.html", "market/ad-poster/index.html",
+                  "market/trade-alerts/index.html", "trades/upgrade-finder/index.html",
+                  "trades/downgrade-finder/index.html"}
+        self.assertEqual(set(self.pages), {name + ".html" for name in expected} | nested)
 
     def test_downloads_keep_the_original_product_links_and_real_actions(self):
         html = self.pages["downloads.html"].html
@@ -343,17 +354,18 @@ class SiteTests(unittest.TestCase):
             self.assertIn(release["commit"], html)
             self.assertIn("Get-FileHash -Algorithm SHA256 .\\" + release["filename"], html)
 
-    def test_only_initial_home_preview_loads_eagerly(self):
-        home = self.pages["index.html"].captures
-        self.assertEqual(home[0]["fetchpriority"], "high")
-        self.assertNotEqual(home[0].get("loading"), "lazy")
+    def test_only_the_initial_preview_on_the_home_extension_and_feature_pages_loads_eagerly(self):
         for name, page in self.pages.items():
-            for image in page.captures[1:] if name == "index.html" else page.captures:
+            eager = name in {"index.html", "extensions.html"} or name.endswith("/index.html")
+            if eager:
+                self.assertEqual(page.captures[0]["fetchpriority"], "high")
+                self.assertNotEqual(page.captures[0].get("loading"), "lazy")
+            for image in page.captures[1:] if eager else page.captures:
                 with self.subTest(page=name, image=image["src"]):
                     self.assertEqual(image.get("loading"), "lazy")
 
     def test_every_capture_has_a_static_alternative(self):
-        combined = "".join(page.html for page in self.pages.values())
+        combined = "".join(page.html.replace("../../assets/", "assets/") for page in self.pages.values())
         for stem, data in build.IMAGES.items():
             self.assertTrue(data["caption"])
             self.assertIn(f'href="assets/{stem}.webp"', combined)
@@ -368,6 +380,37 @@ class SiteTests(unittest.TestCase):
             self.assertIn(first + ".webp", html)
             self.assertIn(second + ".webp", html)
             self.assertIn("Play demo", html)
+
+    def test_feature_navigation_and_static_examples(self):
+        for slug, feature in build.FEATURES.items():
+            key = feature["product"]
+            route = build.feature_path(slug)
+            html = self.pages[route].html
+            self.assertIn(f'href="../../{key}.html" aria-current="true"', html)
+            self.assertIn(f'href="../../downloads.html#{key}"', html)
+            self.assertIn(f'href="../../docs-{key}.html#part-{feature["guide"]}"', html)
+            self.assertIn(f'class="shot {feature["image"]}"', html)
+            self.assertIn('class="worked-example"', html)
+            self.assertIn("<output" if slug != "ad-poster" else "<ol ", html)
+            for page in ("index.html", f"{key}.html", f"docs-{key}.html"):
+                self.assertIn(f'href="{route}"', self.pages[page].html)
+        for k, v in [("product", "../x"), ("image", "missing"), ("guide", -1), ("label", "invalid")]:
+            with patch.dict(build.FEATURES["trade-alerts"], {k: v}), self.assertRaises(ValueError):
+                build.validate_content()
+        with patch.dict(build.FEATURES, {"../outside": build.FEATURES["trade-alerts"]}), self.assertRaises(ValueError):
+            build.validate_content()
+
+    def test_extensions_are_discoverable_from_every_page(self):
+        for name, doc in self.pages.items():
+            self.assertIn("extensions.html", {resolve(name, link.path) for link in doc.links})
+        page = self.pages["extensions.html"]
+        for target in ("catalog", "adurite-helper", "credential-sync"):
+            self.assertIn(target, page.ids)
+            self.assertIn(f'href="downloads.html#{target}"', page.html)
+        for path in ("docs-privacy.html#part-2", "docs-rolimons.html#part-5", "docs-catalog.html#part-1"):
+            self.assertIn(f'href="{path}"', page.html)
+        for warning in ("unencrypted", "optional", "confirm any purchase"):
+            self.assertIn(warning, page.html)
 
     def test_inline_text_escapes_markup_and_limits_destinations(self):
         self.assertEqual(build.inline("<b>&"), "&lt;b&gt;&amp;")
