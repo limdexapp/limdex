@@ -56,6 +56,9 @@ class SiteTests(unittest.TestCase):
             package_site.package("site", {"index.html": b"fixture"}, "a" * 40)
             digest = hashlib.sha256((Path(tmp) / "site.zip").read_bytes()).hexdigest()
             self.assertEqual((Path(tmp) / "site.zip.sha256").read_bytes(), f"{digest}  site.zip\n".encode())
+            with patch("time.time", return_value=2_000_000_000):
+                package_site.package("site", {"index.html": b"fixture"}, "a" * 40)
+            self.assertEqual(digest, hashlib.sha256((Path(tmp) / "site.zip").read_bytes()).hexdigest())
 
     def test_distribution_includes_license_notices(self):
         for source, destination in [
@@ -63,6 +66,43 @@ class SiteTests(unittest.TestCase):
             (build.ROOT / "assets/OFL.txt", "assets/OFL.txt"),
         ]:
             self.assertEqual((self.dist / destination).read_bytes(), source.read_bytes())
+
+    def test_header_policy_and_direct_file_fallback(self):
+        headers = (self.dist / "_headers").read_text(encoding="utf8")
+        self.assertIn("Content-Security-Policy: " + build.CSP + "; frame-ancestors 'none'", headers)
+        for directive in ["default-src 'none'", "connect-src 'none'", "script-src 'self'", "style-src 'self'",
+                          "base-uri 'none'", "form-action 'none'", "worker-src 'none'"]:
+            self.assertIn(directive, build.CSP)
+        self.assertNotIn("unsafe-", headers)
+        for header in ["X-Frame-Options: DENY", "X-Content-Type-Options: nosniff", "Referrer-Policy: no-referrer"]:
+            self.assertIn(header, headers)
+        for page in self.pages.values():
+            self.assertIn(f'<meta http-equiv="Content-Security-Policy" content="{build.CSP}">', page.html)
+            self.assertLess(page.html.index(build.CSP), page.html.index("<script"))
+            self.assertNotRegex(page.html, r"\s(?:style|on\w+)=|<style\b|<script(?! src=)")
+
+    def test_reject_invalid_routes_and_release_records_before_output(self):
+        for record, key, value in [
+            (build.GUIDES[0], "id", "../outside"),
+            (build.PRODUCTS[0], "repo", "limdex-market"),
+            (build.RELEASES["limdex-market"], "filename_x86", "different.zip"),
+            (build.RELEASES["limdex-trades"], "commit", "../main"),
+            (build.RELEASES["limdex-catalog"], "filename", "../archive.zip"),
+        ]:
+            with self.subTest(key=key), patch.dict(record, {key: value}), self.assertRaises(ValueError):
+                build.validate_content()
+
+    def test_product_text_is_escaped(self):
+        with patch.dict(build.PRODUCTS[0], name="<em>Trades</em>", job='"<job>"', headline="<title>"):
+            self.assertIn("&lt;em&gt;Trades&lt;/em&gt;", build.home())
+            self.assertIn("&lt;job&gt;", build.home())
+            self.assertIn("&lt;title&gt;", build.product(build.PRODUCTS[0]))
+            self.assertIn("&lt;em&gt;Trades&lt;/em&gt;", build.downloads())
+
+    def test_reject_non_site_assets(self):
+        for name in ["../products.json", "/etc/passwd", ".env", "notes.txt", "hidden.js"]:
+            with self.assertRaisesRegex(ValueError, "Unexpected asset"):
+                build.asset_path(name)
 
     def test_local_links_and_anchors(self):
         for name, page in self.pages.items():
@@ -197,7 +237,23 @@ class SiteTests(unittest.TestCase):
                 record = build.RELEASES[p["repo"]]
                 for text in ["Visual C++ v14 x64", "WebView2 Evergreen", record["executable"], record["folder"]]:
                     self.assertIn(text, section)
-                self.assertIn(f'{record["reference_bytes"] / 1_000_000:.1f} MB', section)
+                for text in ["64-bit (x64)", "32-bit (x86)", "Source build", "WOW64", "Visual C++ v14 x86",
+                             record["filename_x86"] + ".sha256"]:
+                    self.assertIn(text, section)
+                self.assertIn("Get-FileHash -Algorithm SHA256 .\\" + record["filename_x86"], section)
+            else:
+                self.assertNotIn('type="radio"', section)
+
+    def test_build_and_install_guides_cover_both_architectures(self):
+        install = self.pages["docs-install.html"].html
+        source = self.pages["docs-source.html"].html
+        self.assertIn("tools/build_curl_x86.py", source)
+        for arch in ("x86", "x64"):
+            self.assertIn("tools/release_env.py --arch " + arch, source)
+            for repo in ("limdex-trades", "limdex-market"):
+                release = build.RELEASES[repo]
+                self.assertIn(release["filename_x86" if arch == "x86" else "filename"], install)
+                self.assertIn("tools/prepare_release.py --exe " + release["executable"] + " --arch " + arch, source)
 
     def test_shortcuts_in_search_downloads_and_workflows_match(self):
         self.assertEqual(set(build.SHORTCUTS), {p["id"] for p in build.PRODUCTS})
@@ -257,7 +313,9 @@ class SiteTests(unittest.TestCase):
 
     def test_inline_text_escapes_markup_and_limits_destinations(self):
         self.assertEqual(build.inline("<b>&"), "&lt;b&gt;&amp;")
-        for destination in ["javascript:alert", "//invalid.example", "../private.html"]:
+        for destination in ["javascript:alert", "//invalid.example", "../private.html",
+                            build.GITHUB + "another-project", build.GITHUB + "limdex/../../unknown",
+                            build.GITHUB + "limdex%2F..", build.GITHUB + "limdex/releases/tag/old"]:
             with self.assertRaises(ValueError):
                 build.inline(f"[link]({destination})")
 

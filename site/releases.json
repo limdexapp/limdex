@@ -1,17 +1,17 @@
 {
   "limdex-trades": {
     "version": "0.2.0",
-    "commit": "704e8af518f98e5b14e38fa48a8a8c87d3f597bd",
+    "commit": "05e0f98ebd7f333085bd7dd507a1e1462fb01c57",
     "filename": "trade-bot-ecosystem-windows-x64.zip",
-    "reference_bytes": 21744939,
+    "filename_x86": "trade-bot-ecosystem-windows-x86.zip",
     "executable": "UnifiedApp.exe",
     "folder": "Trade Bot Ecosystem"
   },
   "limdex-market": {
     "version": "0.2.0",
-    "commit": "ca2cb148cc23c971ca7d902526a7c75daf60ed55",
+    "commit": "7fbbce6c46cc07741a88eba3ec1e557f3b537652",
     "filename": "rolimons-app-windows-x64.zip",
-    "reference_bytes": 27538085,
+    "filename_x86": "rolimons-app-windows-x86.zip",
     "executable": "RolimonsApp.exe",
     "folder": "Rolimons Ecosystem"
   },

@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
@@ -20,7 +20,11 @@ def package(name, files, commit):
     output = ARTIFACTS / (name + ".zip")
     with ZipFile(output, "w", ZIP_DEFLATED) as archive:
         for path, data in sorted(files.items()):
-            archive.writestr(path, data)
+            # Keep ZIP metadata independent of the build clock and local OS.
+            info = ZipInfo(path)
+            info.create_system = 3
+            info.external_attr = 0o100644 << 16
+            archive.writestr(info, data, compress_type=ZIP_DEFLATED)
     with ZipFile(output) as archive:
         assert archive.testzip() is None
         assert set(archive.namelist()) == set(files)
@@ -28,7 +32,7 @@ def package(name, files, commit):
     output.with_suffix(".zip.sha256").write_text(f"{digest}  {output.name}\n", encoding="utf8", newline="\n")
     manifest = {"commit": commit, "archive": output.name, "sha256": digest,
                 "files": {path: sha256(data).hexdigest() for path, data in sorted(files.items())}}
-    output.with_suffix(".zip.build.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf8")
+    output.with_suffix(".zip.build.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf8", newline="\n")
     print(output.name, digest)
 
 
@@ -43,7 +47,7 @@ def main():
     extra = ["--catalog-zip", str(catalog.resolve())] if catalog else []
     subprocess.run([sys.executable, "site/build.py", *extra], check=True, cwd=ROOT)
     top = {"index.html", "downloads.html", "trade-bot.html", "rolimons.html", "catalog.html",
-           "docs.html", "style.css", "theme.js", "main.js", "search.js", "LICENSE.txt"}
+           "docs.html", "style.css", "theme.js", "main.js", "search.js", "LICENSE.txt", "_headers"}
     guides = json.loads((SITE / "guides.json").read_text(encoding="utf8"))
     top.update(f'docs-{g["id"]}.html' for g in guides if g["id"] != "start")
     if catalog:

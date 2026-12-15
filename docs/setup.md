@@ -10,6 +10,8 @@ Keep the desktop runtime folder `_internal` beside its executable. Startup can c
 
 ## Source checkouts
 
+Build Windows apps on x64 using a separate checkout per architecture. Choose `--arch x64` for a 64-bit build or `--arch x86` for a 32-bit build in both environment setup and release preparation. Market x86 has an additional curl build step in its README. The x86 runtime was tested on Windows 10 x64 with WOW64. Native 32-bit Windows remains unverified. Install WebView2 Evergreen and the matching Visual C++ v14 runtime even if another architecture is already installed.
+
 With repository access, clone the components you need. The optional native helpers rely on these sibling names. For a flat ZIP from current source, create the corresponding product folder and extract Windows files under `dist` or Chrome files directly into `Rolimons Extension`.
 
 ```powershell

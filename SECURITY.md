@@ -8,6 +8,8 @@ Include the affected version or commit, platform, observed impact and steps usin
 
 The static guides use local files for images, search and examples. The site may save the theme in browser storage. External GitHub links leave the site when followed. For an offline review, open the generated pages with external requests blocked.
 
+The site needs no credentials or backend. A static host still controls which scripts and files visitors receive. Use [the hosting checklist](site/README.md#static-hosting) to verify HTTPS, response headers and downloads. The Windows architecture selection uses a URL parameter. No form submits guide searches or local settings.
+
 Application startup can contact providers. A dry run does not guarantee network isolation. Check each component’s security policy before using live data. Local settings, logs, backups and optional native helpers can expose sessions. Catalog stages IDs and filters. Credential Sync can copy browser sessions to unencrypted desktop files.
 
 ## Testing and releases

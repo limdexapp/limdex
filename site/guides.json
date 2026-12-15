@@ -35,11 +35,12 @@
     "id": "install",
     "group": "Get started",
     "title": "Install on Windows",
-    "intro": "Trades and Market run on 64-bit Windows. Each app’s ZIP includes Python. You only need a separate Python installation to build the app yourself. For Chrome filters, use the [Catalog guide](docs-catalog.html).",
+    "intro": "Check `Settings → System → About → System type`. Use x64 on 64-bit Intel or AMD Windows. Choose x86 if you need a 32-bit app. Both ZIPs include Python. For Chrome filters, use the [Catalog guide](docs-catalog.html).",
     "next": "trade-bot",
     "sections": [
       {
         "title": "Verify the ZIP",
+        "architecture": true,
         "steps": [
           "Select [Trades](downloads.html#trade-bot) or [Market](downloads.html#rolimons). The Windows apps are available as source. [Check the revision](docs-source.html#part-1), then [build the ZIP](docs-source.html#part-4).",
           "Find the ZIP and its matching `.zip.sha256` file in `build\\release`. Check the revision against the one you selected on [Downloads](downloads.html).",
@@ -66,7 +67,7 @@
       {
         "title": "Check the first launch",
         "steps": [
-          "Check `README.txt` for Microsoft’s download links. Install any missing Visual C++ v14 x64 runtime for the app’s native components and WebView2 Evergreen runtime for its interface.",
+          "Check `README.txt` for Microsoft’s download links. Install WebView2 Evergreen and the Visual C++ v14 runtime matching your app. A 32-bit app needs the x86 runtime even on 64-bit Windows.",
           "Review the included notices and open the executable. Startup can contact providers. Keep credentials blank and leave browser helpers off. An empty inventory is normal.",
           "Open `Settings`. Leave Trades stopped. In Market, choose `Keep stopped` if prompted. If settings look unfamiliar, quit and [check the app folder](docs-troubleshooting.html#part-1).",
           "Close the app and confirm `dist\\data\\config.json` exists. For Trades drop detection, review `dist\\resources\\Values.txt` and copy it into `dist\\data` only if no tier file exists there."
@@ -517,14 +518,22 @@
       },
       {
         "title": "Build a Windows package",
+        "architecture": true,
         "paragraphs": [
-          "On 64-bit Windows, install Git and Python 3.12. Open PowerShell in [a fresh checkout of Trades or Market](docs-source.html#part-1) with no `.venv`. Close any running copies of the app.",
-          "The first command downloads and verifies Astral’s Windows build of Python 3.12.16 with OpenSSL 3.5.10. Run the shared build commands, then only the preparation command for your app."
+          "Build on 64-bit Windows with Git and Python 3.12. Close the app and open PowerShell in [a fresh checkout of Trades or Market](docs-source.html#part-1). Use a separate checkout for each architecture. Start without a `.venv` folder.",
+          "Create a build environment with Astral’s verified Python 3.12.16 and OpenSSL 3.5.10. Run the shared steps, then only the final command for your app."
         ],
         "commands": [
-          "python -I tools/release_env.py\n.\\.venv\\Scripts\\Activate.ps1\npython -m pip install -r requirements.lock.txt\npython -m pip check\n.\\build.bat",
-          "# Trades only\npython tools/prepare_release.py --exe UnifiedApp.exe",
-          "# Market only\npython tools/prepare_release.py --exe RolimonsApp.exe"
+          "python -I tools/release_env.py --arch x64\n.\\.venv\\Scripts\\Activate.ps1"
+        ],
+        "market_x86": {
+          "instruction": "For 32-bit Market only, build the pinned `curl_cffi` dependency before installing the other packages. Skip this step for Trades.",
+          "command": "python -I tools/build_curl_x86.py"
+        },
+        "finish_build": [
+          "python -m pip install -r requirements.lock.txt\npython -m pip check\n.\\build.bat",
+          "# Trades only\npython tools/prepare_release.py --exe UnifiedApp.exe --arch x64",
+          "# Market only\npython tools/prepare_release.py --exe RolimonsApp.exe --arch x64"
         ],
         "note": "[Verify and install the ZIP](docs-install.html#part-1) from `build\\release`. Keep `dist` private. It can contain extra Microsoft runtime files or user data. If you share a Windows build, keep the notices and library sources together. Read the Windows conditions in `THIRD_PARTY_NOTICES.txt` and obtain agreement to the Microsoft protections from each recipient."
       },

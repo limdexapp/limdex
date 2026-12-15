@@ -4,8 +4,8 @@ Tools for Roblox limiteds traders. Choose a Windows app or use the Chrome extens
 
 | Project | What you can do | Platform |
 | --- | --- | --- |
-| [Limdex Trades](https://github.com/limdexapp/limdex-trades) | Review offers, protect a serial and prepare matches | Windows x64 |
-| [Limdex Market](https://github.com/limdexapp/limdex-market) | Plan ads, monitor listings and schedule messages | Windows x64 |
+| [Limdex Trades](https://github.com/limdexapp/limdex-trades) | Review offers, protect a serial and prepare matches | Windows x64 and x86 |
+| [Limdex Market](https://github.com/limdexapp/limdex-market) | Plan ads, monitor listings and schedule messages | Windows x64 and x86 |
 | [Limdex Catalog](https://github.com/limdexapp/limdex-catalog) | Filter the catalog and export matching IDs | Chrome |
 
 ![Limdex Trades inventory showing one excluded copy and another eligible copy, using example data](docs/screenshots/inventory.png)
@@ -13,6 +13,8 @@ Tools for Roblox limiteds traders. Choose a Windows app or use the Chrome extens
 [Review example](docs/screenshots/trade-review.png) · [Market draft](docs/screenshots/ad-poster.png) · [Setup](docs/setup.md) · [Architecture](docs/architecture.md)
 
 ## Verify and install
+
+Build both Windows targets on x64. The 32-bit apps were tested under WOW64 on Windows 10 x64. Native 32-bit Windows remains unverified. Install WebView2 Evergreen and the Visual C++ v14 runtime matching the app’s architecture.
 
 For Windows, [clone the project](docs/setup.md#source-checkouts) and follow its README to build the ZIP. For Chrome, use the Catalog ZIP if included with the site or [build Catalog](https://github.com/limdexapp/limdex-catalog#build-and-test). Confirm the owner `limdexapp` and the repository against the table above. Record `git rev-parse HEAD` in the project folder.
 

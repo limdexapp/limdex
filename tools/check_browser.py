@@ -12,15 +12,18 @@ TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]
 
 
 def accessibility(page, script):
-    # axe's stylesheet XHR is blocked by file: isolation. Supply the same
-    # styles inline after measuring the unmodified page. Keep browser security on.
+    # axe's stylesheet XHR is blocked by file: isolation. Supply identical
+    # constructable sheets for the audit only. Keep the original CSP enforced.
     styles = [(DIST / name).read_text(encoding="utf8") for name in ("assets/palette.css", "style.css")]
-    page.evaluate("""styles => document.querySelectorAll('link[rel=stylesheet]').forEach((link,i) => {
-        const css = document.createElement('style');
-        css.textContent = styles[i];
-        link.replaceWith(css);
-    })""", styles)
-    page.add_script_tag(content=script)
+    page.evaluate("""styles => {
+        document.adoptedStyleSheets = styles.map(text => {
+            const sheet = new CSSStyleSheet();
+            sheet.replaceSync(text);
+            return sheet;
+        });
+        document.querySelectorAll('link[rel=stylesheet]').forEach(link => link.remove());
+    }""", styles)
+    page.evaluate("() => {" + script + "\n}")
     return page.evaluate("""async tags => {
         const audit = await axe.run(document, {runOnly:{type:'tag',values:tags}});
         return audit.violations.map(rule => [rule.id, rule.nodes.map(node => node.target)]);
@@ -49,8 +52,10 @@ def interactions(page, width):
 
     visit("index")
     page.locator("#pick-trade-bot").press("End")
+    assert page.locator(".bar .button").get_attribute("href") == "downloads.html#catalog"
     page.locator("#show-catalog .button").click()
     assert page.url.endswith("catalog.html")
+    assert page.locator(".bar .button").get_attribute("href") == "downloads.html#catalog"
     page.go_back()
     assert page.locator("#pick-catalog").get_attribute("aria-selected") == "true"
     page.locator("#theme").click()
@@ -85,6 +90,23 @@ def interactions(page, width):
     assert page.url.endswith("docs-install.html")
     page.go_back()
     assert page.get_by_role("tabpanel").get_attribute("id") == "rolimons"
+    market = page.locator("#rolimons")
+    market.get_by_role("radio", name="32-bit (x86)").check()
+    assert page.url.endswith("?arch=x86#rolimons")
+    page.reload()
+    assert market.locator(".compatibility").is_visible()
+    assert "Visual C++ v14 x86" in market.locator("details").first.text_content()
+    assert "rolimons-app-windows-x86.zip" in market.locator(".command code").text_content()
+    assert market.locator(".actions .text").get_attribute("href") == "docs-install.html?arch=x86"
+    market.locator(".actions .button").click()
+    page.wait_for_url((DIST / "docs-source.html").as_uri() + "?arch=x86#part-4")
+    page.locator("[data-x86-only] .command").wait_for(state="visible")
+    assert page.locator("code[data-x86]").count() == 3
+    assert all("--arch x86" in text for text in page.locator("code[data-x86]").all_text_contents())
+    page.get_by_role("radio", name="64-bit (x64)").check()
+    assert not page.locator("[data-x86-only] .command").is_visible()
+    assert all("--arch x64" in text for text in page.locator("code[data-x86]").all_text_contents())
+    visit("downloads")
     page.locator("#theme").click()
     check_examples(page)
     page.locator("#theme").click()
@@ -98,6 +120,13 @@ def interactions(page, width):
         assert page.url.endswith(f"docs-shortcuts.html#part-{i}")
     visit("docs")
     search = page.get_by_role("searchbox")
+    page.keyboard.press("Control+k")
+    assert search.evaluate("input => input === document.activeElement")
+    search.fill("x32")
+    search.press("ArrowDown")
+    assert page.locator("#results a:focus").get_attribute("href") == "docs-source.html?arch=x86#part-4"
+    page.keyboard.press("ArrowUp")
+    assert search.evaluate("input => input === document.activeElement")
     search.fill("no-such-result-12345")
     assert "No matches" in page.locator("#count").inner_text()
     for query, target in [("privacy", "privacy.html#part-1"), ("windows", "install.html#part-1"),
@@ -151,6 +180,12 @@ def main():
     with sync_playwright() as runner:
         browser = runner.chromium.launch()
         page = browser.new_page(offline=True, java_script_enabled=False)
+        page.set_viewport_size({"width": 320, "height": 700})
+        page.goto((DIST / "index.html").as_uri())
+        page.locator("#pick-rolimons").click()
+        assert page.url.endswith("rolimons.html")
+        page.locator("#navigation a").last.click()
+        assert page.locator("#guides").is_visible()
         page.goto((DIST / "downloads.html").as_uri())
         for key in ("catalog", "rolimons", "trade-bot"):
             page.locator("#get-" + key).click()

@@ -12,6 +12,19 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parent
 OUTPUT = ROOT / "dist"
 GITHUB = "https://github.com/limdexapp/"
+REPOSITORIES = {"trade-bot": "limdex-trades", "rolimons": "limdex-market", "catalog": "limdex-catalog"}
+CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src data:; "
+       "connect-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'")
+HEADERS = f"""/*
+  Content-Security-Policy: {CSP}; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), geolocation=(), microphone=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  Cache-Control: no-cache
+"""
 PRODUCTS = json.loads((ROOT / "products.json").read_text(encoding="utf8"))
 RELEASES = json.loads((ROOT / "releases.json").read_text(encoding="utf8"))
 IMAGES = json.loads((ROOT / "images.json").read_text(encoding="utf8"))
@@ -35,6 +48,30 @@ GLYPHS = {
 }
 
 
+def validate_content():
+    # Route IDs are also output paths, anchor names and search destinations.
+    ids = [g["id"] for g in GUIDES]
+    if (len(ids) != len(set(ids)) or "start" not in ids or
+            any(not re.fullmatch(r"[a-z]+(?:-[a-z]+)*", key) for key in [*ids, *IMAGES])):
+        raise ValueError("Invalid guide or screenshot ID")
+    if (len(PRODUCTS) != len(REPOSITORIES) or set(RELEASES) != set(REPOSITORIES.values()) or
+            {p["id"]: p["repo"] for p in PRODUCTS} != REPOSITORIES):
+        raise ValueError("Unexpected product or release repository")
+    for repo, release in RELEASES.items():
+        if (not re.fullmatch(r"[0-9a-f]{40}", release["commit"]) or
+                not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", release["version"])):
+            raise ValueError("Invalid release revision or version")
+        if repo == "limdex-catalog":
+            if (release["filename"] != "rolimons-extension.zip" or
+                    not re.fullmatch(r"[0-9a-f]{64}", release["sha256"])):
+                raise ValueError("Invalid Catalog filename or digest")
+        elif (not re.fullmatch(r"[a-z-]+-windows-x64\.zip", release["filename"]) or
+              release["filename_x86"] != release["filename"].replace("-x64.zip", "-x86.zip") or
+              not re.fullmatch(r"[A-Za-z]+\.exe", release["executable"]) or
+              not re.fullmatch(r"[A-Za-z]+(?: [A-Za-z]+)*", release["folder"])):
+            raise ValueError("Invalid Windows release metadata")
+
+
 def icon(key):
     return (f'<svg aria-hidden="true" class="icon {key}" viewBox="0 0 24 24" '
             f'fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" '
@@ -49,13 +86,16 @@ def page(name, title, description, body, *, docs=False):
     for key, label in links.items():
         current = ' aria-current="page"' if key == name else (
             ' aria-current="true"' if key == "docs" and docs else "")
-        nav.append(f'<a href="{key}.html"{current}>{label}</a>')
+        nav.append(f'<a href="{key}.html"{current}>{escape(label)}</a>')
     active = ' aria-current="page"' if name == "downloads" else ""
+    product_id = name.removeprefix("docs-")
+    destination = "downloads.html" + (f"#{product_id}" if product_id in REPOSITORIES else "")
     index = '<script src="search.js" defer></script>' if docs else ""
     html = f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{CSP}">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{escape(page_title)}</title>
 <meta name="description" content="{escape(plain(description))}">
@@ -71,11 +111,11 @@ def page(name, title, description, body, *, docs=False):
 <body>
 <a href="#main" class="skip">Skip to content</a>
 <header><div class="wrap bar">
-<a class="brand" href="index.html"><img src="assets/mark.svg" width="34" height="34" alt="">Limdex</a>
+<a class="brand" href="index.html" translate="no"><img src="assets/mark.svg" width="34" height="34" alt="">Limdex</a>
 <button id="mobile" aria-expanded="false" aria-controls="navigation" aria-label="Main menu">{icon('menu')}{icon('close')}</button>
 <nav id="navigation" aria-label="Main">{''.join(nav)}</nav>
 <button id="theme" aria-label="Switch color theme">{icon('moon')}{icon('sun')}</button>
-<a class="button" href="downloads.html"{active}>{icon('download')} Downloads</a>
+<a class="button" href="{destination}"{active}>{icon('download')} Downloads</a>
 </div></header>
 <main id="main" tabindex="-1">{body}</main>
 <footer><div class="wrap">
@@ -98,11 +138,9 @@ def picture(stem, *, first=False, compact=False):
     data = IMAGES[stem]
     crop = "phone" if compact and "phone" in data else "detail"
     w, h = data[crop]
-    ratio = f"--detail:{w}/{h}"
     source = ""
     if "phone" in data and not compact:
         sw, sh = data["phone"]
-        ratio += f";--phone:{sw}/{sh}"
         source = (f'<source media="(prefers-color-scheme: light) and (max-width: 600px)" '
                   f'data-light-media="(max-width: 600px)" width="{sw}" height="{sh}" '
                   f'srcset="assets/{stem}-phone-light.webp">'
@@ -115,7 +153,7 @@ def picture(stem, *, first=False, compact=False):
     priority = 'fetchpriority="high"' if first else 'loading="lazy"'
     return f"""<a class="shot {stem}" href="assets/{stem}.webp" data-light-href="assets/{stem}-light.webp"
     aria-label="Enlarge example. {caption}">
-    <span class="image" style="{ratio}"><picture>{source}<img width="{w}" height="{h}" src="assets/{stem}-{crop}.webp"
+    <span class="image"><picture>{source}<img width="{w}" height="{h}" src="assets/{stem}-{crop}.webp"
     alt="{caption}" {priority}></picture></span>
     <span class="caption"><span>{label}</span>{icon("enlarge")}</span></a>"""
 
@@ -127,14 +165,13 @@ def still(stem, *, first=False):
 def home():
     choices, views = [], []
     for i, p in enumerate(PRODUCTS):
-        key, name = p["id"], p["name"].removeprefix("Limdex ")
-        choices.append(f"""<button id="pick-{key}" aria-controls="show-{key}" aria-selected="{'false' if i else 'true'}"
-        role="tab" tabindex="{'-1' if i else '0'}">{icon(key)}
-        <span><strong>{name}</strong><small>{p['job']}</small></span>
-        <span class="platform">{p['platform']}</span></button>""")
+        key, name = p["id"], escape(p["name"].removeprefix("Limdex "))
+        choices.append(f"""<a id="pick-{key}" href="{key}.html" aria-controls="show-{key}"
+        aria-selected="{'false' if i else 'true'}" role="tab">{icon(key)}
+        <span><strong>{name}</strong><small>{escape(p['job'])}</small></span></a>""")
         views.append(f"""<section id="show-{key}" aria-labelledby="pick-{key}" role="tabpanel" {'hidden' if i else ''}>
-        <div class="selection"><h2>{p['name']}</h2><span>{p['platform']}</span></div>
-        <p class="selected-job">{p['job']}</p>
+        <div class="selection"><h2>{escape(p['name'])}</h2>
+        <p class="selected-job">{escape(p['job'])}</p><span>{escape(p['platform'])}</span></div>
         {still(p["feature"], first=not i)}
         <div class="actions"><a class="button" href="{key}.html">Explore {name}</a>
         <a class="text" href="docs-{key}.html">{name} guide {icon('arrow')}</a></div></section>""")
@@ -142,7 +179,7 @@ def home():
                 'Compare trades, plan ads and filter Roblox limiteds with Limdex for Windows and Chrome.', f"""
     <div class="wrap chooser" id="tools">
     <div class="pitch"><h1>Tools for Roblox limiteds</h1>
-    <p>Review trade offers, plan ads and export item IDs from the Rolimon’s catalog.</p>
+    <p>Review offers, plan ads and export item IDs from the Rolimon’s catalog.</p>
     <div role="tablist" aria-label="Preview a tool">{''.join(choices)}</div></div>
     <div class="preview">{''.join(views)}</div></div>""")
 
@@ -176,15 +213,28 @@ def product(p):
         <h2>{escape(heading)}</h2><p>{escape(description)}</p></div>{media}</section>""")
     return page(key, name, p["summary"], f"""
     <div class="wrap product"><div class="intro">
-    <p class="product-name">{icon(key)} {name} <span>{p['platform']}</span></p>
-    <h1>{p['headline']}</h1><p>{p['summary']}</p>
+    <p class="product-name">{icon(key)} {escape(name)} <span>{escape(p['platform'])}</span></p>
+    <h1>{escape(p['headline'])}</h1><p>{escape(p['summary'])}</p>
     <div class="actions"><a class="button" href="downloads.html#{key}">{"Get Catalog" if key == "catalog" else "Build and install"}</a>
     <a class="text" href="docs-{key}.html">Read the guide {icon('arrow')}</a></div></div>
     {''.join(articles)}</div>""")
 
 
-def command(value):
-    return f"""<div class="command"><pre><code translate="no">{escape(value)}</code></pre>
+def architecture(group):
+    return f"""<fieldset class="architecture">
+    <legend>Windows build</legend>
+    <label><input type="radio" name="{group}" value="x64" checked>64-bit (x64)</label>
+    <label><input type="radio" name="{group}" value="x86">32-bit (x86)</label>
+    </fieldset>
+    <p class="compatibility" data-x86-only hidden>Tested on Windows 10 x64 with WOW64.
+    Native 32-bit Windows is unverified.</p>
+    <noscript><p>For 32-bit builds, replace <code>x64</code> with <code>x86</code> in the commands.
+    Native 32-bit Windows is unverified.</p></noscript>"""
+
+
+def command(value, x86=None):
+    variant = f' data-x86="{escape(x86)}"' if x86 else ""
+    return f"""<div class="command"><pre><code translate="no"{variant}>{escape(value)}</code></pre>
     <button class="copy" aria-live="polite">Copy</button></div>"""
 
 
@@ -220,10 +270,11 @@ def downloads(package=None):
                  for i, s in enumerate(guide["sections"], 1)}
     for p in PRODUCTS:
         r = RELEASES[p["repo"]]
-        key, name = p["id"], p["name"]
+        key, name = p["id"], escape(p["name"])
         short = name.removeprefix("Limdex ")
         is_catalog = key == "catalog"
         packaged = is_catalog and package is not None
+        selector = "" if is_catalog else architecture(key + "-architecture")
         tabs.append(f'<a id="get-{key}" role="tab" aria-controls="{key}" href="#{key}">{icon(key)}{short}</a>')
         source = f'{GITHUB}{p["repo"]}/tree/{r["commit"]}'
         if is_catalog:
@@ -233,14 +284,16 @@ def downloads(package=None):
                             '<code>Developer mode</code> and choose <code>Load unpacked</code>. '
                             'Select the folder containing <code>manifest.json</code> and reload the catalog. '
                             'You can export IDs without installing a Windows app.')
-            size = f" · {len(package) / 1000:.1f} KB ZIP" if packaged else " · Source build"
+            availability = f"{len(package) / 1000:.1f} KB ZIP" if packaged else "Source build"
         else:
             setup = "docs-install.html"
             requirements = "System requirements and setup"
-            instructions = (f'Use 64-bit Windows with Microsoft Visual C++ v14 x64 and WebView2 Evergreen. '
-                            f'The built ZIP includes Python. Extract it into <code>{r["folder"]}\\dist</code> '
-                            f'and open <code>{r["executable"]}</code>. Keep <code>_internal</code> beside it.')
-            size = f' · About {r["reference_bytes"] / 1_000_000:.1f} MB ZIP'
+            instructions = ('Build on 64-bit Windows. To run the app, install WebView2 Evergreen and '
+                            '<span data-x86="Microsoft Visual C++ v14 x86">Microsoft Visual C++ v14 x64</span>. '
+                            f'Extract the whole ZIP into <code>{r["folder"]}\\dist</code>. '
+                            f'Open <code>{r["executable"]}</code> with <code>_internal</code> beside it. '
+                            'The ZIP includes Python.')
+            availability = "Source build"
         if packaged:
             action = f'<a class="button" download href="downloads/{r["filename"]}">{icon("download")} Download Catalog ZIP</a>'
             check = f'<p>Expected SHA-256</p><code class="digest">{r["sha256"]}</code>'
@@ -248,13 +301,17 @@ def downloads(package=None):
             section = "part-3" if is_catalog else "part-4"
             platform = "Chrome" if is_catalog else "Windows"
             action = f'<a class="button" href="docs-source.html#{section}">Build for {platform} {icon("arrow")}</a>'
-            check = f'<p>Compare all 64 characters with <code>{r["filename"]}.sha256</code> from the same build.</p>'
+            variant = f' data-x86="{r["filename_x86"]}.sha256"' if not is_catalog else ""
+            check = f'<p>Compare all 64 characters with <code translate="no"{variant}>{r["filename"]}.sha256</code> from the same build.</p>'
         label = "Verify this ZIP" if packaged else "Verify your build"
+        checksum = '(Get-FileHash -Algorithm SHA256 .\\{}).Hash'
+        verify = command(checksum.format(r["filename"]), None if is_catalog else checksum.format(r["filename_x86"]))
         rows.append(f"""<section id="{key}" class="release" aria-labelledby="get-{key}">
         <div class="release-overview">
           <div><h2>{name}</h2><p class="description">{escape(p['download'])}</p>
+          {selector}
           <div class="actions">{action}<a class="text" href="{setup}">Setup guide</a></div>
-          <p class="package-meta">{p['platform']} · v{r['version']}{size}</p></div>
+          <p class="package-meta">{escape(p['platform'])} · v{r['version']} · {availability}</p></div>
           {picture(p["feature"], compact=True)}
         </div>
         <details><summary>{requirements} {icon('down')}</summary>
@@ -264,7 +321,7 @@ def downloads(package=None):
         <a class="text" href="{reference[key]}">Open the shortcuts guide {icon('arrow')}</a></details>
         <details><summary>{label} {icon('down')}</summary>
         <p>Before extracting, open PowerShell in the ZIP folder and run this command.</p>
-        {command('(Get-FileHash -Algorithm SHA256 .\\' + r["filename"] + ').Hash')}
+        {verify}
         {check}<p>Stop if the checksum differs. After extraction, match the commit in <code>BUILD.json</code> to this revision.</p>
         <code class="digest">{r['commit']}</code></details>
         <div class="release-links"><a class="text" href="docs-updates.html">Update or roll back</a>
@@ -290,7 +347,8 @@ def inline(value):
         code, label, href = match.groups()
         if code:
             output.append(f'<code translate="no">{escape(code)}</code>')
-        elif href.startswith(GITHUB) or re.fullmatch(r"[a-z-]+\.html(#[\w-]+)?", href):
+        elif (re.fullmatch(re.escape(GITHUB) + r"limdex(?:-market|-trades|-catalog)?(?:/commits/main/)?", href)
+              or re.fullmatch(r"[a-z-]+\.html(#[a-z0-9-]+)?", href)):
             suffix = " " + icon("out") if href.startswith(GITHUB) else ""
             output.append(f'<a href="{escape(href)}">{escape(label)}{suffix}</a>')
         else:
@@ -313,8 +371,17 @@ def render(section):
                 out.append(f"<{tag}>{items}</{tag}>")
             case "note":
                 out.append(f'<div class="note">{inline(values)}</div>')
-            case "commands":
-                out.extend(command(x) for x in values)
+            case "architecture":
+                out.append(architecture("windows-architecture"))
+            case "commands" | "finish_build":
+                for value in values:
+                    alternative = value.replace("x64", "x86") if section.get("architecture") and "x64" in value else None
+                    out.append(command(value, alternative))
+            case "market_x86":
+                out.append(f'<div data-x86-only hidden><p>{inline(values["instruction"])}</p>'
+                           f'{command(values["command"])}</div>')
+                out.append(f'<noscript><p>{inline(values["instruction"])}</p><pre><code>'
+                           f'{escape(values["command"])}</code></pre></noscript>')
             case "shot":
                 out.append(still(values))
             case "shortcuts":
@@ -351,6 +418,10 @@ def docs():
             for key, value in section.items():
                 if key == "shortcuts":
                     words.extend(combo + " " + plain(action) for combo, action in SHORTCUTS[value])
+                elif key == "architecture":
+                    words.append("Windows x64 64-bit x86 32-bit WOW64")
+                elif key == "market_x86":
+                    words.extend(plain(x) for x in value.values())
                 elif key not in {"title", "shot"}:
                     words.extend(plain(x) for x in (value if isinstance(value, list) else [value]))
             index.append([document(guide) + "#" + anchor, guide["title"], section["title"], " ".join(words)])
@@ -358,8 +429,9 @@ def docs():
         body = f"""
         <div class="wrap docs">
         <div class="sidebar">
-        <div class="search-box">{icon('search')}<input type="search" name="q" aria-label="Search all guides"
-        placeholder="Search guides…" aria-controls="results" autocomplete="off" spellcheck="false" maxlength="100"></div>
+        <label class="search-box">{icon('search')}<input type="search" name="q" aria-label="Search all guides"
+        placeholder="Search guides…" aria-controls="results" aria-keyshortcuts="Control+k Meta+k"
+        autocomplete="off" spellcheck="false" maxlength="100"><kbd aria-hidden="true">Ctrl K</kbd></label>
         <div id="count" role="status"></div>
         <nav aria-label="Search results" hidden id="results"></nav>
         <button id="browse" aria-expanded="false" aria-controls="guides">Browse guides {icon('down')}</button>
@@ -379,19 +451,29 @@ def docs():
     return pages
 
 
+def asset_path(name):
+    if name not in {"manrope.woff2", "OFL.txt", "mark.svg", "palette.css"} and not re.fullmatch(r"[a-z-]+\.webp", name):
+        raise ValueError("Unexpected asset")
+    path = ROOT / "assets" / name
+    if path.resolve() != path or not path.is_file():
+        raise ValueError("Missing or redirected asset")
+    return path
+
+
 def build(catalog_zip=None):
+    validate_content()
     package = catalog_package(catalog_zip)
-    files = {"index.html": home(), "downloads.html": downloads(package), **docs()}
+    files = {"index.html": home(), "downloads.html": downloads(package), "_headers": HEADERS, **docs()}
     for product_info in PRODUCTS:
         files[product_info["id"] + ".html"] = product(product_info)
     # Inline the font for direct file opening without a cross-origin font fetch.
-    font = b64encode((ROOT / "assets/manrope.woff2").read_bytes()).decode("ascii")
+    font = b64encode(asset_path("manrope.woff2").read_bytes()).decode("ascii")
     css = (ROOT / "style.css").read_text(encoding="utf8")
     files["style.css"] = css.replace("assets/manrope.woff2", "data:font/woff2;base64," + font)
     for name in ("theme.js", "main.js"):
         files[name] = (ROOT / name).read_text(encoding="utf8")
     sources = "\n".join(files.values())
-    assets = set(re.findall(r'assets/([a-z0-9.-]+)', sources)) | {"OFL.txt"}
+    assets = set(re.findall(r'(?:href|src|srcset)="assets/([a-z0-9.-]+)"', sources)) | {"OFL.txt"}
     # Stage before replacing generated output. Never follow a redirected dist folder.
     if OUTPUT.is_symlink() or OUTPUT.is_junction():
         raise ValueError("Refusing to replace linked output")
@@ -404,7 +486,7 @@ def build(catalog_zip=None):
             (folder / "rolimons-extension.zip").write_bytes(package)
         shutil.copyfile(ROOT.parent / "LICENSE", stage / "LICENSE.txt")
         for asset in sorted(assets):
-            shutil.copyfile(ROOT / "assets" / asset, stage / "assets" / asset)
+            shutil.copyfile(asset_path(asset), stage / "assets" / asset)
         for name, content in files.items():
             (stage / name).write_text(content.strip() + "\n", encoding="utf8", newline="\n")
         if OUTPUT.exists():

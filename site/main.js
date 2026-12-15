@@ -69,6 +69,43 @@ narrow.addEventListener("change", alignMenu);
 alignMenu();
 window.addEventListener("pageshow", () => toggle(menu, false));
 
+// Keep the chosen Windows target in the URL and the relevant guide links.
+// Only the two compiled-in variants can affect commands, filenames or paths.
+const architecture = all(".architecture");
+if (architecture.length) {
+  const links = all("a[href]:not([aria-current])").filter(a =>
+    /^(?:downloads|docs-install|docs-source)\.html(?:#(?:trade-bot|rolimons|part-[14]))?$/.test(a.getAttribute("href"))
+  );
+  function choose(target) {
+    const win32 = target === "x86";
+    for (const group of architecture) {
+      for (const input of group.querySelectorAll("input")) input.checked = input.value === target;
+    }
+    for (const node of all("[data-x86]")) {
+      node.dataset.x64 ??= node.textContent;
+      node.textContent = win32 ? node.dataset.x86 : node.dataset.x64;
+    }
+    for (const item of all("[data-x86-only]")) item.hidden = !win32;
+    for (const link of links) {
+      link.dataset.original ??= link.getAttribute("href");
+      link.href = win32 ? link.dataset.original.replace(".html", ".html?arch=x86") : link.dataset.original;
+    }
+  }
+  const restore = () => choose(new URLSearchParams(location.search).get("arch") === "x86" ? "x86" : "x64");
+  for (const group of architecture) {
+    group.onchange = event => {
+      const target = event.target.value === "x86" ? "x86" : "x64";
+      choose(target);
+      const url = new URL(location.href);
+      if (target === "x86") url.searchParams.set("arch", target);
+      else url.searchParams.delete("arch");
+      try { history.replaceState(null, "", url); } catch { /* Some file viewers restrict URL changes. */ }
+    };
+  }
+  window.addEventListener("pageshow", restore);
+  restore();
+}
+
 // Downloads uses the original section fragments. Home links to the selector itself.
 const tabs = all('[role="tab"]');
 if (tabs.length) {
@@ -82,6 +119,7 @@ if (tabs.length) {
     orient();
   }
   function show(tab) {
+    select(".bar .button").href = downloads ? fragment(tab) : "downloads.html#" + tab.id.slice("pick-".length);
     for (const item of tabs) {
       const current = item === tab;
       item.tabIndex = current ? 0 : -1;
@@ -95,14 +133,14 @@ if (tabs.length) {
   for (const [index, item] of tabs.entries()) {
     if (downloads) document.getElementById(item.getAttribute("aria-controls")).setAttribute("role", "tabpanel");
     item.onclick = event => {
-      if (downloads && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) return;
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       show(item);
       history.replaceState(null, "", fragment(item));
     };
     item.onkeydown = event => {
       if (event.ctrlKey || event.altKey || event.metaKey) return;
-      if (downloads && event.key === " ") {
+      if (event.key === " ") {
         event.preventDefault();
         item.click();
         return;
@@ -217,7 +255,11 @@ if (search) {
   const results = select("#results");
   const guides = select("#guides");
   const count = select("#count");
-  const rows = window.guideIndex;
+  const rows = Array.isArray(window.guideIndex) && window.guideIndex.filter(row =>
+    Array.isArray(row) && row.length === 4 && row.every(field => typeof field === "string") &&
+    /^docs(?:-[a-z]+)*\.html#part-[1-9][0-9]*$/.test(row[0])
+  );
+  if (navigator.platform.includes("Mac")) select(".search-box kbd").textContent = "⌘ K";
   browse.onclick = () => toggle(browse, !guides.classList.contains("open"));
   // Rank a named task ahead of a passing mention in a different guide.
   const arrows = { "↑": "up", "↓": "down", "←": "left", "→": "right" };
@@ -230,6 +272,7 @@ if (search) {
     .replace(/\b(ctrl d|ctrl drag|shift f10|alt up|alt down)\b/g, chord => chord.replace(" ", ""));
   const topics = {
     "docs-install.html#part-1": "download checksum hash sha256 setup",
+    "docs-source.html#part-4": "x32 x86 x64 wow64 build",
     "docs-trade-bot.html#part-3": "copy protection serial blacklist exclude",
     "docs-trade-bot.html#part-5": "quota recipient filters",
     "docs-trade-bot.html#part-6": "delay resume waiting limits",
@@ -270,7 +313,8 @@ if (search) {
     results.replaceChildren();
     for (const [href, guide, section] of matches) {
       const link = document.createElement("a");
-      link.href = href;
+      const win32 = words.includes("x86") || words.includes("x32") || (words.includes("32") && words.includes("bit"));
+      link.href = win32 && /^docs-(install|source)\.html#/.test(href) ? href.replace(".html", ".html?arch=x86") : href;
       link.textContent = section;
       const label = document.createElement("small");
       label.textContent = guide;
@@ -283,15 +327,38 @@ if (search) {
   }
   search.oninput = filter;
   search.onkeydown = event => {
+    if (event.isComposing) return;
     if (event.key === "Enter") results.querySelector("a")?.click();
+    if (event.key === "ArrowDown" && results.firstElementChild) {
+      event.preventDefault();
+      results.firstElementChild.focus();
+    }
   };
+  results.onkeydown = event => {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    event.preventDefault();
+    const next = event.key === "ArrowDown" ? event.target.nextElementSibling : event.target.previousElementSibling;
+    (next || search).focus();
+  };
+  let previousFocus;
   document.addEventListener("keydown", event => {
-    if (event.defaultPrevented || event.key !== "Escape" || viewer.open) return;
+    if (event.defaultPrevented || event.isComposing || viewer.open) return;
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      if (document.activeElement !== search) previousFocus = document.activeElement;
+      search.focus();
+      search.select();
+      return;
+    }
+    if (event.key !== "Escape") return;
     if (search.value) {
       event.preventDefault();
       search.value = "";
       filter();
       search.focus();
+    } else if (previousFocus && document.activeElement === search) {
+      previousFocus.focus();
+      previousFocus = null;
     } else if (guides.classList.contains("open")) {
       toggle(browse, false);
       browse.focus();
@@ -321,7 +388,7 @@ if (search) {
     const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
     const requested = target >= 0 && positions[target] >= top - 62 && positions[target] < innerHeight;
     const current = atEnd && requested ? target : atEnd ? headings.length - 1 :
-      positions.findLastIndex(y => y <= top);
+      positions.reduce((active, y, i) => y <= top ? i : active, -1);
     sections.forEach((a, i) => {
       if (i === current) a.setAttribute("aria-current", "location");
       else a.removeAttribute("aria-current");
