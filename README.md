@@ -4,9 +4,9 @@ Tools for Roblox limiteds traders. Choose a Windows app or use the Chrome extens
 
 | Project | What you can do | Platform |
 | --- | --- | --- |
-| [Limdex Trades](https://github.com/limdexapp/trade-bot-ecosystem) | Review offers, protect a serial and prepare matches | Windows x64 |
-| [Limdex Market](https://github.com/limdexapp/rolimons-app) | Plan ads, monitor listings and schedule messages | Windows x64 |
-| [Limdex Catalog](https://github.com/limdexapp/rolimons-extension) | Filter the catalog and export matching IDs | Chrome |
+| [Limdex Trades](https://github.com/limdexapp/limdex-trades) | Review offers, protect a serial and prepare matches | Windows x64 |
+| [Limdex Market](https://github.com/limdexapp/limdex-market) | Plan ads, monitor listings and schedule messages | Windows x64 |
+| [Limdex Catalog](https://github.com/limdexapp/limdex-catalog) | Filter the catalog and export matching IDs | Chrome |
 
 ![Limdex Trades inventory showing one excluded copy and another eligible copy, using example data](docs/screenshots/inventory.png)
 
@@ -14,9 +14,9 @@ Tools for Roblox limiteds traders. Choose a Windows app or use the Chrome extens
 
 ## Verify and install
 
-Package downloads are currently unavailable. With access to the private repositories, [clone the project](docs/setup.md#source-checkouts) and follow its README to build a ZIP. Confirm the owner `limdexapp` and the repository against the table above. Record `git rev-parse HEAD` in the project folder.
+For Windows, [clone the project](docs/setup.md#source-checkouts) and follow its README to build the ZIP. For Chrome, use the Catalog ZIP if included with the site or [build Catalog](https://github.com/limdexapp/limdex-catalog#build-and-test). Confirm the owner `limdexapp` and the repository against the table above. Record `git rev-parse HEAD` in the project folder.
 
-Run `Get-FileHash -Algorithm SHA256` with the ZIP path in PowerShell. Compare all 64 characters with the matching `.zip.sha256` file. Stop if they differ. A hash alone cannot identify the publisher. The [archived checksums](site/releases.json) apply only to the older ZIPs listed there.
+Run `Get-FileHash -Algorithm SHA256` with the ZIP path in PowerShell. For the packaged Catalog extension, compare the result with its [recorded digest](site/releases.json). For a local build, use the matching `.zip.sha256` file. Stop if any of the 64 characters differ. A hash alone cannot identify the publisher.
 
 Extract into a new private folder. Check that `commit` in `BUILD.json` matches the revision you recorded. Desktop startup can contact providers. Keep accounts blank and optional helpers off while exploring. Catalog exports IDs. The separate Credential Sync extension bundled with Trades v0.1.2 and available in Trades source can copy browser sessions into unencrypted files.
 

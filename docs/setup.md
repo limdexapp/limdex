@@ -1,6 +1,6 @@
 # Set up one tool
 
-With repository access, [clone the project](#source-checkouts), build the package using its README and [verify the ZIP](../README.md#verify-and-install). Create the matching folder below and use **Extract All** to unpack the ZIP there. Keep your existing installation separate.
+[Clone the project](#source-checkouts) and build the package using its README, or use the packaged Catalog ZIP if available. [Verify the ZIP](../README.md#verify-and-install) first. Create the matching folder below and use **Extract All** to unpack the ZIP there. Keep your existing installation separate.
 
 - Open `Trade Bot Ecosystem\dist\UnifiedApp.exe` for Windows trade review.
 - Open `Rolimons Ecosystem\dist\RolimonsApp.exe` for Windows ads and alerts.
@@ -13,9 +13,9 @@ Keep the desktop runtime folder `_internal` beside its executable. Startup can c
 With repository access, clone the components you need. The optional native helpers rely on these sibling names. For a flat ZIP from current source, create the corresponding product folder and extract Windows files under `dist` or Chrome files directly into `Rolimons Extension`.
 
 ```powershell
-git clone https://github.com/limdexapp/rolimons-app.git "Rolimons Ecosystem"
-git clone https://github.com/limdexapp/trade-bot-ecosystem.git "Trade Bot Ecosystem"
-git clone https://github.com/limdexapp/rolimons-extension.git "Rolimons Extension"
+git clone https://github.com/limdexapp/limdex-market.git "Rolimons Ecosystem"
+git clone https://github.com/limdexapp/limdex-trades.git "Trade Bot Ecosystem"
+git clone https://github.com/limdexapp/limdex-catalog.git "Rolimons Extension"
 ```
 
 Use each component README for setup and tests. Use separate Python 3.12 environments. Trades uses loopback port 5000 and Market uses 5100. Keep both local.

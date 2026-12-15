@@ -1,5 +1,7 @@
 """Build the product and documentation sites with Python's standard library."""
 from base64 import b64encode
+import argparse
+import hashlib
 import json
 import re
 import shutil
@@ -79,7 +81,7 @@ def page(name, title, description, body, *, docs=False):
 <nav aria-label="Support and source"><a href="docs-privacy.html">Privacy</a>
 <a href="docs-troubleshooting.html">Troubleshooting</a>
 <a href="docs-source.html">Source &amp; builds</a>
-<a href="{GITHUB}trading-ecosystem">GitHub {icon('out')}</a></nav></div></footer>
+<a href="{GITHUB}limdex">GitHub {icon('out')}</a></nav></div></footer>
 <dialog id="viewer" aria-labelledby="view-label">
 <div class="viewer-bar"><strong id="view-label">Example data</strong>
 <button id="zoom" aria-pressed="false">Actual size</button>
@@ -170,7 +172,7 @@ def product(p):
     <div class="wrap product"><div class="intro">
     <p class="product-name">{icon(key)} {name} <span>{p['platform']}</span></p>
     <h1>{p['headline']}</h1><p>{p['summary']}</p>
-    <div class="actions"><a class="button" href="downloads.html#{key}">Build and install</a>
+    <div class="actions"><a class="button" href="downloads.html#{key}">{"Get Catalog" if key == "catalog" else "Build and install"}</a>
     <a class="text" href="docs-{key}.html">Read the guide {icon('arrow')}</a></div></div>
     {''.join(articles)}</div>""")
 
@@ -180,27 +182,50 @@ def command(value):
     <button class="copy" aria-live="polite">Copy</button></div>"""
 
 
-def downloads():
+def catalog_package(path):
+    if path is None:
+        return None
+    record = RELEASES["limdex-catalog"]
+    if path.name != record["filename"] or path.name != "rolimons-extension.zip":
+        raise ValueError("Select the reviewed Catalog ZIP")
+    package = path.read_bytes()
+    if hashlib.sha256(package).hexdigest() != record["sha256"]:
+        raise ValueError("Catalog ZIP differs from the reviewed SHA-256")
+    return package
+
+
+def downloads(with_catalog=False):
     rows = []
     for p in PRODUCTS:
         r = RELEASES[p["repo"]]
         key, name = p["id"], p["name"]
         build_section = "part-3" if key == "catalog" else "part-4"
         guide = "catalog" if key == "catalog" else "install"
+        packaged = key == "catalog" and with_catalog
+        source = f'{GITHUB}{p["repo"]}/tree/{r["commit"]}'
+        build_link = f'<a class="button" aria-label="Build guide for {name}" href="docs-source.html#{build_section}">Build guide {icon("arrow")}</a>'
+        if packaged:
+            action = f'<a class="button" download href="downloads/{r["filename"]}">{icon("download")} Catalog ZIP</a>'
+            check = f'<p>Expected SHA-256</p><code class="digest">{r["sha256"]}</code>'
+        else:
+            action = build_link
+            check = f'<p>Compare all 64 characters with <code>{r["filename"]}.sha256</code> from the same build.</p>'
+        label = "Verify the Catalog ZIP" if packaged else "Verify your build"
         rows.append(f"""<section id="{key}" class="release">
-        <div><h2>{icon(key)}{name}</h2><p>{p['platform']}</p></div>
+        <div><h2>{icon(key)}{name}</h2><p>{p['platform']} · {r['version']} ·
+        <a href="{source}" aria-label="Source for {name} {r['version']}">Source {icon('out')}</a></p></div>
         <div class="actions"><a class="text" aria-label="Setup guide for {name}" href="docs-{guide}.html">Setup guide</a>
-        <a class="button" aria-label="Build guide for {name}" href="docs-source.html#{build_section}">Build guide {icon('arrow')}</a></div>
-        <details><summary>Check an archived ZIP · {r['version']} {icon('down')}</summary>
-        <p>This SHA-256 applies only to the archived {name} {r['version']} ZIP. Run this in PowerShell in the folder containing the file.</p>
+        {action}</div>
+        <details><summary>{label} {icon('down')}</summary>
+        <p>Open PowerShell in the folder containing the ZIP.</p>
         {command('(Get-FileHash -Algorithm SHA256 .\\' + r["filename"] + ').Hash')}
-        <p>Expected SHA-256</p><code class="digest">{r['sha256']}</code></details></section>""")
-    return page("downloads", "Downloads", "Build Limdex from source, install a package or check an archived ZIP.", f"""
+        {check}<p>Check the commit in <code>BUILD.json</code> against this revision.</p>
+        <code class="digest">{r['commit']}</code></details></section>""")
+    intro = ("Download Catalog for Chrome or build either Windows app from source." if with_catalog
+             else "Build the Windows apps or Chrome extension from source with the guides below.")
+    return page("downloads", "Downloads", "Get Limdex for Chrome and Windows and check your package.", f"""
     <div class="wrap downloads" id="access"><h1>Downloads</h1>
-    <p>Package downloads are currently unavailable. With access to the
-    <a href="docs-source.html#part-1">private repositories</a>, you can build a ZIP from source.</p>
-    <p>Verify a new ZIP against its own <code>.zip.sha256</code> file. The checksums below are for older copies only.
-    If the checksum differs, stop before extracting.</p>
+    <p>{intro} Check the ZIP before extracting. Stop if the checksum differs.</p>
     {''.join(rows)}
     <a class="text" href="docs-updates.html">Back up, update or roll back {icon('arrow')}</a></div>""")
 
@@ -304,8 +329,9 @@ def docs():
     return pages
 
 
-def build():
-    files = {"index.html": home(), "downloads.html": downloads(), **docs()}
+def build(catalog_zip=None):
+    package = catalog_package(catalog_zip)
+    files = {"index.html": home(), "downloads.html": downloads(package is not None), **docs()}
     for product_info in PRODUCTS:
         files[product_info["id"] + ".html"] = product(product_info)
     # Inline the font for direct file opening without a cross-origin font fetch.
@@ -322,6 +348,10 @@ def build():
     with TemporaryDirectory(dir=OUTPUT.parent) as temp:
         stage = Path(temp) / "site"
         (stage / "assets").mkdir(parents=True)
+        if package is not None:
+            folder = stage / "downloads"
+            folder.mkdir()
+            (folder / "rolimons-extension.zip").write_bytes(package)
         shutil.copyfile(ROOT.parent / "LICENSE", stage / "LICENSE.txt")
         for asset in sorted(assets):
             shutil.copyfile(ROOT / "assets" / asset, stage / "assets" / asset)
@@ -338,4 +368,6 @@ def build():
 
 
 if __name__ == "__main__":
-    build()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--catalog-zip", type=Path, help="Include the reviewed Limdex Catalog package")
+    build(parser.parse_args().catalog_zip)

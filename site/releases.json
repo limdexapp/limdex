@@ -1,17 +1,18 @@
 {
-  "trade-bot-ecosystem": {
-    "version": "v0.1.2",
-    "filename": "trade-bot-ecosystem-windows-x64.zip",
-    "sha256": "ef58b495a6f55b7c60a1b4395680f111d6cbbea33340b3adf76698254a66bcbc"
+  "limdex-trades": {
+    "version": "0.2.0",
+    "commit": "704e8af518f98e5b14e38fa48a8a8c87d3f597bd",
+    "filename": "trade-bot-ecosystem-windows-x64.zip"
   },
-  "rolimons-app": {
-    "version": "v0.1.0",
-    "filename": "rolimons-app-windows-x64.zip",
-    "sha256": "a63fb170ab756c7bc7e35673b25112eb11cbf8a31e1bf63f856b07fba724a72a"
+  "limdex-market": {
+    "version": "0.2.0",
+    "commit": "ca2cb148cc23c971ca7d902526a7c75daf60ed55",
+    "filename": "rolimons-app-windows-x64.zip"
   },
-  "rolimons-extension": {
-    "version": "v1.2.2",
+  "limdex-catalog": {
+    "version": "1.2.3",
+    "commit": "c1874a1c510e2ca3b05ea89237152c9b367e4850",
     "filename": "rolimons-extension.zip",
-    "sha256": "5c87fe967a5a9d5c9047231895032e5b856ad6b89e0b1e411f65cabcba3fb7ae"
+    "sha256": "52f55bf6bfb4ce36bace9e5852e138972b9c0a4e16c251cca52e72d6c78ed85c"
   }
 }

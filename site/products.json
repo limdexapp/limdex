@@ -2,7 +2,7 @@
   {
     "id": "trade-bot",
     "name": "Limdex Trades",
-    "repo": "trade-bot-ecosystem",
+    "repo": "limdex-trades",
     "platform": "Windows x64",
     "job": "Review trades and protect a serial",
     "headline": "Review a trade before you send it",
@@ -17,7 +17,7 @@
   {
     "id": "rolimons",
     "name": "Limdex Market",
-    "repo": "rolimons-app",
+    "repo": "limdex-market",
     "platform": "Windows x64",
     "job": "Plan ads and watch listings",
     "headline": "Plan an ad and track listings",
@@ -32,7 +32,7 @@
   {
     "id": "catalog",
     "name": "Limdex Catalog",
-    "repo": "rolimons-extension",
+    "repo": "limdex-catalog",
     "platform": "Chrome",
     "job": "Filter items and export IDs",
     "headline": "Make a shortlist in Chrome",

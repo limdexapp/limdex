@@ -54,10 +54,10 @@ def main():
         checkout = args.root / slug
         return checkout if checkout.is_dir() else args.root / native_name
 
-    bot = sibling("trade-bot-ecosystem", "Trade Bot Ecosystem")
-    app = sibling("rolimons-app", "Rolimons Ecosystem")
+    bot = sibling("limdex-trades", "Trade Bot Ecosystem")
+    app = sibling("limdex-market", "Rolimons Ecosystem")
     desktops = [r / "webui" / "static" for r in (bot, app)]
-    extensions = [bot / "extension", sibling("rolimons-extension", "Rolimons Extension")]
+    extensions = [bot / "extension", sibling("limdex-catalog", "Rolimons Extension")]
     for folder in desktops + extensions:
         if not folder.is_dir():
             parser.error(f"Missing checkout or folder {folder}")

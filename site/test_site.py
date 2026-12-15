@@ -90,8 +90,8 @@ class SiteTests(unittest.TestCase):
         for product in build.PRODUCTS:
             self.assertIn(product["id"] + ".html", self.pages)
             release = build.RELEASES[product["repo"]]
-            self.assertTrue(re.fullmatch(r"[a-f0-9]{64}", release["sha256"]))
-            self.assertRegex(release["version"], r"^v\d+\.\d+\.\d+$")
+            self.assertRegex(release["commit"], r"^[a-f0-9]{40}$")
+            self.assertRegex(release["version"], r"^\d+\.\d+\.\d+$")
             self.assertTrue(release["filename"].endswith(".zip"))
             key = product["id"]
             self.assertIn("downloads.html#" + key, [link.geturl() for link in self.pages[key + ".html"].links])
@@ -100,16 +100,47 @@ class SiteTests(unittest.TestCase):
             guide = "catalog" if key == "catalog" else "install"
             self.assertIn(f'href="docs-source.html#part-{section}"', row)
             self.assertIn(f'href="docs-{guide}.html"', row)
-            archived = row.split("<details>", 1)[1].split("</details>", 1)[0]
-            self.assertIn("archived ZIP", archived)
-            for value in (release["version"], release["sha256"], release["filename"]):
-                self.assertIn(value, archived)
+            self.assertIn(build.GITHUB + product["repo"] + "/tree/" + release["commit"], row)
+            self.assertIn(release["version"], row)
+            self.assertIn(release["filename"] + ".sha256", row)
 
     def test_retired_releases_are_not_download_targets(self):
-        self.assertIn("Package downloads are currently unavailable", self.pages["downloads.html"].html)
+        self.assertNotIn("download href=", self.pages["downloads.html"].html)
         for page in self.pages.values():
             for link in page.links:
                 self.assertNotRegex(link.path, r"/releases/(tag|download)/")
+                if link.scheme:
+                    self.assertIn(link.path.split("/")[2], {"limdex", "limdex-market", "limdex-trades", "limdex-catalog"})
+
+    def test_packaged_site_offers_only_the_verified_catalog_zip(self):
+        record = build.RELEASES["limdex-catalog"]
+        self.assertRegex(record["sha256"], r"^[a-f0-9]{64}$")
+        fixture = b"Catalog test package"
+        digest = hashlib.sha256(fixture).hexdigest()
+        with tempfile.TemporaryDirectory() as td, patch.dict(record, sha256=digest):
+            folder = Path(td)
+            package = folder / record["filename"]
+            package.write_bytes(fixture)
+            dist = folder / "site"
+            with patch.object(build, "OUTPUT", dist):
+                build.build(package)
+                doc = Document(dist / "downloads.html")
+                target = "downloads/" + package.name
+                self.assertEqual([link.path for link in doc.links if link.path.endswith(".zip")], [target])
+                self.assertIn(digest, doc.html)
+                self.assertIn("docs-catalog.html", doc.html)
+                self.assertEqual((dist / target).read_bytes(), fixture)
+                package.write_bytes(b"tampered")
+                with self.assertRaisesRegex(ValueError, "SHA-256"):
+                    build.build(package)
+                self.assertEqual((dist / target).read_bytes(), fixture)
+                build.build()
+                self.assertFalse((dist / target).exists())
+
+    def test_windows_zip_cannot_be_bundled(self):
+        for project in ("limdex-market", "limdex-trades"):
+            with self.assertRaisesRegex(ValueError, "Catalog ZIP"):
+                build.catalog_package(Path(build.RELEASES[project]["filename"]))
 
     def test_output_is_replaced_and_unreferenced_assets_are_omitted(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -146,7 +177,7 @@ class SiteTests(unittest.TestCase):
     def test_release_digests_and_integrity_commands(self):
         html = self.pages["downloads.html"].html
         for release in build.RELEASES.values():
-            self.assertIn(release["sha256"], html)
+            self.assertIn(release["commit"], html)
             self.assertIn("Get-FileHash -Algorithm SHA256 .\\" + release["filename"], html)
 
     def test_every_capture_has_a_static_alternative(self):

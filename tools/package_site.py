@@ -1,4 +1,5 @@
 """Package the static site and tracked site sources from a clean local revision."""
+import argparse
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -32,15 +33,21 @@ def package(name, files, commit):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--catalog-zip", type=Path)
+    catalog = parser.parse_args().catalog_zip
     if git("status", "--porcelain", "--untracked-files=all").strip():
         raise SystemExit("Package from a clean checkout without local changes")
     commit = git("rev-parse", "HEAD").decode().strip()
     ARTIFACTS.mkdir(exist_ok=True)
-    subprocess.run([sys.executable, "site/build.py"], check=True, cwd=ROOT)
+    extra = ["--catalog-zip", str(catalog.resolve())] if catalog else []
+    subprocess.run([sys.executable, "site/build.py", *extra], check=True, cwd=ROOT)
     top = {"index.html", "downloads.html", "trade-bot.html", "rolimons.html", "catalog.html",
            "docs.html", "style.css", "theme.js", "main.js", "search.js", "LICENSE.txt"}
     guides = json.loads((SITE / "guides.json").read_text(encoding="utf8"))
     top.update(f'docs-{g["id"]}.html' for g in guides if g["id"] != "start")
+    if catalog:
+        top.add("downloads/rolimons-extension.zip")
     tracked = git("ls-tree", "-r", "--name-only", "-z", commit, "--", "LICENSE", "site",
                   "tools/package_site.py", "tools/sync_brand.py", "tools/check_browser.py").decode().strip("\0").split("\0")
     source = {name: git("show", f"{commit}:{name}") for name in tracked}
@@ -55,6 +62,10 @@ def main():
             static[name] = file.read_bytes()
     if not top <= static.keys() or "assets/OFL.txt" not in static:
         raise ValueError("Incomplete static build")
+    if catalog:
+        expected = json.loads(source["site/releases.json"])["limdex-catalog"]["sha256"]
+        if sha256(static["downloads/rolimons-extension.zip"]).hexdigest() != expected:
+            raise ValueError("Unexpected Catalog ZIP")
     package("limdex-site", static, commit)
     package("limdex-site-source", source, commit)
 

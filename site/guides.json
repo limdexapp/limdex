@@ -40,8 +40,8 @@
       {
         "title": "Verify the ZIP",
         "steps": [
-          "Package downloads are currently unavailable. If you have repository access, [check the source](docs-source.html#part-1) and [build the Windows ZIP](docs-source.html#part-4).",
-          "Find the ZIP and its matching `.zip.sha256` file in `build\\release`. The [archived checksums](downloads.html) apply only to earlier packages.",
+          "Windows apps are built from source. [Check the source](docs-source.html#part-1), then [build the Windows ZIP](docs-source.html#part-4) for your app.",
+          "Find the ZIP and its matching `.zip.sha256` file in `build\\release`. Check the revision against the one you selected on [Downloads](downloads.html).",
           "Open PowerShell in the folder containing the ZIP. Use the first command for Trades or the second for Market."
         ],
         "commands": [
@@ -202,8 +202,8 @@
       {
         "title": "Load Catalog in Chrome",
         "steps": [
-          "With repository access, [build the Catalog ZIP](docs-source.html#part-3). In the `build` folder, verify the ZIP with the PowerShell command below. On macOS use `shasum -a 256 rolimons-extension.zip`. On Linux use `sha256sum rolimons-extension.zip`. Compare all 64 characters with `rolimons-extension.zip.sha256`, ignoring letter case. Stop if any differ.",
-          "Extract into a new `Rolimons Extension` folder. Confirm `commit` in `BUILD.json` matches the revision you built. In `chrome://extensions`, enable `Developer mode`, choose `Load unpacked` and select the folder containing `manifest.json`.",
+          "Open [Catalog downloads](downloads.html#catalog). Use the ZIP if available or [build it from source](docs-source.html#part-3). Run the PowerShell command below in the folder containing the ZIP. On macOS use `shasum -a 256 rolimons-extension.zip`. On Linux use `sha256sum rolimons-extension.zip`. Compare all 64 characters with the SHA-256 on Downloads for the packaged ZIP or with `rolimons-extension.zip.sha256` for your own build. Ignore letter case. Stop if any differ.",
+          "Extract into a new `Rolimons Extension` folder. Confirm `commit` in `BUILD.json` matches the source revision on Downloads or your own checkout. In `chrome://extensions`, enable `Developer mode`, choose `Load unpacked` and select the folder containing `manifest.json`.",
           "Reload `https://www.rolimons.com/catalog`. Open `Custom Filters` and set `Min Sellers` to 3. Keep that tab active and open Catalog from Chrome’s Extensions menu."
         ],
         "commands": [
@@ -429,20 +429,20 @@
     "id": "source",
     "group": "Development",
     "title": "Build and test from source",
-    "intro": "Use clean checkouts and synthetic settings. These PowerShell commands assume Windows x64, Python 3.12 on PATH, Git and Node.js 22 or later.",
+    "intro": "Use clean checkouts and synthetic settings. The PowerShell commands assume Windows x64, Python 3.12 on PATH, Git and Node.js 22 or later.",
     "next": "architecture",
     "sections": [
       {
         "title": "Find a source revision",
         "paragraphs": [
-          "With repository access, open the project below and confirm the owner is `limdexapp`. Clone the repository into a fresh folder. Run the commands below there. A clean checkout prints nothing for `git status --short`.",
+          "Open the project below and confirm the owner is `limdexapp`. Clone into a fresh folder. To match a specific build, copy its full revision from [Downloads](downloads.html) and run `git switch --detach COMMIT` with that ID. Run the checks below. A clean checkout prints nothing for `git status --short`.",
           "Save the full commit ID from `git rev-parse HEAD` before building. Compare it with `commit` in the package’s `BUILD.json`. The default branch can move."
         ],
         "bullets": [
-          "[Trades source](https://github.com/limdexapp/trade-bot-ecosystem) and [Trades history](https://github.com/limdexapp/trade-bot-ecosystem/commits/main/)",
-          "[Market source](https://github.com/limdexapp/rolimons-app) and [Market history](https://github.com/limdexapp/rolimons-app/commits/main/)",
-          "[Catalog source](https://github.com/limdexapp/rolimons-extension) and [Catalog history](https://github.com/limdexapp/rolimons-extension/commits/main/)",
-          "[Site source](https://github.com/limdexapp/trading-ecosystem) and [site history](https://github.com/limdexapp/trading-ecosystem/commits/main/)"
+          "[Trades source](https://github.com/limdexapp/limdex-trades) and [Trades history](https://github.com/limdexapp/limdex-trades/commits/main/)",
+          "[Market source](https://github.com/limdexapp/limdex-market) and [Market history](https://github.com/limdexapp/limdex-market/commits/main/)",
+          "[Catalog source](https://github.com/limdexapp/limdex-catalog) and [Catalog history](https://github.com/limdexapp/limdex-catalog/commits/main/)",
+          "[Site source](https://github.com/limdexapp/limdex) and [site history](https://github.com/limdexapp/limdex/commits/main/)"
         ],
         "commands": [
           "git status --short\ngit rev-parse HEAD\ngit log -1 --oneline"
