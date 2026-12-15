@@ -103,6 +103,14 @@ def interactions(page, width):
     page.locator("[data-x86-only] .command").wait_for(state="visible")
     assert page.locator("code[data-x86]").count() == 3
     assert all("--arch x86" in text for text in page.locator("code[data-x86]").all_text_contents())
+    field = page.get_by_role("searchbox")
+    for query in ("build", "curl_cffi", "wow64", "32bit", "32-bit"):
+        field.fill(query)
+        assert page.locator("#results a").first.get_attribute("href") == "docs-source.html?arch=x86#part-4", query
+    for query in ("64bit", "x64"):
+        field.fill(query)
+        assert page.locator("#results a").first.get_attribute("href") == "docs-source.html#part-4", query
+    field.press("Escape")
     page.get_by_role("radio", name="64-bit (x64)").check()
     assert not page.locator("[data-x86-only] .command").is_visible()
     assert all("--arch x64" in text for text in page.locator("code[data-x86]").all_text_contents())
@@ -122,6 +130,9 @@ def interactions(page, width):
     search = page.get_by_role("searchbox")
     page.keyboard.press("Control+k")
     assert search.evaluate("input => input === document.activeElement")
+    for query in ("curl_cffi", "wow64", "32bit"):
+        search.fill(query)
+        assert page.locator("#results a").first.get_attribute("href") == "docs-source.html?arch=x86#part-4", query
     search.fill("x32")
     search.press("ArrowDown")
     assert page.locator("#results a:focus").get_attribute("href") == "docs-source.html?arch=x86#part-4"

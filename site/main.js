@@ -268,11 +268,12 @@ if (search) {
     .replace(/\bcontrol\b/g, "ctrl").replace(/\bescape\b/g, "esc")
     .replace(/[↑↓←→]/g, arrow => " " + arrows[arrow] + " ")
     .replace(/\barrow\s*(up|down|left|right)\b/g, "$1")
+    .replace(/\b(32|64)bit\b/g, "$1 bit")
     .replace(/[^a-z0-9]+/g, " ").trim()
     .replace(/\b(ctrl d|ctrl drag|shift f10|alt up|alt down)\b/g, chord => chord.replace(" ", ""));
   const topics = {
     "docs-install.html#part-1": "download checksum hash sha256 setup",
-    "docs-source.html#part-4": "x32 x86 x64 wow64 build",
+    "docs-source.html#part-4": "x32 x86 x64 wow64 32 64 bit build",
     "docs-trade-bot.html#part-3": "copy protection serial blacklist exclude",
     "docs-trade-bot.html#part-5": "quota recipient filters",
     "docs-trade-bot.html#part-6": "delay resume waiting limits",
@@ -295,7 +296,7 @@ if (search) {
     const query = search.value.trim();
     const words = normalize(query).split(" ").filter(w => w && !["how", "do", "i", "to", "a", "the", "my"].includes(w));
     function score({guide, title, keywords, body}) {
-      let total = 0;
+      let total = keywords.includes("build") && words.includes("build") ? 10 : 0;
       for (const word of words) {
         if (title.split(" ").includes(word)) total += 10;
         else if (guide.split(" ").includes(word)) total += 11;
@@ -311,9 +312,12 @@ if (search) {
     guides.hidden = browse.hidden = Boolean(query && rows);
     results.hidden = !query || !rows;
     results.replaceChildren();
+    const explicit64 = words.includes("x64") || (words.includes("64") && words.includes("bit"));
+    const explicit32 = words.some(word => ["x86", "x32", "wow64", "curl", "cffi"].includes(word))
+      || (words.includes("32") && words.includes("bit"));
+    const win32 = !explicit64 && (explicit32 || new URLSearchParams(location.search).get("arch") === "x86");
     for (const [href, guide, section] of matches) {
       const link = document.createElement("a");
-      const win32 = words.includes("x86") || words.includes("x32") || (words.includes("32") && words.includes("bit"));
       link.href = win32 && /^docs-(install|source)\.html#/.test(href) ? href.replace(".html", ".html?arch=x86") : href;
       link.textContent = section;
       const label = document.createElement("small");

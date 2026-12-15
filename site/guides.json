@@ -62,7 +62,7 @@
           "Market opens from `Rolimons Ecosystem\\dist\\RolimonsApp.exe`.",
           "For [Catalog staging](docs-catalog.html#part-3), put `Rolimons Extension` beside `Rolimons Ecosystem`."
         ],
-        "note": "Before launching, check that `commit` in `BUILD.json` matches the revision you built. Older packages can include their own product folders."
+        "note": "Before launching, check that `commit` and `platform` in `BUILD.json` match your revision and Windows architecture. Older packages can include their own product folders."
       },
       {
         "title": "Check the first launch",
@@ -473,7 +473,7 @@
     "id": "source",
     "group": "Development",
     "title": "Build and test from source",
-    "intro": "Use clean checkouts and synthetic settings. The PowerShell commands assume Windows x64, Python 3.12 on PATH, Git and Node.js 22 or later.",
+    "intro": "Use clean checkouts and synthetic settings. The PowerShell commands assume Windows x64, 64-bit Python 3.12 on PATH, Git and Node.js 22 or later.",
     "next": "architecture",
     "sections": [
       {
@@ -496,10 +496,10 @@
       {
         "title": "Run desktop checks",
         "paragraphs": [
-          "Start in a separate PowerShell session for each app. Verify Python reports 3.12. Dependency and Chromium installs need network access. Use the last command only in Market with both sibling checkouts."
+          "Start in a separate PowerShell session for each app. Use 64-bit Python 3.12 for desktop tests. Dependency and Chromium installs need network access. Use the last command only in Market with both sibling checkouts."
         ],
         "commands": [
-          "python --version\npython -m venv .venv\n.\\.venv\\Scripts\\Activate.ps1",
+          "python --version\npython -m venv .venv\n$env:Path = (Resolve-Path -LiteralPath '.\\.venv\\Scripts').Path + ';' + $env:Path",
           "python -m pip install -r requirements-dev.txt\npython -m pip check\npython -m playwright install chromium",
           "python tools/run_checks.py",
           "# Market with Trades and Catalog siblings\npython tools/run_checks.py --siblings"
@@ -521,10 +521,10 @@
         "architecture": true,
         "paragraphs": [
           "Build on 64-bit Windows with Git and Python 3.12. Close the app and open PowerShell in [a fresh checkout of Trades or Market](docs-source.html#part-1). Use a separate checkout for each architecture. Start without a `.venv` folder.",
-          "Create a build environment with Astral’s verified Python 3.12.16 and OpenSSL 3.5.10. Run the shared steps, then only the final command for your app."
+          "Create a build environment with Astral’s verified Python 3.12.16 and OpenSSL 3.5.10. Run the shared steps, then only the final command for your app. The PATH change lasts for this PowerShell session."
         ],
         "commands": [
-          "python -I tools/release_env.py --arch x64\n.\\.venv\\Scripts\\Activate.ps1"
+          "python -I tools/release_env.py --arch x64\n$env:Path = (Resolve-Path -LiteralPath '.\\.venv\\Scripts').Path + ';' + $env:Path"
         ],
         "market_x86": {
           "instruction": "For 32-bit Market only, build the pinned `curl_cffi` dependency before installing the other packages. Skip this step for Trades.",
