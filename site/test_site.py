@@ -271,6 +271,15 @@ class SiteTests(unittest.TestCase):
         for page in self.pages.values():
             self.assertNotRegex(page.html, r"(?i)wow64|native 32-bit windows|\]\(downloads\.html")
 
+    def test_trades_first_launch_leads_to_inventory_setup(self):
+        install = self.pages["docs-install.html"].html
+        self.assertIn('href="docs-trade-bot.html#part-1"', install)
+        start = self.pages["docs-trade-bot.html"].html.split('id="part-1"', 1)[1].split("</section>", 1)[0]
+        actions = [start.index(build.inline(label)) for label in
+                   ("`Add Roblox ID`", "`Save changes`", "`Refresh`")]
+        self.assertEqual(actions, sorted(actions))
+        self.assertIn('href="docs-trade-bot.html#part-1"', self.pages["docs-troubleshooting.html"].html)
+
     def test_market_connection_guide_and_offline_fallbacks(self):
         start = self.pages["docs.html"].html
         for word in ("puzzle piece", "Connected", "Not detected", "Set up"):

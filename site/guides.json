@@ -76,7 +76,7 @@
           "Quit the app and confirm `dist\\data\\config.json` exists. For Trades drop detection, review `dist\\resources\\Values.txt` and copy it into `dist\\data` only if no tier file exists there."
         ],
         "paragraphs": [
-          "Continue with [trade review](docs-trade-bot.html#part-2) or [an ad draft](docs-rolimons.html#part-1). See [local data and permissions](docs-privacy.html) before adding account details."
+          "Continue with [your first proposal](docs-trade-bot.html#part-1) or [an ad draft](docs-rolimons.html#part-1). Review [local data and permissions](docs-privacy.html) before adding account details."
         ]
       }
     ]
@@ -91,7 +91,8 @@
       {
         "title": "Generate proposals",
         "paragraphs": [
-          "Use the examples below if your inventory is empty. Rolimon’s restricts automated access to its site and APIs, including owner pages. Check permission before using live lookups."
+          "Try the examples below without an account. Rolimon’s restricts automated access, including owner pages. Check permission before using live lookups.",
+          "To load your inventory, choose `Add Roblox ID` and enter the number from your profile URL. Choose `Save changes`, close Settings and select `Refresh`."
         ],
         "bullets": [
           "In [Downgrade](trades/downgrade-finder/index.html), select an item, choose a pricing source and set targets. Choose `Generate combos`. One card can represent several copies.",
@@ -456,7 +457,7 @@
       {
         "title": "Inventory is empty or prices are stale",
         "bullets": [
-          "Blank settings can mean an empty inventory. Check `Roblox ID` in Trades or `Roblox Player ID` in Market. With authorized access, choose `Refresh` and look for familiar items.",
+          "In Trades, choose [Add Roblox ID](docs-trade-bot.html#part-1) or check `Settings → Credentials → Roblox ID`. In Market, check `Roblox Player ID`. With authorized access, select `Refresh` and look for familiar items.",
           "For a RoUtility error in Trades, check provider availability and select `Retry Routility`. Wait until prices appear without warnings.",
           "For drop detection warnings, check the [tier file](docs-install.html#part-3) beside this installation. Review it, restart Trades and regenerate. Confirm the warning has cleared."
         ]
