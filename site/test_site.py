@@ -387,7 +387,9 @@ class SiteTests(unittest.TestCase):
         self.assertIn('min="0.01" max="10" step="0.01" value="3"', page)
         self.assertIn('<output for="amount public-only">', page)
         self.assertIn("$14 qualifies", page)
-        self.assertIn("Market preview", page)
+        self.assertIn('href="../../docs-rolimons.html#part-6"', page)
+        self.assertIn(build.inline("`Item history`"), page)
+        self.assertNotIn("Market preview", page)
         guide = self.pages["docs-rolimons.html"].html
         for control in ("Public UAID only", "Item history"):
             self.assertIn(build.inline(f"`{control}`"), guide)

@@ -5,6 +5,15 @@ proposal generation, review and sending. Limdex Market owns posting, listing
 alerts, marketplace monitoring and Discord scheduling. Each has its own
 configuration and local runtime data.
 
+Trades listens on `127.0.0.1:5000` and Market on `127.0.0.1:5100`. During
+[Discord setup](setup.md#discord-alerts), one app at a time uses a temporary
+callback on `127.0.0.1:51743`. It requests `webhook.incoming`, discards the
+OAuth tokens and stores channel credentials and assignments in
+`%LOCALAPPDATA%\Limdex\Discord\connections.dpapi`. Windows protects this
+file for the current user. Other programs running as that user can read it.
+The first shared connection supersedes the advanced bot settings. Older
+tokens can remain in each app’s configuration.
+
 Catalog, Adurite Helper and Credential Sync each use Chrome’s `alarms`
 permission to send a local signal to Market at `127.0.0.1:5100` about once a
 minute. The signal identifies the extension without including sessions,

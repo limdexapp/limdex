@@ -14,13 +14,13 @@ Tools for Roblox limiteds traders. Choose a Windows app or use Catalog on its ow
 
 ## Verify and install
 
-Build both Windows targets on x64. Install WebView2 Evergreen and the Visual C++ v14 runtime matching the app’s architecture.
+Build your Windows app from source on 64-bit Windows. Choose x64 for most Intel or AMD PCs, or x86 for a 32-bit app. Install WebView2 Evergreen and the Visual C++ v14 runtime matching the app’s architecture.
 
 For Windows, [clone the project](docs/setup.md#source-checkouts) and follow its README to build the ZIP. For Chrome, use the Catalog ZIP if included with the site or [build Catalog](https://github.com/limdexapp/limdex-catalog#build-and-test). Confirm the owner `limdexapp` and the repository against the table above. Record `git rev-parse HEAD` in the project folder.
 
 Run `Get-FileHash -Algorithm SHA256` with the ZIP path in PowerShell. For the packaged Catalog or Adurite Helper extension, compare the result with its [recorded digest](site/releases.json). For a local build, use the matching `.zip.sha256` file. Stop if any of the 64 characters differ. A hash alone cannot identify the publisher.
 
-Extract into a new private folder. Check that `commit` in `BUILD.json` matches the revision you recorded. Desktop startup can contact providers. Keep accounts blank and optional helpers off while exploring.
+Extract into a new private folder. Check that `commit` in `BUILD.json` matches the revision you recorded. Desktop startup can contact providers. Keep accounts blank and optional helpers off while exploring. For alerts, [connect Discord](docs/setup.md#discord-alerts) once for both apps.
 
 ## Optional Chrome extensions
 

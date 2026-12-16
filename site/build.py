@@ -29,7 +29,12 @@ PRODUCTS = json.loads((ROOT / "products.json").read_text(encoding="utf8"))
 RELEASES = json.loads((ROOT / "releases.json").read_text(encoding="utf8"))
 IMAGES = json.loads((ROOT / "images.json").read_text(encoding="utf8"))
 SHORTCUTS = json.loads((ROOT / "shortcuts.json").read_text(encoding="utf8"))
-GUIDES = json.loads((ROOT / "guides.json").read_text(encoding="utf8"))
+# Render the same pinned revision in setup commands, Downloads and the search index.
+GUIDES = json.loads(re.sub(
+    r"\{(market|trades|catalog)_commit\}",
+    lambda match: RELEASES["limdex-" + match[1]]["commit"],
+    (ROOT / "guides.json").read_text(encoding="utf8"),
+))
 FEATURES = json.loads((ROOT / "features.json").read_text(encoding="utf8"))
 FEATURE_FOLDERS = {"rolimons": "market", "trade-bot": "trades"}
 GLYPHS = {
@@ -369,9 +374,10 @@ def architecture(group):
     <noscript><p>For 32-bit builds, replace <code>x64</code> with <code>x86</code> in the commands.</p></noscript>"""
 
 
-def command(value, x86=None):
+def command(value, x86=None, *, scrollable=False):
     variant = f' data-x86="{escape(x86)}"' if x86 else ""
-    return f"""<div class="command"><pre><code translate="no"{variant}>{escape(value)}</code></pre>
+    region = ' tabindex="0" role="region" aria-label="PowerShell build commands"' if scrollable else ""
+    return f"""<div class="command"><pre{region}><code translate="no"{variant}>{escape(value)}</code></pre>
     <button class="copy" aria-live="polite">Copy</button></div>"""
 
 
@@ -438,6 +444,35 @@ def optional_extensions(helper):
     </div></section>"""
 
 
+def windows_build(repo, target):
+    """A single clean checkout and build, with no automatic installation or app launch."""
+    r = RELEASES[repo]
+    steps = [
+        f'git clone --no-checkout {GITHUB}{repo}.git "{r["folder"]}"',
+        f'Set-Location -LiteralPath "{r["folder"]}"',
+        f'git switch --detach {r["commit"]}',
+        f'python -I tools/release_env.py --arch {target}',
+        r"$env:Path = (Resolve-Path -LiteralPath '.\.venv\Scripts').Path + ';' + $env:Path",
+    ]
+    if repo == "limdex-market" and target == "x86":
+        steps.append("python -I tools/build_curl_x86.py")
+    steps.extend([
+        "python -m pip install -r requirements.lock.txt",
+        "python -m pip check",
+        r".\build.bat",
+        f'python tools/prepare_release.py --exe {r["executable"]} --arch {target}',
+    ])
+    lines = ["& {", "  $ErrorActionPreference = 'Stop'", "  $pathBefore = $env:Path",
+             "  $folderBefore = Get-Location", "  try {"]
+    for step in steps:
+        lines.append("    " + step)
+        if step.startswith(("python ", "git ", ".\\")):
+            lines.append("    if ($LASTEXITCODE) { throw 'Build stopped. Check the error above.' }")
+    lines.extend([r"    (Resolve-Path -LiteralPath '.\build\release').Path", "  } finally {",
+                  "    $env:Path = $pathBefore", "    Set-Location -LiteralPath $folderBefore", "  }", "}"])
+    return "\n".join(lines)
+
+
 def downloads(package=None, helper=None):
     tabs, rows = [], []
     guide = next(g for g in GUIDES if g["id"] == "shortcuts")
@@ -452,6 +487,7 @@ def downloads(package=None, helper=None):
         selector = "" if is_catalog else architecture(key + "-architecture")
         tabs.append(f'<a id="get-{key}" role="tab" aria-controls="{key}" href="#{key}">{icon(key)}{short}</a>')
         source = f'{GITHUB}{p["repo"]}/tree/{r["commit"]}'
+        build_steps = ""
         if is_catalog:
             setup = "docs-catalog.html"
             requirements = "Install in Chrome"
@@ -462,7 +498,14 @@ def downloads(package=None, helper=None):
         else:
             setup = "docs-install.html"
             requirements = "System requirements and setup"
-            instructions = ('Build on 64-bit Windows. To run the app, install WebView2 Evergreen and '
+            build_steps = (
+                '<p>Use 64-bit Windows with Git and 64-bit Python 3.12. Open PowerShell in a new, empty folder. '
+                f'This builds {name} for <strong data-x86="x86">x64</strong> from the listed revision.</p>'
+                '<div class="build-script">'
+                + command(windows_build(p["repo"], "x64"), windows_build(p["repo"], "x86"), scrollable=True)
+                + '</div><p>Open the <code>build\\release</code> folder printed in PowerShell. '
+                'Verify it below before extracting. <a href="docs-source.html#part-4">Build guide</a></p>')
+            instructions = ('To run the app, install WebView2 Evergreen and '
                             '<span data-x86="Microsoft Visual C++ v14 x86">Microsoft Visual C++ v14 x64</span>. '
                             f'Extract the whole ZIP into <code>{r["folder"]}\\dist</code>. '
                             f'Open <code>{r["executable"]}</code> with <code>_internal</code> beside it. '
@@ -472,9 +515,9 @@ def downloads(package=None, helper=None):
             action = f'<a class="button" download href="downloads/{r["filename"]}">{icon("download")} Download Catalog ZIP</a>'
             check = f'<p>Expected SHA-256</p><code class="digest">{r["sha256"]}</code>'
         else:
-            section = "part-3" if is_catalog else "part-4"
             platform = "Chrome" if is_catalog else "Windows"
-            action = f'<a class="button" href="docs-source.html#{section}">Build for {platform} {icon("arrow")}</a>'
+            target = 'href="docs-source.html#part-3"' if is_catalog else 'href="docs-source.html" data-build'
+            action = f'<a class="button" {target}>Build for {platform} {icon("arrow")}</a>'
             variant = f' data-x86="{r["filename_x86"]}.sha256"' if not is_catalog else ""
             check = f'<p>Compare all 64 characters with <code translate="no"{variant}>{r["filename"]}.sha256</code> from the same build.</p>'
         label = "Verify this ZIP" if packaged else "Verify your build"
@@ -489,6 +532,7 @@ def downloads(package=None, helper=None):
           {picture(p["feature"], compact=True)}
         </div>
         <details><summary>{requirements} {icon('down')}</summary>
+        {build_steps}
         <p>{instructions}</p></details>
         <details><summary>Keyboard shortcuts {icon('down')}</summary>
         {shortcut_list(key)}
@@ -542,6 +586,14 @@ def render(section):
                 continue
             case "paragraphs":
                 out.extend(f"<p>{inline(x)}</p>" for x in values)
+            case "tools":
+                out.append('<nav class="guide-tools" aria-label="Product guides">')
+                for product in PRODUCTS:
+                    key = product["id"]
+                    name = escape(product["name"].removeprefix("Limdex "))
+                    out.append(f'<a href="docs-{key}.html">{icon(key)}<strong>{name}</strong>'
+                               f'<span>{escape(product["job"])}</span>{icon("arrow")}</a>')
+                out.append("</nav>")
             case "steps" | "bullets":
                 tag = "ol" if key == "steps" else "ul"
                 items = "".join(f"<li>{inline(x)}</li>" for x in values)
@@ -595,6 +647,8 @@ def docs():
             for key, value in section.items():
                 if key == "shortcuts":
                     words.extend(combo + " " + plain(action) for combo, action in SHORTCUTS[value])
+                elif key == "tools":
+                    words.extend(p["name"] + " " + p["job"] for p in PRODUCTS)
                 elif key == "architecture":
                     words.append("Windows x64 64-bit x86 32-bit")
                 elif key == "market_x86":

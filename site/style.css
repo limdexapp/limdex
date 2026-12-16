@@ -98,9 +98,29 @@ footer nav { flex-wrap:wrap; gap:0 24px; font-weight:700 }
 .shot:is(.popup,.comma-list,.drop-settings) { max-width:360px; margin-inline:auto }
 .preview .shot { max-width:none }
 .preview .image { aspect-ratio:640/514 }
-.preview .shot.ad-poster .image { background:var(--panel) }
+.preview .shot.ad-poster .image { aspect-ratio:auto; background:var(--panel) }
 .preview .shot.popup picture { width:min(100%,354px) }
 .preview .shot.popup img { max-height:calc(36vw - 40px); object-fit:contain }
+/* Keep the chooser still when switching between differently shaped captures. */
+@media (min-width:901px) {
+  .chooser { min-height:min(790px,calc(100svh - var(--bar))); padding-block:32px; gap:5% }
+  .pitch h1 { font-size:clamp(46px,5vw,68px); letter-spacing:-.055em }
+  .preview { width:100%; justify-self:center }
+  .preview .shot { max-width:min(100%, max(450px, 72svh)); margin-inline:auto }
+  .preview .shot.ad-poster { max-width:none }
+  .preview .shot.popup .image { aspect-ratio:auto; box-shadow:none }
+  .preview .shot.popup picture { width:min(100%,354px,42svh) }
+  .preview .shot.popup img { max-height:none }
+  .preview .shot.popup .image picture { border:1px solid var(--border); border-radius:14px; overflow:hidden }
+  .preview section { width:min(100%, max(450px, 72svh)); margin-inline:auto }
+  .preview #show-rolimons { width:100% }
+}
+@media (min-width:901px) and (max-height:850px) {
+  .chooser { padding-block:18px }
+  .preview section { width:min(100%, max(410px, calc((100svh - 325px) * 1.24))) }
+  .preview .actions { margin-top:10px }
+  .preview .selection { margin-bottom:10px }
+}
 .caption { display:flex; align-items:start; justify-content:space-between; gap:10px }
 .caption .icon { width:20px; height:20px; margin-right:4px }
 .shot:hover .image,.shot:focus-visible .image { box-shadow:0 0 0 2px var(--accent) }
@@ -195,6 +215,14 @@ figure { min-width:0 }
 .release details p { max-width:72ch }
 .release summary { min-height:56px; gap:8px }
 .release .command { margin:12px 0 18px }
+.release details p+p { margin-top:12px }
+.build-script pre { font-size:14px; max-height:clamp(12rem,100svh - 21rem,20rem); overflow:auto; overscroll-behavior:contain }
+.build-script pre:focus-visible { outline-offset:-2px }
+.release details[open] summary { margin-bottom:8px }
+@media(max-width:600px) {
+  .build-script .command { display:grid; grid-template-columns:minmax(0,1fr); gap:0 }
+  .build-script .copy { grid-row:1; justify-self:end }
+}
 .release-links { display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 14px; padding-top:14px; border-top:1px solid var(--border) }
 .release-links .text { font-size:14px }
 .digest { display:block; margin:6px 0 18px; user-select:all }
@@ -250,6 +278,19 @@ article h2 .icon { color:var(--muted); font-size:15px; vertical-align:baseline }
 article h2 a:hover .icon,article h2:target .icon { color:var(--accent) }
 article :is(p,ul,ol,figure,.note,.command)+* { margin-top:16px }
 article a { font-weight:720 }
+.guide-tools a {
+  display:grid; grid-template-columns:24px 78px 1fr 18px; gap:12px; align-items:center;
+  padding:14px 6px; text-decoration:none; border-bottom:1px solid var(--border)
+}
+.guide-tools a:hover strong,.guide-tools a:focus-visible strong { text-decoration:underline }
+.guide-tools .icon { color:var(--accent) }
+.guide-tools span { font-weight:540; color:var(--text); line-height:1.5 }
+.guide-tools a:hover span { color:var(--accent) }
+@media(max-width:580px) {
+  .guide-tools a { grid-template-columns:22px 1fr 18px; row-gap:2px; padding-inline:0 }
+  .guide-tools span { grid-column:2; font-size:15px }
+  .guide-tools .arrow { grid-column:3; grid-row:1/3 }
+}
 article li+li { margin-top:10px }
 article li::marker { color:var(--accent); font-weight:780 }
 article ul,article ol { padding-left:24px }
@@ -489,8 +530,9 @@ dialog:has(#zoom[aria-pressed="true"]) .canvas img { max-width:none; max-height:
 .related,.support-links { padding-top:20px }
 .related a,.support-links a,.topics a { min-height:44px; display:inline-flex; align-items:center; text-decoration:none; color:var(--accent) }
 .related a:hover,.topics a:hover,.support-links a:hover { text-decoration:underline }
-.topics { margin-top:8px; font-size:14px; gap:0 18px }
-.topics a { color:var(--muted) }
+.topics { margin-top:10px; border-top:1px solid var(--border); font-size:14px; gap:0 20px }
+.topics a { color:var(--text) }
+.topics a:hover { color:var(--accent) }
 .product-features dt a { display:inline-flex; align-items:center; gap:8px; text-decoration:none; min-height:44px; margin-block:-10px }
 .product-features dt a:hover { text-decoration:underline }
 .product-features .icon { width:16px; height:16px }

@@ -20,7 +20,17 @@ git clone https://github.com/limdexapp/limdex-trades.git "Trade Bot Ecosystem"
 git clone https://github.com/limdexapp/limdex-catalog.git "Rolimons Extension"
 ```
 
-Use each component README for setup and tests. Use separate Python 3.12 environments. Trades uses loopback port 5000 and Market uses 5100. Keep both local.
+In the project folder, compare `git rev-parse HEAD` with the [listed revision](../site/releases.json). To build that revision from a newer checkout, run `git switch --detach COMMIT` with its full ID. Follow the component README for setup and tests. Use separate Python 3.12 environments.
+
+## Discord alerts
+
+1. In **Settings**, open **Discord notifications** in Market or **Discord** in Trades. If a channel is already connected, go to step 3.
+2. Choose **Connect Discord**. Authorize a private channel where you can manage webhooks. This becomes the default for both apps under your Windows account.
+3. Select **Send test alert** once and check the channel for the message.
+
+Market’s **Add channel** lets you split alerts under **Channel assignments**. Starred choices follow the default. Trades has one channel picker for all updates. Pick a saved channel or **Connect another channel…** for Trades alone. Changes apply immediately. Discord Sender is separate.
+
+**Manage → Disconnect** removes the channel from both apps on this PC. To revoke access, delete the webhook in Discord’s server integrations. See [where connections are stored](architecture.md).
 
 ## Optional helpers
 

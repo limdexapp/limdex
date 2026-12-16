@@ -69,6 +69,11 @@ narrow.addEventListener("change", alignMenu);
 alignMenu();
 window.addEventListener("pageshow", () => toggle(menu, false));
 
+function resetCommand(command) {
+  command.querySelector("pre").scrollTop = 0;
+  command.querySelector(".copy").textContent = "Copy";
+}
+
 // Keep the chosen Windows target in the URL and the relevant guide links.
 // Only the two compiled-in variants can affect commands, filenames or paths.
 const architecture = all(".architecture");
@@ -84,6 +89,8 @@ if (architecture.length) {
     for (const node of all("[data-x86]")) {
       node.dataset.x64 ??= node.textContent;
       node.textContent = win32 ? node.dataset.x86 : node.dataset.x64;
+      const command = node.closest(".command");
+      if (command) resetCommand(command);
     }
     for (const item of all("[data-x86-only]")) item.hidden = !win32;
     for (const link of links) {
@@ -104,6 +111,23 @@ if (architecture.length) {
   }
   window.addEventListener("pageshow", restore);
   restore();
+}
+
+// Keep the guide link usable without JavaScript and for open-in-new-tab.
+for (const link of all("[data-build]")) {
+  const details = link.closest(".release").querySelector("details");
+  const summary = details.querySelector("summary");
+  details.addEventListener("toggle", () => {
+    if (!details.open) resetCommand(details.querySelector(".command"));
+  });
+  link.onclick = event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    details.open = true;
+    resetCommand(details.querySelector(".command"));
+    summary.focus({preventScroll: true});
+    summary.scrollIntoView({block: "start"});
+  };
 }
 
 // Downloads uses the original section fragments. Home links to the selector itself.
@@ -248,7 +272,9 @@ for (const button of all(".copy")) {
     const code = button.closest(".command").querySelector("code");
     clearTimeout(reset);
     try {
-      await navigator.clipboard.writeText(code.textContent);
+      const text = code.textContent;
+      await navigator.clipboard.writeText(text);
+      if (code.textContent !== text) return;
       button.textContent = "Copied";
     } catch {
       const range = document.createRange();
@@ -292,7 +318,9 @@ if (search) {
     "docs-trade-bot.html#part-3": "copy protection serial blacklist exclude",
     "docs-trade-bot.html#part-5": "quota recipient filters",
     "docs-trade-bot.html#part-6": "delay resume waiting limits",
+    "docs-trade-bot.html#part-7": "discord setup webhook bot channel notifications",
     "docs-rolimons.html#part-1": "ad poster",
+    "docs-rolimons.html#part-6": "discord setup webhook bot token channel notifications",
     "docs-catalog.html#part-1": "install extension chrome setup custom filters sellers",
     "docs-catalog.html#part-2": "export copy download ids",
     "docs-privacy.html#part-2": "credential sync cookie cookies importer permissions extension",
@@ -300,6 +328,7 @@ if (search) {
     "docs-rolimons.html#part-5": "adurite helper extension sniper tampermonkey",
     "docs-privacy.html#part-3": "security report",
     "docs-troubleshooting.html#part-1": "help problem error",
+    "docs-troubleshooting.html#part-7": "discord not working webhook failed alerts missing notifications disconnected",
     "docs-source.html#part-1": "github source history repository",
     "docs-shortcuts.html#part-1": "ctrld shiftf10 altup altdown reorder arrow keys",
     "docs-shortcuts.html#part-2": "ctrld ctrldrag shiftf10 altup altdown reorder arrow keys f2",

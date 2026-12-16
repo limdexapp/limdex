@@ -108,9 +108,20 @@ def interactions(page, width):
     assert market.get_by_role("radio", name="32-bit (x86)").is_checked()
     assert "WOW64" not in market.inner_text()
     assert "Visual C++ v14 x86" in market.locator("details").first.text_content()
-    assert "rolimons-app-windows-x86.zip" in market.locator(".command code").text_content()
+    assert "rolimons-app-windows-x86.zip" in market.locator("details").last.locator(".command code").text_content()
     assert market.locator(".actions .text").get_attribute("href") == "docs-install.html?arch=x86"
     market.locator(".actions .button").click()
+    build = market.locator(".build-script")
+    assert build.is_visible() and market.locator("summary:focus").count() == 1
+    assert "--arch x86" in build.locator("code").text_content()
+    assert "build_curl_x86.py" in build.locator("code").text_content()
+    build.locator("pre").evaluate("node => node.scrollTop = 90")
+    market.get_by_role("radio", name="64-bit (x64)").check()
+    assert "--arch x64" in build.locator("code").text_content()
+    assert "build_curl_x86.py" not in build.locator("code").text_content()
+    assert build.locator("pre").evaluate("node => node.scrollTop") == 0
+    market.get_by_role("radio", name="32-bit (x86)").check()
+    market.get_by_role("link", name="Build guide", exact=True).click()
     page.wait_for_url((DIST / "docs-source.html").as_uri() + "?arch=x86#part-4")
     page.locator("[data-x86-only] .command").wait_for(state="visible")
     assert page.locator("code[data-x86]").count() == 3
@@ -136,7 +147,7 @@ def interactions(page, width):
         assert panel.get_attribute("id") == key
         panel.locator("summary").nth(1).click()
         assert panel.locator(".shortcuts kbd").first.is_visible()
-        panel.locator("details a").click()
+        panel.locator("details").nth(1).locator("a").click()
         assert page.url.endswith(f"docs-shortcuts.html#part-{i}")
     visit("docs")
     search = page.get_by_role("searchbox")

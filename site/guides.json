@@ -8,17 +8,14 @@
     "sections": [
       {
         "title": "Which tool do you need?",
-        "bullets": [
-          "[Trades](docs-trade-bot.html) finds swaps for your limiteds and shows who owns the items you want.",
-          "[Market](docs-rolimons.html) watches Adurite prices, tracks trade requests and posts your ads.",
-          "[Catalog](docs-catalog.html) filters items on Rolimon’s and saves the matching IDs."
-        ]
+        "tools": true
       },
       {
         "title": "Preview or install",
         "paragraphs": [
           "Preview [a trade](trade-bot.html) or [an ad](rolimons.html) offline. The apps and the live catalog can contact other sites.",
-          "Choose a [download](downloads.html), then [install on Windows](docs-install.html) or [add Catalog to Chrome](docs-catalog.html#part-1).",
+          "On Windows, [build and install Trades or Market](docs-install.html). In Chrome, [install Catalog](docs-catalog.html#part-1) from its ZIP.",
+          "Want alerts? [Connect Discord](docs-rolimons.html#part-6) once for both apps or [pick a channel in Trades](docs-trade-bot.html#part-7).",
           "See [keyboard shortcuts](docs-shortcuts.html) for editing trades, moving ads and saving filters."
         ]
       },
@@ -41,16 +38,16 @@
     "id": "install",
     "group": "Get started",
     "title": "Install on Windows",
-    "intro": "Check `Settings → System → About → System type`. Use x64 on 64-bit Intel or AMD Windows. Choose x86 if you need a 32-bit app. Both ZIPs include Python. For Chrome filters, use the [Catalog guide](docs-catalog.html).",
+    "intro": "Build your Windows ZIP from source. Check `Settings → System → About → System type`. Choose x64 on 64-bit Intel or AMD Windows, or x86 if you need a 32-bit app. For Chrome filters, [install Catalog](docs-catalog.html).",
     "next": "trade-bot",
     "sections": [
       {
-        "title": "Verify the ZIP",
+        "title": "Build and verify the ZIP",
         "architecture": true,
         "steps": [
-          "Select [Trades](downloads.html#trade-bot) or [Market](downloads.html#rolimons). The Windows apps are available as source. [Check the revision](docs-source.html#part-1), then [build the ZIP](docs-source.html#part-4).",
-          "Find the ZIP and its matching `.zip.sha256` file in `build\\release`. Check the revision against the one you selected on [Downloads](downloads.html).",
-          "Open PowerShell in the folder containing the ZIP. Use the first command for Trades or the second for Market."
+          "On 64-bit Windows, [get the source](docs-source.html#part-1) for Trades or Market and [build the ZIP](docs-source.html#part-4). The finished package includes Python.",
+          "In `build\\release`, find the ZIP and open its matching `.zip.sha256` file in a text editor.",
+          "Open PowerShell in that folder. Run the first command for Trades or the second for Market."
         ],
         "commands": [
           "(Get-FileHash -Algorithm SHA256 .\\trade-bot-ecosystem-windows-x64.zip).Hash",
@@ -76,7 +73,7 @@
           "Check `README.txt` for Microsoft’s download links. Install WebView2 Evergreen and the Visual C++ v14 runtime matching your app. A 32-bit app needs the x86 runtime even on 64-bit Windows.",
           "Review the included notices and open the executable. Startup can contact providers. Keep credentials blank and leave browser helpers off. An empty inventory is normal.",
           "Open `Settings`. Leave Trades stopped. In Market, choose `Keep stopped` if prompted. If settings look unfamiliar, quit and [check the app folder](docs-troubleshooting.html#part-1).",
-          "Close the app and confirm `dist\\data\\config.json` exists. For Trades drop detection, review `dist\\resources\\Values.txt` and copy it into `dist\\data` only if no tier file exists there."
+          "Quit the app and confirm `dist\\data\\config.json` exists. For Trades drop detection, review `dist\\resources\\Values.txt` and copy it into `dist\\data` only if no tier file exists there."
         ],
         "paragraphs": [
           "Continue with [trade review](docs-trade-bot.html#part-2) or [an ad draft](docs-rolimons.html#part-1). See [local data and permissions](docs-privacy.html) before adding account details."
@@ -156,6 +153,14 @@
           "Select `Stop` and wait for `Stopped`. Check `Sending` and your provider’s history before retrying. Stopping cannot recall an offer already submitted.",
           "On reopening, choose `Restore` if offered. Check the queue, limits and copy exclusions, then `Prepare` again. Restoring a workspace never starts the sender."
         ]
+      },
+      {
+        "title": "Choose a Discord channel",
+        "steps": [
+          "Open `Settings` → `Discord`. Choose `Connect Discord` for your first channel. If the picker says `Disconnected`, select a saved channel.",
+          "Trades sends all updates to one channel. Keep the starred `Default` to follow [Market’s choice](docs-rolimons.html#part-6), select a saved channel or choose `Connect another channel…`. Changes apply immediately.",
+          "To check delivery, choose `Send test alert` once and look for the message in that channel."
+        ]
       }
     ]
   },
@@ -184,7 +189,7 @@
         "steps": [
           "Open [Trade Alerts](market/trade-alerts/index.html). Use `Inventory` to track requests for items you own. Use `Wanted` to track offers of items you want.",
           "For an item worth 1,000, set `Max extra value` to 50% to allow up to 500 more in other items.",
-          "Leave `Start alerts` untouched while reviewing. Starting the service checks Rolimon’s trade listings and can send matches to the configured Discord channel."
+          "Review the filters before choosing `Start alerts`. It checks Rolimon’s trade listings and can send matches to [your Discord channel](docs-rolimons.html#part-6)."
         ],
         "paragraphs": [
           "To edit the value filters for one item, focus its `Inventory` card and press `F2`."
@@ -199,9 +204,8 @@
         "bullets": [
           "With no targets, Deals scans valued items between `Min value` and `Max value`. Specific targets bypass this range and can use RAP when a value is missing.",
           "Choose `Payment methods` and set `Max rate` up to $10 per 1,000 value. A $15 total for 5,000 value costs $3 per 1,000.",
-          "In the Market preview, `Public UAID only` skips listings without a shared copy ID. When a seller shares it, choose `Item history` in the Discord alert to check that copy on Rolimon’s.",
+          "Choose `Public UAID only` to skip listings without a shared copy ID. Open `Item history` in a [Discord alert](docs-rolimons.html#part-6) to check that copy on Rolimon’s.",
           "Set `Poll interval` in seconds. `Start deals` begins monitoring. Clearing targets broadens the search. `Stop` ends monitoring.",
-          "For Discord alerts, set `Settings` → `Credentials` → `Discord Bot Token` and `Settings` → `Adurite` → `Bot Alert Channel ID`. Choose `Save changes`. Without both, Market logs matches locally.",
           "`View on Adurite` opens the regular homepage unless Market detects [Adurite Helper](docs-rolimons.html#part-5) and helper links are enabled. The extension can highlight a match in Chrome."
         ],
         "shot": "scraper"
@@ -226,6 +230,18 @@
           "Open `View on Adurite` from a new alert in that Chrome profile. Open the highlighted item. Check the price, seller and payment method yourself. If an exact match is missing or ambiguous, compare listings manually."
         ],
         "note": "The helper stops looking after 30 seconds. Select `Dismiss` to clear it sooner. For plain links even while connected, clear the checkbox in Extensions and select `Save changes`."
+      },
+      {
+        "title": "Connect Discord alerts",
+        "steps": [
+          "Open `Settings` → `Discord notifications`. Choose `Connect Discord` for the first channel or `Add channel` for another. If yours is already listed, skip to the test.",
+          "In Discord, choose a private channel where you can manage webhooks and authorize Limdex. The first channel becomes the default for both apps on this Windows account.",
+          "Select `Send test alert` once. Check for the message in Discord. Use `Manage` to give the channel a name in both apps."
+        ],
+        "paragraphs": [
+          "One channel covers Ad Poster, Trade Alerts, Adurite Deals and [Trades](docs-trade-bot.html#part-7). With a second channel, `Channel assignments` opens automatically. Starred choices follow the default. Click another channel’s star to change it. Unstarred choices stay put."
+        ],
+        "note": "After the first connection, alerts ignore advanced bot settings. Discord Sender is separate. [Troubleshoot a missing alert](docs-troubleshooting.html#part-7)."
       }
     ]
   },
@@ -239,8 +255,11 @@
       {
         "title": "Load Catalog in Chrome",
         "steps": [
-          "Open [Catalog downloads](downloads.html#catalog). Use the ZIP if available or [build it from source](docs-source.html#part-3). Run the PowerShell command below in the folder containing the ZIP. On macOS use `shasum -a 256 rolimons-extension.zip`. On Linux use `sha256sum rolimons-extension.zip`. Compare all 64 characters with the SHA-256 on Downloads for the packaged ZIP or with `rolimons-extension.zip.sha256` for your own build. Ignore letter case. Stop if any differ.",
-          "Extract into a new `Rolimons Extension` folder. Confirm `commit` in `BUILD.json` matches the source revision on Downloads or your own checkout. In `chrome://extensions`, enable `Developer mode`, choose `Load unpacked` and select the folder containing `manifest.json`.",
+          "Get the [Catalog ZIP](downloads.html#catalog) or [build it from source](docs-source.html#part-3).",
+          "In the ZIP folder, run the PowerShell command below. On macOS use `shasum -a 256 rolimons-extension.zip`. On Linux use `sha256sum rolimons-extension.zip`.",
+          "Compare all 64 characters with the SHA-256 on Downloads or your local `rolimons-extension.zip.sha256`. Ignore letter case. Stop if any differ.",
+          "Extract into a new `Rolimons Extension` folder. Confirm `commit` in `BUILD.json` matches Downloads or your checkout.",
+          "In `chrome://extensions`, enable `Developer mode`, choose `Load unpacked` and select the folder containing `manifest.json`.",
           "Reload `https://www.rolimons.com/catalog`. Open `Custom Filters` and set `Min Sellers` to 3. Keep that tab active and open Catalog from Chrome’s Extensions menu."
         ],
         "commands": [
@@ -335,6 +354,7 @@
           "Trades and Market keep unencrypted settings in `data\\config.json` beside each executable or under the source folder. This can include cookies, keys, tokens and two-factor secrets. Caches, saves and `app.log` can identify people or items.",
           "Trades can request Roblox inventory, account information and thumbnails, Rolimon’s prices, owners and profiles, and RoUtility values and rankings. Sending can submit trades to Roblox and report progress to Discord.",
           "Market can request inventory from Roblox, read listings and post ads through Rolimon’s or RoUtility, and poll Adurite. Configured Discord features can transmit alerts, messages and attachments.",
+          "Windows encrypts [Discord webhook credentials](docs-rolimons.html#part-6) for your account. Other programs running as you can use them. Previous bot tokens can remain in app settings.",
           "Current Catalog builds use `activeTab` to check the selected tab, `storage` for thresholds and `nativeMessaging` for optional staging. Scripts run on Rolimon’s catalog, deals and player pages. The site can read locally saved filters and IDs.",
           "These guides use local search and save the color theme in your browser when allowed. Opening a GitHub link contacts GitHub."
         ],
@@ -374,6 +394,7 @@
       {
         "title": "Revoke access and uninstall",
         "steps": [
+          "For Discord alerts, choose `Manage` → `Disconnect` to forget the channel in both apps on this PC. Remove its webhook in the server’s integration settings to revoke access. Check for older webhooks if you connected more than once.",
           "Turn off `Sync automatically`, uncheck services and choose `Save preferences`. Check Chrome’s site access. These changes stop future transfers and leave existing files intact.",
           "At `chrome://extensions`, remove the relevant extension. If you installed a helper, close Chrome and run the matching `uninstall_host.bat` where supplied before removing its folder.",
           "Quit the apps. Revoke old sessions at the provider and remove saved credentials from every installation and backup. Remember Market’s separate RoUtility session file.",
@@ -470,6 +491,14 @@
           "Clear any search you already entered before reopening the link. The helper leaves your own search alone.",
           "If the item sold, the price changed or the site layout changed, check the live listing manually. An alert never reserves an item."
         ]
+      },
+      {
+        "title": "A Discord alert is missing",
+        "steps": [
+          "Check the channel in [Market](docs-rolimons.html#part-6) or [Trades](docs-trade-bot.html#part-7). If it says `Disconnected`, select a channel. A removed channel’s alerts stay off until reassigned.",
+          "Choose `Send test alert` once. Check Discord before retrying. If Discord declines delivery, confirm you can manage webhooks and reconnect the channel.",
+          "If the test arrives, check the service’s filters and status. A test does not start monitoring or sending trades."
+        ]
       }
     ]
   },
@@ -484,6 +513,7 @@
         "title": "Desktop processes",
         "paragraphs": [
           "Each `main.py` starts a Flask server on `127.0.0.1` and opens a pywebview window. Trades uses port `5000` and Market uses `5100`. Keep both interfaces local.",
+          "Discord authorization temporarily uses `127.0.0.1:51743`. One app at a time can request `webhook.incoming`. Both read the shared channels and assignments from `%LOCALAPPDATA%\\Limdex\\Discord\\connections.dpapi`, protected with Windows DPAPI.",
           "Market keeps [extension status](docs.html#part-3) in memory. Each signal expires after 135 seconds. This does not test native host registration, grant access or verify a sync. The website never checks your browser for extensions."
         ],
         "bullets": [
@@ -521,30 +551,31 @@
     "id": "source",
     "group": "Development",
     "title": "Build and test from source",
-    "intro": "Use clean checkouts and synthetic settings. The PowerShell commands assume Windows x64, 64-bit Python 3.12 on PATH, Git and Node.js 22 or later.",
+    "intro": "Use PowerShell on 64-bit Windows with Git and 64-bit Python 3.12 on PATH. For Catalog tests and site checks, also install Node.js 22 or later.",
     "next": "architecture",
     "sections": [
       {
-        "title": "Find a source revision",
+        "title": "Get the source",
         "paragraphs": [
-          "Open the project below and confirm the owner is `limdexapp`. Clone into a fresh folder. To match a specific build, copy its full revision from [Downloads](downloads.html) and run `git switch --detach COMMIT` with that ID. Run the checks below. A clean checkout prints nothing for `git status --short`.",
-          "Save the full commit ID from `git rev-parse HEAD` before building. Compare it with `commit` in the package’s `BUILD.json`. The default branch can move."
+          "Open PowerShell in a new folder away from installed apps. Run just the block for your tool. It selects the revision on [Downloads](downloads.html) and opens the project folder."
         ],
+        "commands": [
+          "# Trades\ngit clone --no-checkout https://github.com/limdexapp/limdex-trades.git \"Trade Bot Ecosystem\"\nif ($LASTEXITCODE) { throw 'Clone failed' }\nSet-Location -LiteralPath \"Trade Bot Ecosystem\"\ngit switch --detach {trades_commit}",
+          "# Market\ngit clone --no-checkout https://github.com/limdexapp/limdex-market.git \"Rolimons Ecosystem\"\nif ($LASTEXITCODE) { throw 'Clone failed' }\nSet-Location -LiteralPath \"Rolimons Ecosystem\"\ngit switch --detach {market_commit}",
+          "# Catalog\ngit clone --no-checkout https://github.com/limdexapp/limdex-catalog.git \"Rolimons Extension\"\nif ($LASTEXITCODE) { throw 'Clone failed' }\nSet-Location -LiteralPath \"Rolimons Extension\"\ngit switch --detach {catalog_commit}"
+        ],
+        "note": "Stop on any error. Check that `git rev-parse HEAD` matches the full revision and `git status --short` prints nothing. Continue to [build for Windows](docs-source.html#part-4) or [package Catalog](docs-source.html#part-3).",
         "bullets": [
           "[Trades source](https://github.com/limdexapp/limdex-trades) and [Trades history](https://github.com/limdexapp/limdex-trades/commits/main/)",
           "[Market source](https://github.com/limdexapp/limdex-market) and [Market history](https://github.com/limdexapp/limdex-market/commits/main/)",
           "[Catalog source](https://github.com/limdexapp/limdex-catalog) and [Catalog history](https://github.com/limdexapp/limdex-catalog/commits/main/)",
           "[Site source](https://github.com/limdexapp/limdex) and [site history](https://github.com/limdexapp/limdex/commits/main/)"
-        ],
-        "commands": [
-          "git status --short\ngit rev-parse HEAD\ngit log -1 --oneline"
-        ],
-        "note": "Native integrations expect sibling folders named `Trade Bot Ecosystem`, `Rolimons Ecosystem` and `Rolimons Extension`. Test away from installed apps."
+        ]
       },
       {
         "title": "Run desktop checks",
         "paragraphs": [
-          "Start in a separate PowerShell session for each app. Use 64-bit Python 3.12 for desktop tests. Dependency and Chromium installs need network access. Use the last command only in Market with both sibling checkouts."
+          "Use a separate checkout for tests. Installing dependencies and Chromium needs network access. For the final Market check, clone Trades and Catalog beside Market using the folder names above."
         ],
         "commands": [
           "python --version\npython -m venv .venv\n$env:Path = (Resolve-Path -LiteralPath '.\\.venv\\Scripts').Path + ';' + $env:Path",
@@ -557,7 +588,7 @@
       {
         "title": "Check and package Catalog",
         "paragraphs": [
-          "Run both suites in a clean Catalog checkout. The packager includes only approved files. Check `build\\rolimons-extension.zip` against its `.sha256` file before [loading it in Chrome](docs-catalog.html#part-1)."
+          "In [your Catalog checkout](docs-source.html#part-1), run both suites and build the ZIP. Check `build\\rolimons-extension.zip` against its `.sha256` file before [loading it in Chrome](docs-catalog.html#part-1)."
         ],
         "commands": [
           "node --test test/ux_proposals.test.js\npython -m unittest discover -s test",
@@ -568,8 +599,8 @@
         "title": "Build a Windows package",
         "architecture": true,
         "paragraphs": [
-          "Build on 64-bit Windows with Git and Python 3.12. Close the app and open PowerShell in [a fresh checkout of Trades or Market](docs-source.html#part-1). Use a separate checkout for each architecture. Start without a `.venv` folder.",
-          "Create a build environment with Astral’s verified Python 3.12.16 and OpenSSL 3.5.10. Run the shared steps, then only the final command for your app. The PATH change lasts for this PowerShell session."
+          "Close the app. Start in [a fresh Trades or Market checkout](docs-source.html#part-1) without a `.venv` folder. Use a separate checkout for each architecture.",
+          "Run the shared commands in order, then only the final command for your app. The first step downloads and verifies Python 3.12.16. The PATH change lasts for this PowerShell session."
         ],
         "commands": [
           "python -I tools/release_env.py --arch x64\n$env:Path = (Resolve-Path -LiteralPath '.\\.venv\\Scripts').Path + ';' + $env:Path"

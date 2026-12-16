@@ -10,7 +10,7 @@
     "scenario": "An item worth 5,000 has two listings. The $14 seller keeps the UAID private. The $15 seller shares it.",
     "notes": [
       ["Choose what to watch", "Pick individual limiteds or leave the selection empty to scan a value range."],
-      ["Check a copy’s history", "In the Market preview, [Discord alerts](docs-rolimons.html#part-3) link to that copy on Rolimon’s when the seller shares its UAID."],
+      ["Check a copy’s history", "When the seller shares a UAID, choose `Item history` in the [Discord alert](docs-rolimons.html#part-6) to see that copy on Rolimon’s."],
       ["Open Adurite", "Alerts open Adurite’s homepage. The optional [Adurite Helper](extensions.html#adurite-helper) highlights the item and price in Chrome."]
     ]
   },
