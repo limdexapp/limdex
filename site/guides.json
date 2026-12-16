@@ -355,6 +355,7 @@
           "Trades and Market keep unencrypted settings in `data\\config.json` beside each executable or under the source folder. This can include cookies, keys, tokens and two-factor secrets. Caches, saves and `app.log` can identify people or items.",
           "Trades can request Roblox inventory, account information and thumbnails, Rolimon’s prices, owners and profiles, and RoUtility values and rankings. Sending can submit trades to Roblox and report progress to Discord.",
           "Market can request inventory from Roblox, read listings and post ads through Rolimon’s or RoUtility, and poll Adurite. Configured Discord features can transmit alerts, messages and attachments.",
+          "Packaged Windows apps [check GitHub for updates](docs-updates.html#part-2) at startup and every 12 hours. Checks send no app settings. Choosing to build downloads source and dependencies from GitHub and PyPI.",
           "Windows encrypts [Discord webhook credentials](docs-rolimons.html#part-6) for your account. Other programs running as you can use them. Previous bot tokens can remain in app settings.",
           "Current Catalog builds use `activeTab` to check the selected tab, `storage` for thresholds and `nativeMessaging` for optional staging. Scripts run on Rolimon’s catalog, deals and player pages. The site can read locally saved filters and IDs.",
           "These guides use local search and save the color theme in your browser when allowed. Opening a GitHub link contacts GitHub."
@@ -408,7 +409,7 @@
     "id": "updates",
     "group": "Maintenance",
     "title": "Update or roll back",
-    "intro": "Try each update in a separate folder. Keep your old version and its data together until the new one works.",
+    "intro": "A download arrow appears in Market or Trades when a verified update is available. You decide when to restart.",
     "next": "troubleshooting",
     "sections": [
       {
@@ -420,11 +421,14 @@
         ]
       },
       {
-        "title": "Test the replacement",
+        "title": "Update on Windows",
         "steps": [
-          "[Verify the ZIP](docs-install.html#part-1) and extract the whole package in a fresh parent folder. Keep the component names. Mixing an executable with another build’s `_internal` can prevent startup.",
-          "Open it once with blank settings, confirm it starts, then quit. Read the release notes for compatibility. If supported, replace the new app’s blank data folder with a copy of its matching backup.",
-          "Reopen the app with services stopped. Check saved setups, provider, limits and tier file. Reapply Trades copy exclusions. Restoring a queue requires fresh preparation."
+          "Select the arrow to read the release notes, or open `Settings` → `Check for updates`. Use Git and Python 3.12 on 64-bit Windows.",
+          "Choose `Build update`. The app checks the signed source revision and builds the same architecture in a separate folder. Keep the app open.",
+          "Save your work and stop active tasks. Choose `Restart and update`. Check your settings before resuming. Reapply Trades copy exclusions and prepare any restored queue again."
+        ],
+        "paragraphs": [
+          "For an older build without the arrow, [build and verify a fresh ZIP](docs-install.html#part-1). Extract it into a new folder and test it with blank settings before copying your backup."
         ]
       },
       {
@@ -432,7 +436,7 @@
         "paragraphs": [
           "Record Catalog’s filters and export important IDs. Check the unpacked folder and extension ID at `chrome://extensions`. After an update, choose `Reload`, refresh the catalog page and [test an export](docs-catalog.html#part-2). Recheck site permissions before enabling helpers.",
           "[Automatic detection](docs.html#part-3) in Market starts with Catalog 1.3.0, Adurite Helper 1.1.0 and Credential Sync 1.2.0. You can update each extension independently.",
-          "If anything is missing, close the new version and open the previous installation with its matching backup. Confirm your saved setup loads. Check for trades or posts already submitted since the backup before restarting services."
+          "To roll back, quit the app. Use the previous installation or the neighboring `Limdex-recovery-…` folder with the matching data backup. Check for trades or posts already submitted before restarting services."
         ],
         "note": "Only Catalog staging and Credential Sync need a registered host. Unregister the old host before moving either folder or changing its extension ID. Keep Credential Sync off until you have checked both app folders. For Adurite Helper, reload the extension and open a new alert."
       }

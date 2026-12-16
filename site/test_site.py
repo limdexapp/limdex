@@ -197,6 +197,12 @@ class SiteTests(unittest.TestCase):
                 build.build()
                 self.assertFalse((dist / target).exists())
 
+    def test_desktop_update_controls_and_recovery(self):
+        updates = self.pages["docs-updates.html"].html
+        for text in ("Check for updates", "Build update", "Restart and update", "Limdex-recovery-"):
+            self.assertIn(text, updates)
+        self.assertIn("12 hours", self.pages["docs-privacy.html"].html)
+
     def test_optional_integrations_explain_folder_requirements(self):
         privacy = self.pages["docs-privacy.html"].html
         for text in ("separate from the Windows ZIPs", "both source and installed app folders", "leave sync off"):
