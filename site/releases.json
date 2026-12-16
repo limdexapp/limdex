@@ -14,7 +14,7 @@
     "filename_x86": "rolimons-app-windows-x86.zip",
     "executable": "RolimonsApp.exe",
     "folder": "Rolimons Ecosystem",
-    "helper_sha256": "91522f1b081f391b02486dfe44a9fa64cf66af38733158ba126fb63c4a99458f"
+    "helper_sha256": "13a5696f119cfcaef98869fdebf1df41bba214531cdd54211a5deeee1140d3c7"
   },
   "limdex-catalog": {
     "version": "1.3.0",

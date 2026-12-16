@@ -368,21 +368,20 @@
       {
         "title": "Understand Credential Sync",
         "paragraphs": [
-          "[Credential Sync](downloads.html#credential-sync) is the optional Chrome cookie importer for Trades and Market on Windows. It requests cookie access, storage and native messaging. Each service and `Sync automatically` start off. Local session files are unencrypted.",
-          "`Connected` in Market only means the extension checked in. Detection grants no site access and starts no transfers. Check the extension popup for sync status.",
-          "Use only your own account on a trusted PC. Keep the `extension` folder in `Trade Bot Ecosystem`. If you use Market, put `Rolimons Ecosystem` beside it. Check for older installations in parent folders before syncing. [Check the folder layout](docs-install.html#part-2), open each app once to create settings and close it."
+          "[Credential Sync](downloads.html#credential-sync) is optional and separate from the Windows ZIPs. It asks for cookie access, storage and native messaging. Services and automatic sync start off.",
+          "The helper can write unencrypted sessions to both source and installed app folders. If your app runs from a different folder than your build, leave sync off. Check older copies and backups for saved sessions.",
+          "`Connected` means Market detected the extension. Detection grants no site access and does not confirm where data is saved."
         ],
         "steps": [
-          "Use the [Trades extension folder](downloads.html#credential-sync) from the current source checkout. In `chrome://extensions`, enable `Developer mode`, choose `Load unpacked` and select that folder.",
-          "With Python 3 on PATH, review and run `install_host.bat` from that folder. Enter the ID of your unpacked extension. Restart Chrome and reload the extension.",
-          "Select the services in the popup. `Save preferences` asks for access to those sites. Choose `Sync now` for a single transfer or enable automatic sync for browser startup and session changes. Check the popup for `OK`."
+          "Check the [app folders](docs-install.html#part-2) and review the extension’s permissions before allowing access. Use only your own account on a trusted PC.",
+          "Check the selected sites in Chrome. Keep `Sync automatically` off if you only want manual control."
         ],
         "bullets": [
           "Roblox sync contacts Roblox for the account ID. The local helper can save the ID and session cookie in both apps.",
           "Rolimon’s session data goes to Trades. Its verification cookie can also go to Market.",
           "RoUtility’s secure HTTP-only session cookies, excluding Cloudflare, go into Market’s `routility-session.json`. Adurite cookies, including clearance cookies, go into Market’s configuration."
         ],
-        "note": "Chrome stores preferences and sync status. The local host can update both packaged and source settings. Two-factor secrets and Cloud API keys stay unchanged. [Revoking access](docs-privacy.html#part-4) leaves previously saved sessions in place."
+        "note": "Removing the extension leaves saved sessions in place. [Revoke access](docs-privacy.html#part-4) and check every copy of the apps."
       },
       {
         "title": "Report a problem safely",
@@ -620,11 +619,11 @@
       {
         "title": "Build the site and contribute",
         "paragraphs": [
-          "From the site repository root, run these checks and open `site\\dist\\index.html`. Include the root `LICENSE` alongside `site` in source archives. The brand check looks for siblings named by repository slug first, then the native integration names."
+          "Run the first block from the site repository, then open `site\\dist\\index.html`. Include the root `LICENSE` alongside `site` in source archives."
         ],
         "commands": [
           "python -m unittest discover -s site\npython site/build.py\nGet-ChildItem site/dist/*.js | ForEach-Object { node --check $_.FullName }",
-          "python tools/sync_brand.py"
+          "# Optional. Requires Trades, Market and Catalog beside the site folder.\npython tools/sync_brand.py"
         ],
         "note": "Read `CONTRIBUTING.md` and the attribution notes. Include a repeatable fixture and test results. Use [private reporting](docs-privacy.html#part-3) for security concerns."
       }

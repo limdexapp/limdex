@@ -7,11 +7,21 @@ import re
 import tempfile
 import unittest
 from html.parser import HTMLParser
+from io import BytesIO
 from pathlib import Path
 from unittest.mock import patch
 from urllib.parse import urlsplit
+from zipfile import ZipFile
 
 import build
+
+
+def extension_zip(commit, version="1.0", manifest_version="1.0"):
+    buf = BytesIO()
+    with ZipFile(buf, "w") as archive:
+        archive.writestr("BUILD.json", json.dumps({"commit": commit, "version": version}))
+        archive.writestr("manifest.json", json.dumps({"version": manifest_version}))
+    return buf.getvalue()
 
 
 class Document(HTMLParser):
@@ -165,7 +175,7 @@ class SiteTests(unittest.TestCase):
     def test_packaged_site_offers_only_the_verified_catalog_zip(self):
         record = build.RELEASES["limdex-catalog"]
         self.assertRegex(record["sha256"], r"^[a-f0-9]{64}$")
-        fixture = b"Catalog test package"
+        fixture = extension_zip(record["commit"], record["version"], record["version"])
         digest = hashlib.sha256(fixture).hexdigest()
         with tempfile.TemporaryDirectory() as td, patch.dict(record, sha256=digest):
             folder = Path(td)
@@ -186,6 +196,32 @@ class SiteTests(unittest.TestCase):
                 self.assertEqual((dist / target).read_bytes(), fixture)
                 build.build()
                 self.assertFalse((dist / target).exists())
+
+    def test_optional_integrations_explain_folder_requirements(self):
+        privacy = self.pages["docs-privacy.html"].html
+        for text in ("separate from the Windows ZIPs", "both source and installed app folders", "leave sync off"):
+            self.assertIn(text, privacy)
+        self.assertIn("Requires Trades, Market and Catalog", self.pages["docs-source.html"].html)
+
+    def test_reviewed_zip_digest_cannot_override_stale_extension_metadata(self):
+        for repo, key, arg, filename in (
+            ("limdex-market", "helper_sha256", "adurite_zip", "adurite-helper.zip"),
+            ("limdex-catalog", "sha256", "catalog_zip", "rolimons-extension.zip"),
+        ):
+            record = build.RELEASES[repo]
+            for fixture, reason in (
+                (extension_zip("0" * 40), "source revision"),
+                (extension_zip(record["commit"], "1.0", "1.1"), "version"),
+                (b"invalid", "metadata"),
+            ):
+                with self.subTest(repo=repo, reason=reason), tempfile.TemporaryDirectory() as td:
+                    archive = Path(td) / filename
+                    archive.write_bytes(fixture)
+                    dist = Path(td) / "dist"
+                    with patch.dict(record, {key: hashlib.sha256(fixture).hexdigest()}), patch.object(build, "OUTPUT", dist):
+                        with self.assertRaisesRegex(ValueError, reason):
+                            build.build(**{arg: archive})
+                    self.assertFalse(dist.exists())
 
     def test_windows_zip_cannot_be_bundled(self):
         for project in ("limdex-market", "limdex-trades"):
@@ -302,7 +338,7 @@ class SiteTests(unittest.TestCase):
 
     def test_adurite_helper_is_optional_and_verified_independently(self):
         record = build.RELEASES["limdex-market"]
-        fixture = b"Adurite Helper test archive"
+        fixture = extension_zip(record["commit"])
         digest = hashlib.sha256(fixture).hexdigest()
         with tempfile.TemporaryDirectory() as td, patch.dict(record, helper_sha256=digest):
             archive = Path(td) / "adurite-helper.zip"

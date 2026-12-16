@@ -6,8 +6,10 @@ import json
 import re
 import shutil
 from html import escape
+from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from zipfile import BadZipFile, ZipFile
 
 ROOT = Path(__file__).resolve().parent
 OUTPUT = ROOT / "dist"
@@ -328,7 +330,7 @@ def extensions():
         <div><p>Choose which Chrome sign-ins to share with your apps. Connecting alone leaves sync off.
         The apps save session cookies in unencrypted files on your PC.</p>
         <div class="actions"><a class="button" href="downloads.html#credential-sync">Get Credential Sync</a>
-          <a class="text" href="docs-privacy.html#part-2">Setup and permissions</a></div></div>
+          <a class="text" href="docs-privacy.html#part-2">Review permissions</a></div></div>
       </section>
       <div class="support-links"><a href="docs-privacy.html#part-1">What extensions share</a>
       <a href="docs-privacy.html#part-4">Remove an extension</a>
@@ -381,16 +383,34 @@ def command(value, x86=None, *, scrollable=False):
     <button class="copy" aria-live="polite">Copy</button></div>"""
 
 
+def verified_extension(path, label, revision, digest):
+    """Keep the download, its embedded revision and the linked source in sync."""
+    package = path.read_bytes()
+    if hashlib.sha256(package).hexdigest() != digest:
+        raise ValueError(f"{label} ZIP differs from the reviewed SHA-256")
+    try:
+        with ZipFile(BytesIO(package)) as archive:
+            for name in ("BUILD.json", "manifest.json"):
+                if archive.namelist().count(name) != 1 or archive.getinfo(name).file_size > 65536:
+                    raise ValueError(f"Invalid {label} {name}")
+            meta = json.loads(archive.read("BUILD.json"))
+            manifest = json.loads(archive.read("manifest.json"))
+    except (BadZipFile, json.JSONDecodeError) as exc:
+        raise ValueError(f"Invalid {label} ZIP metadata") from exc
+    if not isinstance(meta, dict) or meta.get("commit") != revision:
+        raise ValueError(f"{label} ZIP does not match the linked source revision")
+    if not isinstance(manifest, dict) or not meta.get("version") or meta["version"] != manifest.get("version"):
+        raise ValueError(f"{label} ZIP version differs from its manifest")
+    return package
+
+
 def catalog_package(path):
     if path is None:
         return None
     record = RELEASES["limdex-catalog"]
     if path.name != record["filename"] or path.name != "rolimons-extension.zip":
         raise ValueError("Select the reviewed Catalog ZIP")
-    package = path.read_bytes()
-    if hashlib.sha256(package).hexdigest() != record["sha256"]:
-        raise ValueError("Catalog ZIP differs from the reviewed SHA-256")
-    return package
+    return verified_extension(path, "Catalog", record["commit"], record["sha256"])
 
 
 def shortcut_list(product):
@@ -438,8 +458,8 @@ def optional_extensions(helper):
     </div>
     <div id="credential-sync" class="helper">
       <div><h3>Credential Sync</h3><p class="package-meta">For Trades and Market</p></div>
-      <div><p>Choose which Chrome sign-ins to use in both apps. Sync is off by default. The apps save cookies in unencrypted files on your PC.</p>
-      <div class="actions"><a class="text" href="docs-privacy.html#part-2">Setup and permissions</a>
+      <div><p>Optional and off by default. Windows ZIPs exclude this extension. It can save unencrypted cookies in multiple app folders.</p>
+      <div class="actions"><a class="text" href="docs-privacy.html#part-2">Review permissions</a>
       <a class="text" href="{sync_url}">Extension source {icon("out")}</a></div></div>
     </div></section>"""
 
@@ -698,9 +718,8 @@ def build(catalog_zip=None, adurite_zip=None):
     if adurite_zip is not None:
         if adurite_zip.name != "adurite-helper.zip":
             raise ValueError("Select the reviewed Adurite Helper ZIP")
-        helper = adurite_zip.read_bytes()
-        if hashlib.sha256(helper).hexdigest() != RELEASES["limdex-market"]["helper_sha256"]:
-            raise ValueError("Adurite Helper differs from the reviewed SHA-256")
+        record = RELEASES["limdex-market"]
+        helper = verified_extension(adurite_zip, "Adurite Helper", record["commit"], record["helper_sha256"])
     files = {"index.html": home(), "downloads.html": downloads(package, helper), "_headers": HEADERS, **docs()}
     files["extensions.html"] = extensions()
     for slug in FEATURES:
