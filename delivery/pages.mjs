@@ -55,7 +55,7 @@ ${build.agreement.split("\n\n").map(text => "<p>" + escape(text) + "</p>").join(
 <input type="hidden" name="request" value="${challenge}">
 <label><input name="accept" type="checkbox" value="yes" required>
 <span>${escape(build.statement)}</span></label>
-<p class="privacy">We keep your hashed account ID, build, terms and acceptance time for 365 days.
+<p class="privacy">We keep the build, terms and acceptance time for 365 days.
 <a href="/docs-privacy.html#part-1">Privacy</a></p>
 <div class="actions"><button type="submit" class="button">Agree and download</button>
 <a class="text" href="${back}">Cancel</a></div></form>`);

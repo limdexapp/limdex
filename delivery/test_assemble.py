@@ -9,13 +9,15 @@ import assemble
 
 
 class TestAssembly(unittest.TestCase):
-    params = dict(origin="https://download.example.test", issuer="https://sample.cloudflareaccess.com",
-                  aud="8" * 64, database_id="01234567-89ab-cdef-0123-456789abcdef", bucket="sample-private")
+    params = dict(origin="https://download.example.test",
+                  database_id="01234567-89ab-cdef-0123-456789abcdef", bucket="sample-private")
 
     def test_default_is_off_and_one_origin_only(self):
         config = assemble.config(**self.params)
         self.assertEqual(config["vars"]["ENABLED"], "false")
-        self.assertNotIn("RECEIPT_SECRET", config["vars"])
+        self.assertEqual(set(config["vars"]), {"ENABLED", "SITE_ORIGIN"})
+        self.assertEqual(config["ratelimits"][0]["name"], "WINDOWS_LIMIT")
+        self.assertEqual(config["ratelimits"][0]["simple"]["period"], 60)
         self.assertFalse(config["workers_dev"])
         self.assertFalse(config["preview_urls"])
         self.assertFalse(config["observability"]["enabled"])
@@ -26,8 +28,7 @@ class TestAssembly(unittest.TestCase):
     def test_invalid_configuration(self):
         for name, value in (("origin", "http://example.test"), ("origin", "https://*.example.test"),
                             ("origin", "https://example.test/"), ("origin", "https://a@b.test"),
-                            ("issuer", "https://sample.cloudflareaccess.com.example.test"),
-                            ("database_id", "sample"), ("bucket", "../public"), ("aud", "")):
+                            ("database_id", "sample"), ("bucket", "../public")):
             with self.subTest(name=name, value=value), self.assertRaises(ValueError):
                 assemble.config(**(self.params | {name: value}))
 

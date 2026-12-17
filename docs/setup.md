@@ -1,6 +1,6 @@
 # Set up one tool
 
-For a Windows download, choose an app and architecture, verify your email and review the conditions for the selected ZIP. If you agree, check the box and choose **Agree and download**. Keep **Verify this ZIP** open for the hash and source revision. If only a source build is offered, [clone the project](#source-checkouts) and build the package using its README. Catalog can use its own ZIP when available.
+For a Windows download, choose your app and architecture. Review the terms for the selected ZIP. If you agree, check the box and choose **Agree and download**. Keep **Verify this ZIP** open for the hash and source revision. If only a source build is offered, [clone the project](#source-checkouts) and build the package using its README. Catalog can use its own ZIP when available.
 
 [Verify the ZIP](../README.md#verify-and-install) first. Create the matching folder below and use **Extract All** to unpack the ZIP there. Keep your existing installation separate.
 

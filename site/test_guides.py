@@ -39,6 +39,14 @@ class GuideTests(unittest.TestCase):
                     self.assertIn("finally", script)
                     self.assertIn("if ($LASTEXITCODE)", script)
 
+    def test_windows_review_needs_only_explicit_assent(self):
+        install = self.pages["docs-install.html"]
+        privacy = self.pages["docs-privacy.html"]
+        self.assertIn("Agree and download", install)
+        self.assertIn("15-minute cookie", privacy)
+        for page in (install, privacy, self.pages["search.js"]):
+            self.assertNotRegex(page, r"(?i)verify your email|email verification|hashed account ID")
+
     def test_discord_setup_matches_each_apps_controls(self):
         market = self.pages["docs-rolimons.html"]
         trades = self.pages["docs-trade-bot.html"]

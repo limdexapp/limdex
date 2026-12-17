@@ -8,11 +8,11 @@ Include the affected version or commit, platform, observed impact and steps usin
 
 The static guides use local files for images, search and examples. The site may save the theme in browser storage. External GitHub links leave the site when followed. For an offline review, open the generated pages with external requests blocked.
 
-The site needs no credentials or backend. A static host still controls which scripts and files visitors receive. Use [the hosting checklist](site/README.md#static-hosting) to verify HTTPS, response headers and downloads. The Windows architecture selection uses a URL parameter. No form submits guide searches or local settings.
+The static site runs without credentials or a backend. A static host still controls which scripts and files visitors receive. Use [the hosting checklist](site/README.md#static-hosting) to verify HTTPS, response headers and downloads. The Windows architecture selection uses a URL parameter. No form submits guide searches or local settings.
 
 Application startup can contact providers. A dry run does not guarantee network isolation. Check each component’s security policy before using live data. Local settings, logs, backups and optional native helpers can expose sessions. Catalog stages IDs and filters. Credential Sync can copy browser sessions to unencrypted desktop files.
 
-The optional [Windows download service](delivery/README.md) requires a Cloudflare Access sign-in and a new agreement for each download. Report unexpected public Windows links, receipt exposure, identity mix-ups or mismatched package hashes privately. Exclude login codes, cookies, request values and acceptance records from reports. If delivery is compromised, switch it off, restrict Access and rotate the signing secret.
+The optional [Windows download service](delivery/README.md) requires a new agreement for each download. A temporary first-party cookie binds the form to the browser. Receipts omit browser identifiers. Report unexpected direct Windows links, receipt exposure, reused forms or mismatched package hashes privately. Exclude cookies, request values and acceptance records from reports. If delivery is compromised, switch it off and rotate the signing secret.
 
 ## Testing and releases
 

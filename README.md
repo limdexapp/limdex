@@ -14,7 +14,7 @@ Tools for Roblox limiteds traders. Choose a Windows app or use Catalog on its ow
 
 ## Verify and install
 
-Choose your app on Downloads. If **Download for Windows** is available, verify your email, review the terms and select **Agree and download** if you accept them. You can always build from source on 64-bit Windows. Choose x64 for most Intel or AMD PCs, or x86 for a 32-bit app. Install WebView2 Evergreen and the Visual C++ v14 runtime matching the app’s architecture.
+Choose your app on Downloads. If **Download for Windows** is available, review the terms and select **Agree and download** if you accept them. You can always build from source on 64-bit Windows. Choose x64 for most Intel or AMD PCs, or x86 for a 32-bit app. Install WebView2 Evergreen and the Visual C++ v14 runtime matching the app’s architecture.
 
 For a Windows source build, [clone the project](docs/setup.md#source-checkouts) and follow its README to build the ZIP. For Chrome, use the Catalog ZIP if included with the site or [build Catalog](https://github.com/limdexapp/limdex-catalog#build-and-test). Confirm the owner `limdexapp` and the repository against the table above. Record `git rev-parse HEAD` in the project folder.
 

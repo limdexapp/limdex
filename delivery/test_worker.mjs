@@ -1,14 +1,12 @@
 import assert from "node:assert/strict";
-import { createHash, generateKeyPairSync, randomBytes, sign } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
 import { delivery } from "./worker.mjs";
 
 const schema = readFileSync(new URL("./schema.sql", import.meta.url), "utf8");
-const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
-const jwk = { ...publicKey.export({ format: "jwk" }), kid: "local", alg: "RS256", use: "sig" };
-const encode = obj => Buffer.from(JSON.stringify(obj)).toString("base64url");
+const cookieName = "__Host-limdex-review";
 const hash = value => createHash("sha256").update(value).digest("hex");
 const origin = "https://downloads.example.test";
 const path = "/windows/market-x64";
@@ -22,7 +20,8 @@ function setup(t) {
   const rows = () => db.prepare("SELECT * FROM windows_receipts ORDER BY accepted_at").all();
   let time = start;
   t.mock.method(Date, "now", () => time * 1000);
-  t.mock.method(globalThis, "fetch", async () => Response.json({ keys: [jwk] }));
+  const outbound = t.mock.method(globalThis, "fetch", async () => { throw new Error("offline"); });
+  t.after(() => assert.equal(outbound.mock.callCount(), 0));
   const objects = new Map();
   const builds = {};
   for (const app of ["market", "trades"]) {
@@ -43,7 +42,7 @@ function setup(t) {
   const worker = delivery({ schema: 1, builds });
   const env = {
     SITE_ORIGIN: origin, ENABLED: "true", RECEIPT_SECRET: randomBytes(32).toString("hex"),
-    ACCESS_ISSUER: "https://example.cloudflareaccess.com", ACCESS_AUD: "windows",
+    WINDOWS_LIMIT: { limit: async () => ({ success: true }) },
     PACKAGES: {
       head: async name => objects.has(name) ? { size: objects.get(name).length } : null,
       async get(name) {
@@ -63,19 +62,19 @@ function setup(t) {
     },
     ASSETS: { fetch: async () => new Response("static site") },
   };
-  function token(sub) {
-    const claims = { iss: env.ACCESS_ISSUER, aud: [env.ACCESS_AUD], sub, type: "app",
-      email: sub + "@example.test", iat: time - 1, nbf: time - 1, exp: time + 3600 };
-    const data = encode({ typ: "JWT", kid: jwk.kid, alg: jwk.alg }) + "." + encode(claims);
-    return data + "." + sign("sha256", Buffer.from(data), privateKey).toString("base64url");
+  // Simulate a browser returning the first-party cookie on subsequent requests.
+  let cookie;
+  function request(url = path, { headers, ...init } = {}) {
+    const defaults = { "CF-Connecting-IP": "192.0.2.10" };
+    if (cookie) defaults.Cookie = cookie;
+    return worker.fetch(new Request(new URL(url, origin), { ...init, headers: { ...defaults, ...headers } }), env);
   }
-  function request(url = path, { user = "alice", headers, ...init } = {}) {
-    const identity = user ? { "Cf-Access-Jwt-Assertion": token(user) } : {};
-    return worker.fetch(new Request(new URL(url, origin), { ...init, headers: { ...identity, ...headers } }), env);
-  }
-  async function review(url = path, user) {
-    const response = await request(url, { user });
+  async function review(url = path) {
+    const response = await request(url);
     assert.equal(response.status, 200);
+    const issued = response.headers.get("set-cookie");
+    if (issued) cookie = issued.split(";")[0];
+    assert.ok(cookie);
     const html = await response.text();
     const challenge = html.match(/name="request" value="([^"]+)"/)?.[1];
     assert.ok(challenge);
@@ -87,7 +86,7 @@ function setup(t) {
         "Sec-Fetch-Site": "same-origin", ...headers } });
   }
   return { worker, env, rows, objects, build: builds["market-x64"], request, review, submit,
-    advance: seconds => { time += seconds; } };
+    browserCookie: () => cookie, advance: seconds => { time += seconds; } };
 }
 
 async function denied(response, status) {
@@ -142,19 +141,18 @@ test("activating downloads discards validators for a cached static-only page", a
 
 test("disabled or incomplete configuration serves the static site and hides protected routes", async t => {
   const { request, env } = setup(t);
-  for (const name of ["ENABLED", "RECEIPT_SECRET", "ACCESS_AUD", "ACCESS_ISSUER", "PACKAGES", "RECEIPTS"]) {
+  for (const name of ["ENABLED", "RECEIPT_SECRET", "WINDOWS_LIMIT", "PACKAGES", "RECEIPTS"]) {
     const saved = env[name];
     delete env[name];
-    assert.equal(await (await request("/downloads.html", { user: null })).text(), "static site");
-    await denied(await request(path, { user: null }), 404);
+    assert.equal(await (await request("/downloads.html")).text(), "static site");
+    await denied(await request(path), 404);
     env[name] = saved;
   }
 });
 
-test("protected URLs reject unsigned identities, direct file links, other origins and unsupported methods", async t => {
+test("protected URLs reject direct file links, other origins and unsupported methods", async t => {
   const { request, rows, build } = setup(t);
   for (const target of [path, path + "/notices"]) {
-    await denied(await request(target, { user: null }), 403);
     await denied(await request(target, { method: "HEAD" }), 405);
   }
   for (const url of [path + "?download=1", path + ".zip", "/windows/" + build.sha256 + ".zip",
@@ -165,7 +163,7 @@ test("protected URLs reject unsigned identities, direct file links, other origin
   assert.equal(rows().length, 0);
 });
 
-test("review and notices are accessible before any acceptance without releasing app bytes", async t => {
+test("anonymous visitors can review the terms and notices before agreement without receiving app bytes", async t => {
   const { request, rows, build } = setup(t);
   const response = await request(path, { headers: { Range: "bytes=0-20" } });
   assert.equal(response.status, 200);
@@ -176,9 +174,15 @@ test("review and notices are accessible before any acceptance without releasing 
   assert.ok(html.includes(build.sha256) && html.includes(build.statement));
   assert.ok(html.includes("&lt;sample&gt; &amp; terms"));
   assert.match(html, /<input [^>]*type="checkbox"[^>]*required/);
-  assert.doesNotMatch(html, /\bchecked\b|@example\.test/);
+  assert.doesNotMatch(html, /\bchecked\b|\bemail\b|sign[ -]?in|account ID/i);
+  const [pair, ...flags] = response.headers.get("set-cookie").split(/;\s*/);
+  assert.match(pair, /^__Host-limdex-review=[0-9a-f]{32}$/);
+  assert.deepEqual(flags.map(flag => flag.toLowerCase()).sort(),
+    ["httponly", "max-age=900", "path=/", "samesite=strict", "secure"]);
+  assert.ok(!html.includes(pair.split("=")[1]));
   const notices = await request(path + "/notices");
   assert.equal(notices.status, 200);
+  assert.equal(notices.headers.get("set-cookie"), null);
   assert.equal(hash(await notices.bytes()), build.noticesSha256);
   assert.equal(rows().length, 0);
 });
@@ -193,15 +197,49 @@ test("only an explicit, bounded, same-origin form can grant access", async t => 
     "&accept=yes" + "&".repeat(513)]) {
     await denied(await submit(id, { body: "request=" + id + suffix }), 403);
   }
-  await denied(await submit(id, { user: null }), 403);
   await denied(await submit(id.replace(/^./, char => char === "0" ? "1" : "0")), 403);
   assert.equal(rows().length, 0);
 });
 
-test("a review belongs to one recipient, architecture, package, source revision and set of terms", async t => {
+test("each form requires its original browser cookie, even alongside unrelated cookies", async t => {
+  const { review, submit, request, rows, browserCookie } = setup(t);
+  const fresh = await request();
+  const other = fresh.headers.get("set-cookie").split(";")[0];
+  const id = await review();
+  const cookie = browserCookie();
+  assert.notEqual(cookie, other);
+  for (const Cookie of [other, cookie + "; " + cookie, cookie + "; " + other, other + "; " + cookie,
+    "other=" + cookie, cookie + "bad", cookieName + "=", cookieName + "=invalid"]) {
+    await denied(await submit(id, { headers: { Cookie } }), 403);
+  }
+  assert.equal(rows().length, 0);
+  assert.equal((await submit(id, { headers: { Cookie: "theme=light; " + cookie + "; test=yes" } })).status, 200);
+});
+
+test("a POST without a cookie cannot use a valid challenge", async t => {
+  const { request, submit, rows } = setup(t);
+  const html = await (await request()).text();
+  const id = html.match(/name="request" value="([^"]+)"/)[1];
+  await denied(await submit(id), 403);
+  assert.equal(rows().length, 0);
+});
+
+test("opening two tabs preserves the browser cookie and gives each review a different grant", async t => {
+  const { review, submit, browserCookie, rows } = setup(t);
+  const first = await review();
+  const cookie = browserCookie();
+  const url = "/windows/trades-x86";
+  const second = await review(url);
+  assert.notEqual(first, second);
+  assert.equal(browserCookie(), cookie);
+  assert.equal((await submit(first)).status, 200);
+  assert.equal((await submit(second, { url })).status, 200);
+  assert.equal(rows().length, 2);
+});
+
+test("a review belongs to one app, architecture, package, source revision and set of terms", async t => {
   const { review, submit, rows, build } = setup(t);
   const id = await review();
-  await denied(await submit(id, { user: "bob" }), 403);
   await denied(await submit(id, { url: "/windows/market-x86" }), 403);
   await denied(await submit(id, { url: "/windows/trades-x64" }), 403);
   for (const field of ["commit", "version", "agreement", "statement", "conditions", "sha256", "noticesSha256"]) {
@@ -213,7 +251,7 @@ test("a review belongs to one recipient, architecture, package, source revision 
   assert.equal(rows().length, 0);
 });
 
-test("a review expires after 15 minutes even under a fresh sign-in", async t => {
+test("a review expires after 15 minutes even if the browser keeps the cookie", async t => {
   const { review, submit, advance, rows } = setup(t);
   const id = await review();
   advance(900);
@@ -221,7 +259,7 @@ test("a review expires after 15 minutes even under a fresh sign-in", async t => 
   assert.equal(rows().length, 0);
 });
 
-test("parallel submissions and retries produce one attachment and one pseudonymous receipt", async t => {
+test("parallel submissions and retries produce one attachment and one receipt without any visitor or browser identifier", async t => {
   const { review, submit, rows, env, build } = setup(t);
   const id = await review();
   const result = await race(env, submit, id, id);
@@ -234,7 +272,7 @@ test("parallel submissions and retries produce one attachment and one pseudonymo
   assert.equal(get.mock.callCount(), 0);
   assert.equal(rows().length, 1);
   assert.deepEqual({ ...rows()[0] }, {
-    request_id: id.split(".")[0], recipient_hash: hash(env.ACCESS_ISSUER + "\nalice"), accepted_at: start,
+    request_id: id.split(".")[0], accepted_at: start,
     build: "market-x64", version: build.version, source_commit: build.commit, filename: build.filename,
     package_sha256: build.sha256, notices_sha256: build.noticesSha256, conditions_sha256: build.conditionsSha256,
     agreement_sha256: hash(JSON.stringify([build.agreement, build.conditions, build.statement])), statement: build.statement,
@@ -284,16 +322,59 @@ test("database errors fail closed and allow a retry after recovery", async t => 
   assert.equal(rows().length, 1);
 });
 
-test("the rolling limit spans products and applies independently to each recipient", async t => {
-  const { review, submit, rows, advance, env } = setup(t);
-  for (let index = 0; index < 9; index++) assert.equal((await submit(await review())).status, 200);
-  await race(env, submit, await review(), await review());
-  const url = "/windows/trades-x86";
-  await denied(await submit(await review(url), { url }), 409);
-  assert.equal((await submit(await review(url, "bob"), { url, user: "bob" })).status, 200);
-  advance(900);
-  assert.equal((await submit(await review(url), { url })).status, 200);
-  assert.equal(rows().length, 12);
+test("rate limits block reviews, notices and form posts before any package reads", async t => {
+  const { request, review, submit, env, rows } = setup(t);
+  const id = await review();
+  const get = t.mock.method(env.PACKAGES, "get");
+  const head = t.mock.method(env.PACKAGES, "head");
+  const limit = t.mock.method(env.WINDOWS_LIMIT, "limit", async () => ({ success: false }));
+  for (const response of [await request(), await request(path + "/notices"), await submit(id)]) {
+    await denied(response, 429);
+    assert.equal(response.headers.get("retry-after"), "60");
+  }
+  assert.equal(limit.mock.callCount(), 3);
+  for (const call of limit.mock.calls) assert.ok(call.arguments[0].key);
+  assert.equal(get.mock.callCount(), 0);
+  assert.equal(head.mock.callCount(), 0);
+  assert.equal(rows().length, 0);
+  limit.mock.restore();
+  assert.equal((await submit(id)).status, 200);
+});
+
+test("the edge limit uses a rotating key independent of browser cookies and forwarded headers", async t => {
+  const { env, review, request, submit, advance } = setup(t);
+  const limit = t.mock.method(env.WINDOWS_LIMIT, "limit");
+  const id = await review();
+  await request(path + "/notices", { headers: { "X-Forwarded-For": "192.0.2.99" } });
+  await request(path, { headers: { "CF-Connecting-IP": "192.0.2.11" } });
+  assert.equal((await submit(id)).status, 200);
+  advance(3600);
+  await review();
+
+  const keys = limit.mock.calls.map(call => call.arguments[0].key);
+  assert.equal(keys.length, 5);
+  for (const key of keys) assert.match(key, /^[0-9a-f]{64}$/);
+  assert.equal(keys[0], keys[1]);
+  assert.notEqual(keys[0], keys[2]);
+  assert.notEqual(keys[0], keys[3]);
+  assert.notEqual(keys[0], keys[4]);
+});
+
+test("an unavailable rate limiter fails closed", async t => {
+  const { review, submit, env, rows } = setup(t);
+  const id = await review();
+  env.WINDOWS_LIMIT.limit = async () => { throw new Error("offline"); };
+  await denied(await submit(id), 503);
+  assert.equal(rows().length, 0);
+});
+
+test("rotating the receipt secret invalidates outstanding reviews", async t => {
+  const { review, submit, env, rows } = setup(t);
+  const id = await review();
+  env.RECEIPT_SECRET = randomBytes(32).toString("hex");
+  await denied(await submit(id), 403);
+  assert.equal(rows().length, 0);
+  assert.equal((await submit(await review())).status, 200);
 });
 
 test("the daily cleanup removes expired receipts while keeping newer ones", async t => {

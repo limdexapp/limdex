@@ -45,7 +45,7 @@
         "title": "Get and verify the ZIP",
         "architecture": true,
         "steps": [
-          "Choose Trades or Market on [Downloads](downloads.html). If you see `Download for Windows`, verify your email and review the terms for that build. If you agree, check the box and select `Agree and download`.",
+          "Choose Trades or Market on [Downloads](downloads.html). If you see `Download for Windows`, review the terms for that build. If you agree, check the box and select `Agree and download`.",
           "For a download, open `Verify this ZIP` on the agreement page. For a [source build](docs-source.html#part-4), open the matching `.zip.sha256` file in `build\\release`.",
           "Open PowerShell in the ZIP folder. Run the first command for Trades or the second for Market."
         ],
@@ -352,7 +352,7 @@
       {
         "title": "Check where data goes",
         "bullets": [
-          "For Windows downloads, Cloudflare Access verifies your email and uses a sign-in cookie. Limdex stores a hashed account ID, the build, the terms you accepted and the time for 365 days. The receipt excludes your email. Cloudflare manages its own sign-in logs. You can [build from source](docs-source.html#part-4) without signing in to Downloads.",
+          "The Windows agreement uses a 15-minute cookie to keep the review in your browser. The receipt records a random request ID, build, terms and time for 365 days. It contains no email, IP address or cookie. Cloudflare processes your IP address to limit repeated requests.",
           "Trades and Market keep unencrypted settings in `data\\config.json` beside each executable or under the source folder. This can include cookies, keys, tokens and two-factor secrets. Caches, saves and `app.log` can identify people or items.",
           "Trades can request Roblox inventory, account information and thumbnails, Rolimon’s prices, owners and profiles, and RoUtility values and rankings. Sending can submit trades to Roblox and report progress to Discord.",
           "Market can request inventory from Roblox, read listings and post ads through Rolimon’s or RoUtility, and poll Adurite. Configured Discord features can transmit alerts, messages and attachments.",
