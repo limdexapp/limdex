@@ -14,7 +14,7 @@
         "title": "Preview or install",
         "paragraphs": [
           "Preview [a trade](trade-bot.html) or [an ad](rolimons.html) offline. The apps and the live catalog can contact other sites.",
-          "On Windows, [build and install Trades or Market](docs-install.html). In Chrome, [install Catalog](docs-catalog.html#part-1) from its ZIP.",
+          "On Windows, [install Trades or Market](docs-install.html). In Chrome, [install Catalog](docs-catalog.html#part-1) from its ZIP.",
           "Want alerts? [Connect Discord](docs-rolimons.html#part-6) once for both apps or [pick a channel in Trades](docs-trade-bot.html#part-7).",
           "See [keyboard shortcuts](docs-shortcuts.html) for editing trades, moving ads and saving filters."
         ]
@@ -38,22 +38,22 @@
     "id": "install",
     "group": "Get started",
     "title": "Install on Windows",
-    "intro": "Build your Windows ZIP from source. Check `Settings → System → About → System type`. Choose x64 on 64-bit Intel or AMD Windows, or x86 if you need a 32-bit app. For Chrome filters, [install Catalog](docs-catalog.html).",
+    "intro": "Check `Settings → System → About → System type`. Choose x64 on 64-bit Intel or AMD Windows, or x86 if you need a 32-bit app. For Chrome filters, [install Catalog](docs-catalog.html).",
     "next": "trade-bot",
     "sections": [
       {
-        "title": "Build and verify the ZIP",
+        "title": "Get and verify the ZIP",
         "architecture": true,
         "steps": [
-          "On 64-bit Windows, [get the source](docs-source.html#part-1) for Trades or Market and [build the ZIP](docs-source.html#part-4). The finished package includes Python.",
-          "In `build\\release`, find the ZIP and open its matching `.zip.sha256` file in a text editor.",
-          "Open PowerShell in that folder. Run the first command for Trades or the second for Market."
+          "Choose Trades or Market on [Downloads](downloads.html). If you see `Download for Windows`, verify your email and review the terms for that build. If you agree, check the box and select `Agree and download`.",
+          "For a download, open `Verify this ZIP` on the agreement page. For a [source build](docs-source.html#part-4), open the matching `.zip.sha256` file in `build\\release`.",
+          "Open PowerShell in the ZIP folder. Run the first command for Trades or the second for Market."
         ],
         "commands": [
           "(Get-FileHash -Algorithm SHA256 .\\trade-bot-ecosystem-windows-x64.zip).Hash",
           "(Get-FileHash -Algorithm SHA256 .\\rolimons-app-windows-x64.zip).Hash"
         ],
-        "note": "Compare all 64 characters with the `.zip.sha256` file, ignoring letter case. Stop if the hash differs or the source is unclear. A matching hash alone cannot identify the publisher."
+        "note": "Compare all 64 characters with the expected SHA-256, ignoring letter case. The Windows apps are unsigned. Stop if the hash differs or the source is unclear. A matching hash alone cannot identify the publisher."
       },
       {
         "title": "Extract the complete package",
@@ -352,6 +352,7 @@
       {
         "title": "Check where data goes",
         "bullets": [
+          "For Windows downloads, Cloudflare Access verifies your email and uses a sign-in cookie. Limdex stores a hashed account ID, the build, the terms you accepted and the time for 365 days. The receipt excludes your email. Cloudflare manages its own sign-in logs. You can [build from source](docs-source.html#part-4) without signing in to Downloads.",
           "Trades and Market keep unencrypted settings in `data\\config.json` beside each executable or under the source folder. This can include cookies, keys, tokens and two-factor secrets. Caches, saves and `app.log` can identify people or items.",
           "Trades can request Roblox inventory, account information and thumbnails, Rolimon’s prices, owners and profiles, and RoUtility values and rankings. Sending can submit trades to Roblox and report progress to Discord.",
           "Market can request inventory from Roblox, read listings and post ads through Rolimon’s or RoUtility, and poll Adurite. Configured Discord features can transmit alerts, messages and attachments.",

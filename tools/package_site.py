@@ -62,7 +62,7 @@ def main():
         top.add("downloads/rolimons-extension.zip")
     if args.adurite_zip:
         top.add("downloads/adurite-helper.zip")
-    tracked = git("ls-tree", "-r", "--name-only", "-z", commit, "--", "LICENSE", "site",
+    tracked = git("ls-tree", "-r", "--name-only", "-z", commit, "--", "LICENSE", "site", "delivery",
                   "tools/package_site.py", "tools/sync_brand.py", "tools/check_browser.py").decode().strip("\0").split("\0")
     source = {name: git("show", f"{commit}:{name}") for name in tracked}
     if not {"LICENSE", "site/assets/OFL.txt"} <= source.keys():

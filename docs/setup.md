@@ -1,6 +1,8 @@
 # Set up one tool
 
-[Clone the project](#source-checkouts) and build the package using its README, or use the packaged Catalog ZIP if available. [Verify the ZIP](../README.md#verify-and-install) first. Create the matching folder below and use **Extract All** to unpack the ZIP there. Keep your existing installation separate.
+For a Windows download, choose an app and architecture, verify your email and review the conditions for the selected ZIP. If you agree, check the box and choose **Agree and download**. Keep **Verify this ZIP** open for the hash and source revision. If only a source build is offered, [clone the project](#source-checkouts) and build the package using its README. Catalog can use its own ZIP when available.
+
+[Verify the ZIP](../README.md#verify-and-install) first. Create the matching folder below and use **Extract All** to unpack the ZIP there. Keep your existing installation separate.
 
 - Open `Trade Bot Ecosystem\dist\UnifiedApp.exe` for Windows trade review.
 - Open `Rolimons Ecosystem\dist\RolimonsApp.exe` for Windows ads and alerts.

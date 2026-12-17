@@ -86,6 +86,12 @@ if (architecture.length) {
     for (const group of architecture) {
       for (const input of group.querySelectorAll("input")) input.checked = input.value === target;
     }
+    for (const link of all("[data-package]")) {
+      const app = link.dataset.package;
+      if (app === "market" || app === "trades") {
+        link.href = "/windows/" + app + (win32 ? "-x86" : "-x64");
+      }
+    }
     for (const node of all("[data-x86]")) {
       node.dataset.x64 ??= node.textContent;
       node.textContent = win32 ? node.dataset.x86 : node.dataset.x64;

@@ -40,6 +40,10 @@ Include the root [MIT license](../LICENSE) alongside `site/` in source archives.
 
 For an offline browser regression pass, install Playwright and Chromium in a test environment. Run `python tools/check_browser.py`. Supply `--axe path/to/axe.min.js` with a reviewed local copy of axe-core for automated accessibility checks. These tests cover every page at five widths and both themes. Review the captured content and keyboard focus separately.
 
+## Optional Windows delivery
+
+The [download service](../delivery/README.md) can serve the same site from the root of a dedicated HTTPS domain. It enables the Windows button for matching revisions only. A standalone static build always keeps the Windows source instructions. Keep the protected review pages, storage and agreement database separate from all static files.
+
 ## Static hosting
 
 Use the contents of the verified `limdex-site.zip` on a dedicated HTTPS origin. Keep the source archive, private records and Windows builds outside the web root. Paths work under a project prefix. Serve HTML, CSS, JavaScript, SVG, WebP and ZIP files with their correct MIME types. Keep automatic script injection and asset rewriting off.

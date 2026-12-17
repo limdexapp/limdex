@@ -539,11 +539,11 @@ def downloads(package=None, helper=None):
             target = 'href="docs-source.html#part-3"' if is_catalog else 'href="docs-source.html" data-build'
             action = f'<a class="button" {target}>Build for {platform} {icon("arrow")}</a>'
             variant = f' data-x86="{r["filename_x86"]}.sha256"' if not is_catalog else ""
-            check = f'<p>Compare all 64 characters with <code translate="no"{variant}>{r["filename"]}.sha256</code> from the same build.</p>'
+            check = f'<p data-zip-check>For local builds, compare all 64 characters with <code translate="no"{variant}>{r["filename"]}.sha256</code> from the same build.</p>'
         label = "Verify this ZIP" if packaged else "Verify your build"
         checksum = '(Get-FileHash -Algorithm SHA256 .\\{}).Hash'
         verify = command(checksum.format(r["filename"]), None if is_catalog else checksum.format(r["filename_x86"]))
-        rows.append(f"""<section id="{key}" class="release" aria-labelledby="get-{key}">
+        rows.append(f"""<section id="{key}" class="release" aria-labelledby="get-{key}" data-revision="{r['commit']}">
         <div class="release-overview">
           <div><h2>{name}</h2><p class="description">{escape(p['download'])}</p>
           {selector}
@@ -551,7 +551,7 @@ def downloads(package=None, helper=None):
           <p class="package-meta">{escape(p['platform'])} · v{r['version']} · {availability}</p></div>
           {picture(p["feature"], compact=True)}
         </div>
-        <details><summary>{requirements} {icon('down')}</summary>
+        <details><summary><span data-requirements>{requirements}</span> {icon('down')}</summary>
         {build_steps}
         <p>{instructions}</p></details>
         <details><summary>Keyboard shortcuts {icon('down')}</summary>

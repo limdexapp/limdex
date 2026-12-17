@@ -575,3 +575,30 @@ dialog:has(#zoom[aria-pressed="true"]) .canvas img { max-width:none; max-height:
   .calculation output { margin-top:12px }
   .bar nav { flex-wrap:wrap }
 }
+
+/* Review one build at a time. Keep the full terms and verification details close to the decision. */
+.windows-review { max-width:680px; padding-block:22px 48px; font-size:15px }
+.windows-review .brand { width:fit-content; margin-bottom:26px }
+.windows-review h1 { font-size:clamp(32px,5vw,44px) }
+.windows-review h2 { font-size:21px; margin-block:28px 12px; letter-spacing:-.03em }
+.windows-review p { margin-bottom:14px }
+.windows-review .package-meta { margin-top:6px }
+.windows-review details { border-top:1px solid var(--border) }
+.windows-review summary::after { content:""; width:8px; height:8px; margin-inline:6px; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg) translate(-2px,-2px) }
+.windows-review details[open] summary::after { transform:rotate(225deg) }
+.windows-review .conditions { white-space:pre-wrap; font:14px/1.6 ui-monospace,monospace; padding-block:6px 16px }
+.windows-review .notices { display:flex; align-items:center; min-height:48px; border-block:1px solid var(--border); font-weight:700 }
+.windows-review label { display:flex; gap:12px; cursor:pointer; font-weight:690; margin-block:22px 10px }
+.windows-review input[type=checkbox] { flex:none; width:20px; height:20px; margin:2px 0 0; accent-color:var(--action-primary); cursor:pointer }
+.windows-review .privacy { font-size:13px; color:var(--muted); margin:0 0 20px 32px }
+.windows-review h1 + p:not(.package-meta) { margin-block:16px 22px }
+@media(scripting:none) {
+  [data-package] { display:none }
+  .package-links { display:flex; align-items:center; gap:10px }
+  .package-links a { display:inline-flex; align-items:center; min-height:44px }
+}
+@media(max-width:520px) {
+  .windows-review { padding-block:12px 30px }
+  .windows-review .brand { margin-bottom:16px }
+  .windows-review h2 { margin-top:22px; line-height:1.25 }
+}

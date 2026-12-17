@@ -229,6 +229,18 @@ class SiteTests(unittest.TestCase):
                             build.build(**{arg: archive})
                     self.assertFalse(dist.exists())
 
+    def test_windows_downloads_require_the_configured_worker(self):
+        page = self.pages["downloads.html"].html
+        self.assertNotIn("/windows/", page)
+        self.assertNotIn("data-package", page)
+        for repo, key in (("limdex-market", "rolimons"), ("limdex-trades", "trade-bot")):
+            row = page.split(f'<section id="{key}"', 1)[1].split("</section>", 1)[0]
+            self.assertIn('data-revision="' + build.RELEASES[repo]["commit"] + '"', row)
+            self.assertIn("data-requirements", row)
+            self.assertIn("data-build", row)
+            self.assertIn("data-zip-check", row)
+            self.assertIn("Build for Windows", row)
+
     def test_windows_zip_cannot_be_bundled(self):
         for project in ("limdex-market", "limdex-trades"):
             with self.assertRaisesRegex(ValueError, "Catalog ZIP"):

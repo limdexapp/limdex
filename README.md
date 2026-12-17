@@ -14,11 +14,11 @@ Tools for Roblox limiteds traders. Choose a Windows app or use Catalog on its ow
 
 ## Verify and install
 
-Build your Windows app from source on 64-bit Windows. Choose x64 for most Intel or AMD PCs, or x86 for a 32-bit app. Install WebView2 Evergreen and the Visual C++ v14 runtime matching the app’s architecture.
+Choose your app on Downloads. If **Download for Windows** is available, verify your email, review the terms and select **Agree and download** if you accept them. You can always build from source on 64-bit Windows. Choose x64 for most Intel or AMD PCs, or x86 for a 32-bit app. Install WebView2 Evergreen and the Visual C++ v14 runtime matching the app’s architecture.
 
-For Windows, [clone the project](docs/setup.md#source-checkouts) and follow its README to build the ZIP. For Chrome, use the Catalog ZIP if included with the site or [build Catalog](https://github.com/limdexapp/limdex-catalog#build-and-test). Confirm the owner `limdexapp` and the repository against the table above. Record `git rev-parse HEAD` in the project folder.
+For a Windows source build, [clone the project](docs/setup.md#source-checkouts) and follow its README to build the ZIP. For Chrome, use the Catalog ZIP if included with the site or [build Catalog](https://github.com/limdexapp/limdex-catalog#build-and-test). Confirm the owner `limdexapp` and the repository against the table above. Record `git rev-parse HEAD` in the project folder.
 
-Run `Get-FileHash -Algorithm SHA256` with the ZIP path in PowerShell. For the packaged Catalog or Adurite Helper extension, compare the result with its [recorded digest](site/releases.json). For a local build, use the matching `.zip.sha256` file. Stop if any of the 64 characters differ. A hash alone cannot identify the publisher.
+Run `Get-FileHash -Algorithm SHA256` with the ZIP path in PowerShell. For a downloaded Windows ZIP, compare the result with **Verify this ZIP** on its agreement page. These builds are unsigned. For the packaged Catalog or Adurite Helper extension, compare the result with its [recorded digest](site/releases.json). For a local build, use the matching `.zip.sha256` file. Stop if any of the 64 characters differ. A hash alone cannot identify the publisher.
 
 Extract into a new private folder. Check that `commit` in `BUILD.json` matches the revision you recorded. Desktop startup can contact providers. Keep accounts blank and optional helpers off while exploring. For alerts, [connect Discord](docs/setup.md#discord-alerts) once for both apps.
 
@@ -42,4 +42,4 @@ Get-ChildItem site/dist/*.js | ForEach-Object { node --check $_.FullName }
 
 Open `site/dist/index.html` for the products, `site/dist/extensions.html` for optional Chrome tools or `site/dist/docs.html` for the guides. The [feature pages](site/README.md#product-and-feature-pages) include price and trade examples you can adjust offline. With all three sibling checkouts, run `python tools/sync_brand.py`. Each component README covers its own tests and packaging.
 
-[Site maintenance](site/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE) · [Attribution and third-party terms](docs/attribution.md)
+[Windows download service](delivery/README.md) · [Site maintenance](site/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE) · [Attribution and third-party terms](docs/attribution.md)

@@ -1,0 +1,230 @@
+import { recipient } from "./access.mjs";
+import { headers, problem, reviewPage } from "./pages.mjs";
+
+const encoder = new TextEncoder();
+const seconds = () => Math.floor(Date.now() / 1000);
+const hex = bytes => Array.from(new Uint8Array(bytes), n => n.toString(16).padStart(2, "0")).join("");
+const digest = async text => hex(await crypto.subtle.digest("SHA-256", encoder.encode(text)));
+const lifetime = 15 * 60;
+const keyPattern = /^\/windows\/((market|trades)-(x64|x86))(\/notices)?$/;
+const hashPattern = /^[a-f0-9]{64}$/;
+const unavailable = () => problem(503, "Download unavailable", "Try again later or build from source on the Downloads page.");
+
+function configured(env, url) {
+  return env.ENABLED === "true" && url.protocol === "https:" && url.origin === env.SITE_ORIGIN &&
+    env.ACCESS_AUD && env.ACCESS_ISSUER && hashPattern.test(env.RECEIPT_SECRET) && env.PACKAGES && env.RECEIPTS;
+}
+
+// Bind the statement, documents, app, architecture, build and recipient to this one review.
+async function grant(env, user, key, build, id, issued) {
+  const terms = await digest(JSON.stringify([build.agreement, build.conditions, build.statement]));
+  const data = [1, env.SITE_ORIGIN, user, key, build.product, build.arch, build.version, build.commit,
+    build.filename, build.sha256, build.noticesSha256, build.conditionsSha256, terms, id, issued];
+  const secret = await crypto.subtle.importKey("raw", encoder.encode(env.RECEIPT_SECRET),
+    {name: "HMAC", hash: "SHA-256"}, false, ["sign", "verify"]);
+  return { secret, message: encoder.encode(JSON.stringify(data)), terms };
+}
+
+async function challenge(env, user, key, build) {
+  const id = hex(crypto.getRandomValues(new Uint8Array(16)));
+  const issued = seconds();
+  const { secret, message } = await grant(env, user, key, build, id, issued);
+  return id + "." + issued + "." + hex(await crypto.subtle.sign("HMAC", secret, message));
+}
+
+async function decision(request, env, user, key, build) {
+  if (request.headers.get("Origin") !== env.SITE_ORIGIN ||
+      ![null, "same-origin"].includes(request.headers.get("Sec-Fetch-Site")) ||
+      request.headers.get("Content-Type") !== "application/x-www-form-urlencoded" ||
+      request.headers.has("Content-Encoding") || !request.body ||
+      Number(request.headers.get("Content-Length")) > 512) return null;
+  const reader = request.body.getReader();
+  const bytes = new Uint8Array(512);
+  let used = 0;
+  while (true) {
+    const {done, value} = await reader.read();
+    if (done) break;
+    if (used + value.length > bytes.length) {
+      await reader.cancel();
+      return null;
+    }
+    bytes.set(value, used);
+    used += value.length;
+  }
+  const fields = new URLSearchParams(new TextDecoder().decode(bytes.subarray(0, used)));
+  if (fields.size !== 2 || fields.get("accept") !== "yes") return null;
+  const match = /^([0-9a-f]{32})\.(\d{10})\.([0-9a-f]{64})$/.exec(fields.get("request"));
+  if (!match) return null;
+  const [, id, timestamp, signature] = match;
+  const issued = Number(timestamp);
+  if (issued > seconds() || seconds() - issued >= lifetime) return null;
+  const { secret, message, terms } = await grant(env, user, key, build, id, issued);
+  const mac = Uint8Array.from(signature.match(/../g), pair => parseInt(pair, 16));
+  if (!await crypto.subtle.verify("HMAC", secret, mac, message)) return null;
+  return { id, terms, issued };
+}
+
+// Avoid re-reading multi-megabyte packages for a replayed or rate-limited request.
+async function blocked(db, user, id) {
+  const row = await db.prepare(`SELECT EXISTS(
+    SELECT 1 FROM windows_receipts WHERE request_id = ?) OR
+    (SELECT count(*) FROM windows_receipts WHERE recipient_hash = ? AND accepted_at > ?) >= 10 AS blocked`)
+    .bind(id, user, seconds() - lifetime).first();
+  return row.blocked !== 0;
+}
+
+const retry = review => problem(409, "Start a new review",
+  "This request was used or the download limit was reached. If needed, try again in 15 minutes.", review);
+
+// Use one atomic database statement. Parallel submissions cannot both claim a request.
+// Cap successful grants per verified identity even across worker instances.
+async function record(db, user, key, build, consent) {
+  const now = seconds();
+  if (now - consent.issued >= lifetime) return false;
+  const result = await db.prepare(`INSERT INTO windows_receipts
+    (request_id, recipient_hash, accepted_at, build, version, source_commit, filename,
+     package_sha256, notices_sha256, conditions_sha256, agreement_sha256, statement)
+    SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+    WHERE (SELECT count(*) FROM windows_receipts
+           WHERE recipient_hash = ? AND accepted_at > ?) < 10
+    ON CONFLICT(request_id) DO NOTHING`)
+    .bind(consent.id, user, now, key, build.version, build.commit, build.filename, build.sha256,
+      build.noticesSha256, build.conditionsSha256, consent.terms, build.statement, user, now - lifetime)
+    .run();
+  return result.success && result.meta.changes === 1;
+}
+
+async function object(bucket, hash, size) {
+  if (!hashPattern.test(hash) || !Number.isSafeInteger(size) || size <= 0 || size > 100 * 1024 * 1024) return null;
+  const name = hash + ".zip";
+  const file = await bucket.get(name);
+  if (!file) return null;
+  if (file.size !== size) {
+    await file.body.cancel();
+    return null;
+  }
+  // R2 verifies supplied SHA-256 at upload. Some upload clients only send MD5.
+  if (file.checksums?.sha256) {
+    if (hex(file.checksums.sha256) === hash) return file.body;
+    await file.body.cancel();
+    return null;
+  }
+  // Hash without buffering a Windows executable in memory. Reopen only that version.
+  const stream = new crypto.DigestStream("SHA-256");
+  await file.body.pipeTo(stream);
+  if (hex(await stream.digest) !== hash) return null;
+  const same = await bucket.get(name, { onlyIf: { etagMatches: file.etag } });
+  if (same?.body && same.version === file.version && same.size === size) return same.body;
+  if (same?.body) await same.body.cancel();
+  return null;
+}
+
+function download(stream, name) {
+  return new Response(stream, {headers: {
+    ...headers("application/zip"),
+    "Content-Disposition": 'attachment; filename="' + name + '"',
+  }});
+}
+
+async function windows(request, env, url, manifest) {
+  const route = keyPattern.exec(url.pathname);
+  if (!route || url.search || !configured(env, url))
+    return problem(404, "Download unavailable", "Choose a Windows app on the Downloads page.");
+  const [, key, app, arch, notices] = route;
+  const build = manifest.builds[key];
+  const prefix = app === "market" ? "rolimons-app" : "trade-bot-ecosystem";
+  if (manifest.schema !== 1 || build.arch !== arch ||
+      build.filename !== prefix + "-windows-" + arch + ".zip" ||
+      !hashPattern.test(build.sha256) || !hashPattern.test(build.noticesSha256)) return unavailable();
+  const review = "/windows/" + key;
+  if (request.method !== "GET" && (request.method !== "POST" || notices))
+    return problem(405, "Review required", "Open the review page to continue.", review);
+  const user = await recipient(request, env);
+  if (!user) return problem(403, "Verify your email", "Return to Downloads and sign in again.");
+  if (request.method === "GET") {
+    const packet = await object(env.PACKAGES, build.noticesSha256, build.noticesSize);
+    if (!packet) return unavailable();
+    if (notices) return download(packet, key + "-notices.zip");
+    await packet.cancel();
+    const info = await env.PACKAGES.head(build.sha256 + ".zip");
+    if (!info || info.size !== build.size || await digest(build.conditions) !== build.conditionsSha256)
+      return unavailable();
+    return reviewPage(key, build, await challenge(env, user, key, build));
+  }
+  const consent = await decision(request, env, user, key, build);
+  if (!consent)
+    return problem(403, "Review the terms again", "This request is incomplete or has expired.", review);
+  if (await blocked(env.RECEIPTS, user, consent.id)) return retry(review);
+  const packet = await object(env.PACKAGES, build.noticesSha256, build.noticesSize);
+  if (!packet) return unavailable();
+  await packet.cancel();
+  const file = await object(env.PACKAGES, build.sha256, build.size);
+  if (!file) return unavailable();
+  try {
+    if (await record(env.RECEIPTS, user, key, build, consent))
+      return download(file, build.filename);
+  } catch {
+    await file.cancel();
+    return unavailable();
+  }
+  await file.cancel();
+  return retry(review);
+}
+
+export function delivery(manifest) {
+  return {
+    async fetch(request, env) {
+      const url = new URL(request.url);
+      try {
+        if (/^\/windows(?:\/|$)/.test(url.pathname)) return await windows(request, env, url, manifest);
+        if (request.method !== "GET" || !["/downloads", "/downloads.html"].includes(url.pathname) ||
+            !configured(env, url)) return await env.ASSETS.fetch(request);
+        // A validator for the static page must never yield a 304 after activation.
+        const fresh = new Request(request);
+        for (const name of ["If-None-Match", "If-Modified-Since", "If-Range", "Range"])
+          fresh.headers.delete(name);
+        const response = await env.ASSETS.fetch(fresh);
+        if (response.status !== 200 || !response.headers.get("content-type")?.startsWith("text/html"))
+          return response;
+        return enableDownloads(response, url, manifest);
+      } catch {
+        return unavailable();
+      }
+    },
+    async scheduled(_event, env) {
+      await env.RECEIPTS.prepare("DELETE FROM windows_receipts WHERE accepted_at < ?")
+        .bind(seconds() - 365 * 86400).run();
+    },
+  };
+}
+
+function enableDownloads(response, url, manifest) {
+  const arch = url.searchParams.get("arch") === "x86" ? "x86" : "x64";
+  const html = new HTMLRewriter();
+  for (const [app, tab] of [["market", "rolimons"], ["trades", "trade-bot"]]) {
+    const build = manifest.builds[app + "-" + arch];
+    if (!build || !/^[0-9a-f]{40}$/.test(build.commit)) continue;
+    const selector = "#" + tab + '[data-revision="' + build.commit + '"]';
+    html.on(selector + " [data-build]", {
+      element(link) {
+        link.removeAttribute("data-build").setAttribute("data-package", app)
+          .setAttribute("href", "/windows/" + app + "-" + arch).setInnerContent("Download for Windows");
+        link.after('<noscript class="package-links"><a href="/windows/' + app + '-x64">Windows x64</a> · ' +
+          '<a href="/windows/' + app + '-x86">Windows x86</a></noscript>', {html: true});
+      },
+    });
+    html.on(selector + " [data-requirements]", {
+      element(label) { label.setInnerContent("Build from source and setup"); },
+    });
+    html.on(selector + " .package-meta", {
+      element(meta) { meta.setInnerContent("Windows · v" + build.version + " · Email verification"); },
+    });
+    html.on(selector + " [data-zip-check]", {
+      element(note) { note.before("<p>For a downloaded ZIP, compare the hash on the agreement page.</p>", {html: true}); },
+    });
+  }
+  const result = html.transform(response);
+  for (const name of ["ETag", "Last-Modified", "Content-Length"]) result.headers.delete(name);
+  result.headers.set("Cache-Control", "private, no-store");
+  return result;
+}
