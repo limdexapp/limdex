@@ -36,7 +36,9 @@ class TestAssembly(unittest.TestCase):
     def fake_objects(review, stage):
         (stage / "objects").mkdir(parents=True)
         (stage / "objects/test.zip").write_bytes(b"private contents")
-        (stage / "manifest.json").write_text('{"schema":1}')
+        manifest = {"schema": 1, "builds": {"test": {"statement": "I agree."}}}
+        (stage / "manifest.json").write_text(json.dumps(manifest))
+        return manifest
 
     @patch.object(assemble, "prepare", fake_objects)
     def test_public_tree_excludes_objects_and_configuration(self):
@@ -48,7 +50,13 @@ class TestAssembly(unittest.TestCase):
             public = worker / settings["assets"]["directory"]
             self.assertTrue((out / "objects/test.zip").is_file())
             self.assertEqual(json.loads((worker / "wrangler.json").read_bytes()), settings)
-            self.assertEqual(json.loads((worker / "manifest.json").read_bytes()), {"schema": 1})
+            self.assertFalse((out / "manifest.json").exists())
+            manifest = json.loads((worker / "manifest.json").read_bytes())
+            self.assertEqual(manifest["schema"], 1)
+            self.assertEqual(manifest["builds"]["test"], {
+                "statement": "I agree. I also agree to the Limdex Terms of Use.",
+                "siteTermsSha256": assemble.sha((public / "docs-terms.html").read_bytes()),
+            })
             self.assertIn("Build for Windows", (public / "downloads.html").read_text(encoding="utf8"))
             for file in public.rglob("*"):
                 self.assertNotIn(file.suffix, {".zip", ".exe", ".sql", ".json", ".mjs"})

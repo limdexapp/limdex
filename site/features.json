@@ -11,7 +11,7 @@
     "notes": [
       ["Choose what to watch", "Pick individual limiteds or leave the selection empty to scan a value range."],
       ["Check a copy’s history", "When the seller shares a UAID, choose `Item history` in the [Discord alert](docs-rolimons.html#part-6) to see that copy on Rolimon’s."],
-      ["Open Adurite", "Alerts open Adurite’s homepage. The optional [Adurite Helper](extensions.html#adurite-helper) highlights the item and price in Chrome."]
+      ["Age and platform rules", "[Adurite requires you to be 18 or older](https://adurite.com/terms-of-service). [Roblox rules](docs-terms.html#part-2) prohibit off-platform trades. The optional [Adurite Helper](extensions.html#adurite-helper) highlights matching listings."]
     ]
   },
   "trade-alerts": {

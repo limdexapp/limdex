@@ -15,6 +15,15 @@ ROOT = Path(__file__).resolve().parent
 OUTPUT = ROOT / "dist"
 GITHUB = "https://github.com/limdexapp/"
 REPOSITORIES = {"trade-bot": "limdex-trades", "rolimons": "limdex-market", "catalog": "limdex-catalog"}
+# Only these policy destinations may leave the site alongside the project repositories.
+POLICY_LINKS = frozenset({
+    "mailto:privacy@limdex.app",
+    "https://en.help.roblox.com/hc/en-us/articles/115004647846-Roblox-Terms-of-Use",
+    "https://about.roblox.com/community-standards",
+    "https://adurite.com/terms-of-service",
+    "https://www.cloudflare.com/privacypolicy/",
+})
+NOTICES = {"ATTRIBUTION.txt", "LICENSE.txt", "assets/OFL.txt"}
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src data:; "
        "connect-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'")
 HEADERS = f"""/*
@@ -139,8 +148,9 @@ def page(name, title, description, body, *, docs=False, parent=None):
 </div></header>
 <main id="main" tabindex="-1">{body}</main>
 <footer><div class="wrap">
-<p>Independent tools for Roblox limiteds.<br>Unaffiliated with Roblox or Rolimon’s.</p>
-<nav aria-label="Support and source"><a href="docs-privacy.html">Privacy</a>
+<p>Independent tools for Roblox traders aged 13+.<br>Unaffiliated with Roblox or Rolimon’s.</p>
+<nav aria-label="Support and source"><a href="docs-privacy-policy.html">Privacy</a>
+<a href="docs-terms.html">Terms</a>
 <a href="docs-troubleshooting.html">Troubleshooting</a>
 <a href="docs-source.html">Source &amp; builds</a>
 <a href="{GITHUB}limdex">GitHub {icon('out')}</a></nav></div></footer>
@@ -154,7 +164,7 @@ def page(name, title, description, body, *, docs=False, parent=None):
     if parent:
         # Shared templates use site-root paths. Keep fragment links on the current
         # page and preserve the install prefix on both HTTPS and file://.
-        html = re.sub(r'((?:href|src|srcset|data-light-href)=")(?!#|https:)', r'\g<1>../../', html)
+        html = re.sub(r'((?:href|src|srcset|data-light-href)=")(?!#|https:|mailto:)', r'\g<1>../../', html)
     return html
 
 
@@ -276,13 +286,14 @@ def feature_page(slug):
     key = f["product"]
     product = next(p["name"] for p in PRODUCTS if p["id"] == key)
     short = product.removeprefix("Limdex ")
+    platform = "Windows · 18+" if slug == "adurite-deals" else "Windows"
     notes = "".join(f"<div><dt>{escape(title)}</dt><dd>{inline(body)}</dd></div>"
                     for title, body in f["notes"])
     return page(slug, f'{f["title"]} · {product}', f["description"], f"""
     <div class="wrap feature-page">
     <div class="feature-lead">
       <div class="intro">
-        <p class="product-name"><a href="{key}.html">{icon(key)} {escape(product)}</a> <span>Windows</span></p>
+        <p class="product-name"><a href="{key}.html">{icon(key)} {escape(product)}</a> <span>{platform}</span></p>
         <h1>{escape(f["title"])}</h1><p>{inline(f["description"])}</p>
         <div class="actions">
           <a class="button" href="downloads.html#{key}">{icon("download")} Get {escape(short)}</a>
@@ -305,7 +316,7 @@ def extensions():
     <div class="wrap extension-hub">
       <div class="feature-lead">
         <div class="intro"><h1>Chrome extensions</h1>
-          <p>Each extension is optional. Use Catalog on its own or connect it to Market to track Adurite prices.</p>
+          <p>Each extension is optional. Use Catalog on its own or connect it to Market.</p>
           <div class="actions"><a class="text" href="docs.html#part-3">Check connections in Market {icon("arrow")}</a></div>
         </div>
         {still("connections", first=True)}
@@ -313,15 +324,15 @@ def extensions():
       <section id="catalog" class="extension-choice">
         <div><h2>Catalog</h2><p class="package-meta">Chrome · Works on its own</p></div>
         <div><p>Filter the Rolimon’s catalog, check a player’s inventory and export matching item IDs.
-        To watch those items in Adurite Deals, add the Windows helper.</p>
+        The Windows helper sends your list to Adurite Deals (18+).</p>
         <div class="actions"><a class="button" href="downloads.html#catalog">Get Catalog</a>
           <a class="text" href="docs-catalog.html#part-1">Install in Chrome</a>
           <a class="text" href="docs-catalog.html#part-3">Connect to Market</a></div></div>
       </section>
       <section id="adurite-helper" class="extension-choice">
-        <div><h2>Adurite Helper</h2><p class="package-meta">Chrome with Market</p></div>
-        <div><p>Open a new <a href="{feature_path('adurite-deals')}">deal alert</a> to highlight the matching item and price.
-        You confirm any purchase. Without the helper, new alerts open Adurite’s homepage.</p>
+        <div><h2>Adurite Helper</h2><p class="package-meta">Chrome with Market · <a href="docs-terms.html#part-1">18+</a></p></div>
+        <div><p>Open a new <a href="{feature_path('adurite-deals')}">deal alert</a> to highlight the matching item and price. It never places an order.
+        Without the helper, new alerts open Adurite’s homepage.</p>
         <div class="actions"><a class="button" href="downloads.html#adurite-helper">Get Adurite Helper</a>
           <a class="text" href="docs-rolimons.html#part-5">Replace the userscript</a></div></div>
       </section>
@@ -446,12 +457,12 @@ def optional_extensions(helper):
     <a class="text" href="docs.html#part-3">Check connections in Market</a></div>
     <div class="helper">
       <div><h3>Catalog</h3><p class="package-meta">Works on its own</p></div>
-      <div><p>Filter items on Rolimon’s and copy their IDs. On Windows, send the list to Adurite Deals.</p>
+      <div><p>Filter items on Rolimon’s and copy their IDs. On Windows, send the list to Adurite Deals (18+).</p>
       <div class="actions"><a class="text" href="#catalog">Get Catalog {icon("arrow")}</a>
       <a class="text" href="docs-catalog.html#part-3">Connect to Market</a></div></div>
     </div>
     <div id="adurite-helper" class="helper">
-      <div><h3>Adurite Helper</h3><p class="package-meta">For Market</p></div>
+      <div><h3>Adurite Helper</h3><p class="package-meta">For Market · <a href="docs-terms.html#part-1">18+</a></p></div>
       <div><p>Open a new alert to highlight the matching item and price. Without the helper, alerts open Adurite’s homepage.</p>
       <div class="actions">{download}<a class="text" href="docs-rolimons.html#part-5">Setup guide</a>
       <a class="text" href="{helper_url}">Source code {icon("out")}</a></div>{verify}</div>
@@ -548,7 +559,7 @@ def downloads(package=None, helper=None):
           <div><h2>{name}</h2><p class="description">{escape(p['download'])}</p>
           {selector}
           <div class="actions">{action}<a class="text" href="{setup}">Setup guide</a></div>
-          <p class="package-meta">{escape(p['platform'])} · v{r['version']} · {availability}</p></div>
+          <p class="package-meta"><span data-release-info>{escape(p['platform'])} · v{r['version']} · {availability}</span> · <a href="docs-terms.html#part-1">Terms (13+)</a></p></div>
           {picture(p["feature"], compact=True)}
         </div>
         <details><summary><span data-requirements>{requirements}</span> {icon('down')}</summary>
@@ -576,6 +587,14 @@ def downloads(package=None, helper=None):
 TOKENS = re.compile(r"`([^`]+)`|\[([^\]]+)\]\(([^)]+)\)")
 
 
+def attribution_text(markdown):
+    """Resolve the source notice's two Markdown links for the flat static archive."""
+    return (markdown.strip().removeprefix("# ")
+            .replace("[MIT License](../LICENSE)", "MIT License (LICENSE.txt)")
+            .replace("[SIL Open Font License](../site/assets/OFL.txt)",
+                     "SIL Open Font License (assets/OFL.txt)"))
+
+
 def plain(value):
     return TOKENS.sub(lambda match: match[1] or match[2], value)
 
@@ -589,8 +608,9 @@ def inline(value):
             output.append(f'<code translate="no">{escape(code)}</code>')
         elif (re.fullmatch(re.escape(GITHUB) + r"limdex(?:-market|-trades|-catalog)?(?:/commits/main/)?", href)
               or re.fullmatch(r"[a-z-]+\.html(#[a-z0-9-]+)?", href)
+              or href in POLICY_LINKS or href in NOTICES
               or href in {feature_path(slug) for slug in FEATURES}):
-            suffix = " " + icon("out") if href.startswith(GITHUB) else ""
+            suffix = " " + icon("out") if href.startswith("https://") else ""
             output.append(f'<a href="{escape(href)}">{escape(label)}{suffix}</a>')
         else:
             raise ValueError(f"Unexpected guide link: {href}")
@@ -677,6 +697,8 @@ def docs():
                     words.extend(plain(x) for x in (value if isinstance(value, list) else [value]))
             index.append([document(guide) + "#" + anchor, guide["title"], section["title"], " ".join(words)])
         following = lookup[guide["next"]]
+        effective = (f'<p class="package-meta">Effective {escape(guide["effective"])}</p>'
+                     if guide.get("effective") else "")
         body = f"""
         <div class="wrap docs">
         <div class="sidebar">
@@ -689,7 +711,7 @@ def docs():
         <nav id="guides" aria-label="Guides">{''.join(nav)}</nav></div>
         <article>
         <div class="location"><a href="docs.html">Guides</a> / {escape(guide['group'])}</div>
-        <h1>{escape(guide['title'])}</h1><p class="lead">{inline(guide['intro'])}</p>
+        <h1>{escape(guide['title'])}</h1>{effective}<p class="lead">{inline(guide['intro'])}</p>
         <details class="local-toc"><summary>On this page {icon('down')}</summary>
         <nav aria-label="Sections">{''.join(toc)}</nav></details>
         {''.join(sections)}
@@ -722,6 +744,8 @@ def build(catalog_zip=None, adurite_zip=None):
         helper = verified_extension(adurite_zip, "Adurite Helper", record["commit"], record["helper_sha256"])
     files = {"index.html": home(), "downloads.html": downloads(package, helper), "_headers": HEADERS, **docs()}
     files["extensions.html"] = extensions()
+    notice = ROOT.parent / "docs" / "attribution.md"
+    files["ATTRIBUTION.txt"] = attribution_text(notice.read_text(encoding="utf8"))
     for slug in FEATURES:
         files[feature_path(slug)] = feature_page(slug)
     for product_info in PRODUCTS:

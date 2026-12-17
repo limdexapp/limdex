@@ -173,7 +173,8 @@ def interactions(page, width):
     assert search.evaluate("input => input === document.activeElement")
     search.fill("no-such-result-12345")
     assert "No matches" in page.locator("#count").inner_text()
-    for query, target in [("privacy", "privacy.html#part-1"), ("windows", "install.html#part-1"),
+    for query, target in [("privacy", "privacy-policy.html#part-1"),
+                          ("terms of use", "terms.html#part-1"), ("privacy contact", "privacy-policy.html#part-5"), ("windows", "install.html#part-1"),
                           ("keybinds", "shortcuts.html#part-1"), ("key bindings", "shortcuts.html#part-1"),
                           ("keyboard shortcuts", "shortcuts.html#part-1"), ("Alt+ArrowUp", "shortcuts.html#part-1"),
                           ("Ctrl+D", "shortcuts.html#part-1"), ("Market Ctrl+D", "shortcuts.html#part-2"),

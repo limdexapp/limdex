@@ -26,14 +26,14 @@
     "name": "Limdex Market",
     "repo": "limdex-market",
     "platform": "Windows",
-    "job": "Track Adurite prices and plan trade ads",
-    "download": "Track Adurite deals for free, post trade ads and get alerts.",
+    "job": "Plan ads and track Adurite prices (18+)",
+    "download": "Post trade ads, get alerts and track Adurite prices (18+).",
     "headline": "Track Adurite prices for free",
-    "summary": "Choose a rate and payment methods. Get a Discord alert when a listing matches. No extension required.",
+    "summary": "Set a rate and get a Discord alert when a listing matches. Adurite is for ages 18+. No extension required.",
     "features": [
       ["Ad Poster", "Rotate ads on Rolimon’s and RoUtility."],
       ["Trade Alerts", "Get alerts when someone wants your item or offers one you want."],
-      ["Adurite Deals", "A free listing scraper finds the lowest price that fits your filters."],
+      ["Adurite Deals", "The free listing scraper finds the lowest price that fits your filters."],
       ["Discord Sender", "Post to selected channels at intervals you set."]
     ],
     "feature": "ad-poster",
@@ -61,7 +61,7 @@
     "feature": "popup",
     "shots": [
       ["filters", "Skip overpriced listings", "At 15% maximum upmark, an item worth 1,000 only appears if its lowest price is 1,150 or less."],
-      ["popup", "Save your list", "Copy the matching IDs, download a text file or [send the list to Market](docs-catalog.html#part-3) to track Adurite prices on Windows."],
+      ["popup", "Save your list", "Copy the matching IDs, download a text file or [send the list to Market](docs-catalog.html#part-3) to track Adurite prices on Windows (18+)."],
       ["drop-settings", "Filter out price drops", "Catalog checks the lowest price and recent average price against the next lower value tier. Set a tolerance for each range."]
     ]
   }

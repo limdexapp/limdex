@@ -51,12 +51,14 @@ ${build.agreement.split("\n\n").map(text => "<p>" + escape(text) + "</p>").join(
 <p>Source commit</p><code class="digest">${build.commit}</code>
 <p><a href="/docs-install.html${build.arch === "x86" ? "?arch=x86" : ""}#part-1">How to check your download</a></p></details>
 <a class="notices" href="${path}/notices">Licenses and notices (ZIP)</a>
+<p class="age"><a href="/docs-terms.html">Limdex Terms of Use</a> · Ages 13+<br>
+If you’re 13–17, a parent or guardian must review and accept with you.</p>
 <form method="post" action="${path}" autocomplete="off">
 <input type="hidden" name="request" value="${challenge}">
 <label><input name="accept" type="checkbox" value="yes" required>
 <span>${escape(build.statement)}</span></label>
 <p class="privacy">We keep the build, terms and acceptance time for 365 days.
-<a href="/docs-privacy.html#part-1">Privacy</a></p>
+<a href="/docs-privacy-policy.html#part-2">Privacy</a></p>
 <div class="actions"><button type="submit" class="button">Agree and download</button>
 <a class="text" href="${back}">Cancel</a></div></form>`);
 }

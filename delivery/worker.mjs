@@ -28,7 +28,7 @@ function configured(env, url) {
 
 // Bind the statement, documents, app, architecture, build and browser to this one review.
 async function grant(env, browser, key, build, id, issued) {
-  const terms = await digest(JSON.stringify([build.agreement, build.conditions, build.statement]));
+  const terms = await digest(JSON.stringify([build.agreement, build.conditions, build.statement, build.siteTermsSha256]));
   const data = [2, env.SITE_ORIGIN, browser, key, build.product, build.arch, build.version, build.commit,
     build.filename, build.sha256, build.noticesSha256, build.conditionsSha256, terms, id, issued];
   const secret = await crypto.subtle.importKey("raw", encoder.encode(env.RECEIPT_SECRET),
@@ -140,7 +140,8 @@ async function windows(request, env, url, manifest) {
   const prefix = app === "market" ? "rolimons-app" : "trade-bot-ecosystem";
   if (manifest.schema !== 1 || build.arch !== arch ||
       build.filename !== prefix + "-windows-" + arch + ".zip" ||
-      !hashPattern.test(build.sha256) || !hashPattern.test(build.noticesSha256)) return unavailable();
+      !hashPattern.test(build.sha256) || !hashPattern.test(build.noticesSha256) ||
+      !hashPattern.test(build.siteTermsSha256)) return unavailable();
   const review = "/windows/" + key;
   if (request.method !== "GET" && (request.method !== "POST" || notices))
     return problem(405, "Review required", "Open the review page to continue.", review);
@@ -236,7 +237,7 @@ function enableDownloads(response, url, manifest) {
     html.on(selector + " [data-requirements]", {
       element(label) { label.setInnerContent("Build from source and setup"); },
     });
-    html.on(selector + " .package-meta", {
+    html.on(selector + " [data-release-info]", {
       element(meta) { meta.setInnerContent("Windows · v" + build.version + " · ZIP"); },
     });
     html.on(selector + " [data-zip-check]", {

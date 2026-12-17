@@ -1,10 +1,10 @@
 """Package the static site and tracked site sources from a clean local revision."""
 import argparse
 from hashlib import sha256
+from importlib.util import module_from_spec, spec_from_file_location
 import json
 from pathlib import Path
 import subprocess
-import sys
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,6 +14,15 @@ ARTIFACTS = ROOT / "build"
 
 def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT)
+
+
+def verify_notices(source, static, attribution_text):
+    if not {"LICENSE", "site/assets/OFL.txt", "docs/attribution.md"} <= source.keys():
+        raise ValueError("Source license or attribution missing")
+    # Compare against the Git blob, independently of what the builder read from disk.
+    notice = attribution_text(source["docs/attribution.md"].decode("utf8"))
+    if not notice.strip() or static.get("ATTRIBUTION.txt") != (notice + "\n").encode("utf8"):
+        raise ValueError("Static attribution does not match the tracked notice")
 
 
 def package(name, files, commit):
@@ -46,12 +55,12 @@ def main():
         raise SystemExit("Package from a clean checkout without local changes")
     commit = git("rev-parse", "HEAD").decode().strip()
     ARTIFACTS.mkdir(exist_ok=True)
-    extra = ["--catalog-zip", str(catalog.resolve())] if catalog else []
-    if args.adurite_zip:
-        extra.extend(["--adurite-zip", str(args.adurite_zip.resolve())])
-    subprocess.run([sys.executable, "site/build.py", *extra], check=True, cwd=ROOT)
+    spec = spec_from_file_location("site_build", SITE / "build.py")
+    site = module_from_spec(spec)
+    spec.loader.exec_module(site)
+    site.build(catalog.resolve() if catalog else None, args.adurite_zip.resolve() if args.adurite_zip else None)
     top = {"index.html", "downloads.html", "trade-bot.html", "rolimons.html", "catalog.html",
-           "docs.html", "style.css", "theme.js", "main.js", "search.js", "LICENSE.txt", "_headers"}
+           "docs.html", "style.css", "theme.js", "main.js", "search.js", "LICENSE.txt", "ATTRIBUTION.txt", "_headers"}
     guides = json.loads((SITE / "guides.json").read_text(encoding="utf8"))
     top.update(f'docs-{g["id"]}.html' for g in guides if g["id"] != "start")
     top.add("extensions.html")
@@ -63,10 +72,9 @@ def main():
     if args.adurite_zip:
         top.add("downloads/adurite-helper.zip")
     tracked = git("ls-tree", "-r", "--name-only", "-z", commit, "--", "LICENSE", "site", "delivery",
+                  "docs/attribution.md",
                   "tools/package_site.py", "tools/sync_brand.py", "tools/check_browser.py").decode().strip("\0").split("\0")
     source = {name: git("show", f"{commit}:{name}") for name in tracked}
-    if not {"LICENSE", "site/assets/OFL.txt"} <= source.keys():
-        raise ValueError("Source license missing")
     static = {}
     for file in (SITE / "dist").rglob("*"):
         if file.is_file():
@@ -76,6 +84,7 @@ def main():
             static[name] = file.read_bytes()
     if not top <= static.keys() or "assets/OFL.txt" not in static:
         raise ValueError("Incomplete static build")
+    verify_notices(source, static, site.attribution_text)
     if catalog:
         expected = json.loads(source["site/releases.json"])["limdex-catalog"]["sha256"]
         if sha256(static["downloads/rolimons-extension.zip"]).hexdigest() != expected:

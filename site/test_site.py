@@ -82,6 +82,44 @@ class SiteTests(unittest.TestCase):
         ]:
             self.assertEqual((self.dist / destination).read_bytes(), source.read_bytes())
 
+    def test_age_terms_and_privacy_are_reachable_everywhere(self):
+        for name, page in self.pages.items():
+            with self.subTest(page=name):
+                footer = page.html.split("<footer>")[1].split("</footer>")[0]
+                links = {resolve(name, href) for href in re.findall(r'href="([^"]+)"', footer)}
+                self.assertTrue({"docs-privacy-policy.html", "docs-terms.html"} <= links)
+                self.assertIn("13+", footer)
+        for name in ["docs-privacy-policy.html", "docs-terms.html"]:
+            html = self.pages[name].html
+            for phrase in ["Limdex maintainer in North Carolina", "mailto:privacy@limdex.app",
+                           "Effective ", "13–17", "parent or legal guardian", "under 13"]:
+                self.assertIn(phrase, html)
+        privacy = self.pages["docs-privacy-policy.html"].html
+        for phrase in ["15-minute", "365 days", "30 additional days", "Do Not Track",
+                       "access, correction or deletion", "docs-privacy.html#part-4"]:
+            self.assertIn(phrase, privacy)
+        terms = self.pages["docs-terms.html"].html
+        for path in build.NOTICES:
+            self.assertIn(f'href="{path}"', terms)
+            self.assertTrue((self.dist / path).is_file())
+        credits = (self.dist / "ATTRIBUTION.txt").read_text(encoding="utf8")
+        self.assertIn("third-party artwork", credits)
+        self.assertIn("assets/OFL.txt", credits)
+        self.assertNotIn("../", credits)
+        self.assertIn("under 18", terms)
+        for name in ["extensions.html", "downloads.html", "market/adurite-deals/index.html"]:
+            self.assertIn("18+", self.pages[name].html)
+        self.assertEqual(self.pages["downloads.html"].html.count(">Terms (13+)</a>"), 3)
+
+    def test_policy_destinations_only_allow_exact_matches(self):
+        for path in build.POLICY_LINKS | build.NOTICES:
+            self.assertIn(f'href="{path}"', build.inline(f"[Label]({path})"))
+        for path in ["mailto:someone@example.com", "mailto:privacy@limdex.app?bcc=elsewhere",
+                     "https://adurite.com/terms-of-service/other", "https://www.cloudflare.com.evil.invalid/",
+                     "../ATTRIBUTION.txt", "file:///LICENSE.txt", "javascript:alert"]:
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                build.inline(f"[Label]({path})")
+
     def test_header_policy_and_direct_file_fallback(self):
         headers = (self.dist / "_headers").read_text(encoding="utf8")
         self.assertIn("Content-Security-Policy: " + build.CSP + "; frame-ancestors 'none'", headers)
@@ -125,7 +163,8 @@ class SiteTests(unittest.TestCase):
             self.assertEqual(len(page.headings), 1, name)
             for link in page.links:
                 if link.scheme:
-                    self.assertTrue(link.geturl().startswith(build.GITHUB))
+                    self.assertTrue(link.geturl().startswith(build.GITHUB) or
+                                    link.geturl() in build.POLICY_LINKS, link.geturl())
                     continue
                 file = resolve(name, link.path)
                 self.assertFalse(file.startswith(("../", "/")), (name, file))
@@ -169,7 +208,7 @@ class SiteTests(unittest.TestCase):
         for page in self.pages.values():
             for link in page.links:
                 self.assertNotRegex(link.path, r"/releases/(tag|download)/")
-                if link.scheme:
+                if link.scheme and link.geturl() not in build.POLICY_LINKS:
                     self.assertIn(link.path.split("/")[2], {"limdex", "limdex-market", "limdex-trades", "limdex-catalog"})
 
     def test_packaged_site_offers_only_the_verified_catalog_zip(self):
@@ -278,7 +317,7 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(len(titles), len(self.pages))
         expected = {"index", "trade-bot", "rolimons", "catalog", "downloads", "docs",
                     "docs-install", "docs-trade-bot", "docs-rolimons", "docs-catalog", "docs-shortcuts",
-                    "docs-privacy", "docs-updates", "docs-troubleshooting", "docs-architecture", "docs-source"}
+                    "docs-privacy", "docs-terms", "docs-privacy-policy", "docs-updates", "docs-troubleshooting", "docs-architecture", "docs-source"}
         expected.add("extensions")
         nested = {"market/adurite-deals/index.html", "market/ad-poster/index.html",
                   "market/trade-alerts/index.html", "trades/upgrade-finder/index.html",
@@ -487,7 +526,7 @@ class SiteTests(unittest.TestCase):
             self.assertIn(f'href="downloads.html#{target}"', page.html)
         for path in ("docs-privacy.html#part-2", "docs-rolimons.html#part-5", "docs-catalog.html#part-1"):
             self.assertIn(f'href="{path}"', page.html)
-        for warning in ("unencrypted", "optional", "confirm any purchase"):
+        for warning in ("unencrypted", "optional", "never places an order", "18+"):
             self.assertIn(warning, page.html)
 
     def test_inline_text_escapes_markup_and_limits_destinations(self):

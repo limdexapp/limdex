@@ -588,7 +588,8 @@ dialog:has(#zoom[aria-pressed="true"]) .canvas img { max-width:none; max-height:
 .windows-review details[open] summary::after { transform:rotate(225deg) }
 .windows-review .conditions { white-space:pre-wrap; font:14px/1.6 ui-monospace,monospace; padding-block:6px 16px }
 .windows-review .notices { display:flex; align-items:center; min-height:48px; border-block:1px solid var(--border); font-weight:700 }
-.windows-review label { display:flex; gap:12px; cursor:pointer; font-weight:690; margin-block:22px 10px }
+.windows-review .age { margin:18px 0 0 }
+.windows-review label { display:flex; gap:12px; cursor:pointer; font-weight:690; margin-block:14px 10px }
 .windows-review input[type=checkbox] { flex:none; width:20px; height:20px; margin:2px 0 0; accent-color:var(--action-primary); cursor:pointer }
 .windows-review .privacy { font-size:13px; color:var(--muted); margin:0 0 20px 32px }
 .windows-review h1 + p:not(.package-meta) { margin-block:16px 22px }

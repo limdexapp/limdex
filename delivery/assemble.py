@@ -8,7 +8,7 @@ import re
 from tempfile import TemporaryDirectory
 from zipfile import BadZipFile
 
-from prepare import ROOT, plain, prepare, read, require
+from prepare import ROOT, plain, prepare, read, require, sha
 
 LABEL = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
 DB_ID = r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}"
@@ -41,10 +41,9 @@ def assemble(review, out, settings, catalog_zip=None, adurite_zip=None):
     # Build into a new directory, never copy a previous dist tree or a user's web root.
     with TemporaryDirectory(prefix="limdex-assemble-", dir=parent) as tmp:
         stage = Path(tmp) / "stage"
-        prepare(review, stage)
+        manifest = prepare(review, stage)
         worker = stage / "worker"
         worker.mkdir()
-        (stage / "manifest.json").rename(worker / "manifest.json")
         for name in ("worker.mjs", "pages.mjs", "entry.mjs", "schema.sql"):
             (worker / name).write_bytes(read(ROOT / "delivery" / name))
         (worker / "wrangler.json").write_text(json.dumps(settings, indent=2) + "\n",
@@ -54,6 +53,14 @@ def assemble(review, out, settings, catalog_zip=None, adurite_zip=None):
         spec.loader.exec_module(site)
         site.OUTPUT = worker / "public"
         site.build(catalog_zip, adurite_zip)
+        # Preserve the reviewed Windows statement and bind assent to this exact site release.
+        terms = sha((site.OUTPUT / "docs-terms.html").read_bytes())
+        for item in manifest["builds"].values():
+            item["siteTermsSha256"] = terms
+            item["statement"] += " I also agree to the Limdex Terms of Use."
+        (worker / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n",
+                                              encoding="utf8", newline="\n")
+        (stage / "manifest.json").unlink()
         stage.rename(parent / out.name)
 
 

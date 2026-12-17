@@ -26,8 +26,8 @@
           "Keep Chrome open until you see `Connected`. Still `Not detected` after a minute? Check for updates and enable the extension at `chrome://extensions`."
         ],
         "bullets": [
-          "[Catalog](downloads.html#catalog) adds a tab to Adurite Deals. To send items there, [install the Windows helper](docs-catalog.html#part-3).",
-          "[Adurite Helper](downloads.html#adurite-helper) highlights the item and price from a new alert. Without it, the link opens Adurite’s homepage.",
+          "[Catalog](downloads.html#catalog) adds a tab to Adurite Deals (18+). To send items there, [install the Windows helper](docs-catalog.html#part-3).",
+          "[Adurite Helper](downloads.html#adurite-helper) (18+) highlights the item and price from a new alert. Without it, the link opens Adurite’s homepage.",
           "[Credential Sync](downloads.html#credential-sync) lets Trades and Market use your Chrome sign-ins. The apps save cookies in unencrypted files. Sync is off until you [set it up](docs-privacy.html#part-2)."
         ],
         "note": "Market may show an extension as connected for a couple of minutes after Chrome closes. [See what each extension shares](docs-privacy.html#part-1)."
@@ -169,7 +169,7 @@
     "id": "rolimons",
     "group": "Workflows",
     "title": "Use Limdex Market",
-    "intro": "Draft a trade ad, find ads that match your items and check Adurite prices. Keep services stopped while you set up.",
+    "intro": "Draft a trade ad, find ads that match your items and check Adurite prices (18+). Keep services stopped while you set up.",
     "next": "catalog",
     "sections": [
       {
@@ -198,8 +198,9 @@
         "shot": "trade-alerts"
       },
       {
-        "title": "Check Adurite deals",
+        "title": "Check Adurite deals (18+)",
         "paragraphs": [
+          "[Adurite requires you to be 18 or older](https://adurite.com/terms-of-service). Follow the [Roblox rules](docs-terms.html#part-2) on off-platform transactions.",
           "Market’s [free listing scraper](market/adurite-deals/index.html) finds the lowest price per item that meets your limits. Choose items in `Item Selector` or [load a list from Catalog](docs-catalog.html#part-4). Check the selected count."
         ],
         "bullets": [
@@ -219,16 +220,16 @@
         ]
       },
       {
-        "title": "Find a listing with Adurite Helper",
+        "title": "Adurite Helper (18+)",
         "paragraphs": [
-          "This optional Chrome extension replaces the Tampermonkey sniper script. If the search box is empty, it looks for the item and highlights an exact price match. You choose the listing and confirm any purchase."
+          "This optional Chrome extension replaces the Tampermonkey sniper script. If the search box is empty, it looks for the item and highlights an exact price match."
         ],
         "steps": [
           "Disable the old script in Tampermonkey. It can select a different listing if the price changes.",
           "Get [Adurite Helper](downloads.html#adurite-helper). For the ZIP, compare its SHA-256 with the value on Downloads, then extract it to a permanent folder. For a Market source checkout, use `adurite-extension`.",
           "In `chrome://extensions`, enable `Developer mode` and choose `Load unpacked`. Select the folder containing the helper’s `manifest.json`.",
           "In Market, open `Settings` → `Extensions` and look for `Connected` beside Adurite Helper. Allow about a minute. `Use Adurite Helper when connected` is on by default. Existing alerts keep their links.",
-          "Open `View on Adurite` from a new alert in that Chrome profile. Open the highlighted item. Check the price, seller and payment method yourself. If an exact match is missing or ambiguous, compare listings manually."
+          "A highlighted match does not verify the seller or authorize a trade."
         ],
         "note": "The helper stops looking after 30 seconds. Select `Dismiss` to clear it sooner. For plain links even while connected, clear the checkbox in Extensions and select `Save changes`."
       },
@@ -280,7 +281,7 @@
       {
         "title": "Send a list to Market",
         "paragraphs": [
-          "Market [detects Catalog](docs.html#part-3) automatically. Install the Windows helper below to use `Stage`. You can copy and download IDs without it.",
+          "Market [detects Catalog](docs.html#part-3) automatically. The Windows helper lets you stage a list for Adurite Deals (18+). You can copy and download IDs without it.",
           "Use Python 3.12 on PATH and the [current ZIP](downloads.html#catalog) or [build Catalog](docs-source.html#part-3). Extract it into `Rolimons Extension` beside `Rolimons Ecosystem` before loading it in Chrome. Moving the folder can change the extension ID. Check that `register_host.py` and `uninstall_host.bat` are present. The older v1.2.2 installer can register additional browsers and machine-wide locations. [Check permissions first](docs-privacy.html#part-4)."
         ],
         "steps": [
@@ -290,7 +291,7 @@
         ]
       },
       {
-        "title": "Load the list in Market",
+        "title": "Load the list in Market (18+)",
         "paragraphs": [
           "Stop monitoring, then open `Adurite Deals` → `Catalog`. This tab appears when Market detects Catalog. It stays visible after disconnection if you have staged items, saved filters or items loaded from Catalog.",
           "Use `Filter staged items` to find an expected item. Record any manual targets before using `Clear targets` in `Item Selector`."
@@ -345,14 +346,14 @@
   {
     "id": "privacy",
     "group": "Maintenance",
-    "title": "Privacy and local data",
-    "intro": "Keep app folders, logs and backups private. Anyone who can read a saved session may be able to act as you.",
+    "title": "Local data and access",
+    "intro": "Keep app folders, logs and backups private. Anyone who can read a saved session may be able to act as you. See the [Privacy policy](docs-privacy-policy.html) for downloads and requests.",
     "next": "updates",
     "sections": [
       {
         "title": "Check where data goes",
         "bullets": [
-          "The Windows agreement uses a 15-minute cookie to keep the review in your browser. The receipt records a random request ID, build, terms and time for 365 days. It contains no email, IP address or cookie. Cloudflare processes your IP address to limit repeated requests.",
+          "The [Windows download form](docs-privacy-policy.html#part-2) uses a 15-minute cookie. It never needs your game account or a session cookie from another site.",
           "Trades and Market keep unencrypted settings in `data\\config.json` beside each executable or under the source folder. This can include cookies, keys, tokens and two-factor secrets. Caches, saves and `app.log` can identify people or items.",
           "Trades can request Roblox inventory, account information and thumbnails, Rolimon’s prices, owners and profiles, and RoUtility values and rankings. Sending can submit trades to Roblox and report progress to Discord.",
           "Market can request inventory from Roblox, read listings and post ads through Rolimon’s or RoUtility, and poll Adurite. Configured Discord features can transmit alerts, messages and attachments.",
@@ -631,6 +632,101 @@
           "# Optional. Requires Trades, Market and Catalog beside the site folder.\npython tools/sync_brand.py"
         ],
         "note": "Read `CONTRIBUTING.md` and the attribution notes. Include a repeatable fixture and test results. Use [private reporting](docs-privacy.html#part-3) for security concerns."
+      }
+    ]
+  },
+  {
+    "id": "terms",
+    "group": "Policies",
+    "title": "Terms of Use",
+    "effective": "December 16, 2026",
+    "intro": "These terms are between you and the Limdex maintainer in North Carolina, USA. They cover the Limdex website, downloads, apps and extensions. Limdex is free.",
+    "next": "privacy-policy",
+    "sections": [
+      {
+        "title": "Age and permission",
+        "paragraphs": [
+          "Limdex is for ages 13 and up. If you’re under 13, don’t use Limdex or send us personal information.",
+          "If you’re 13–17, a parent or legal guardian must review and accept these terms with you before you use Limdex. They must also accept Roblox’s terms on your behalf for Roblox use.",
+          "[Adurite](https://adurite.com/terms-of-service) is restricted to adults. If you’re under 18, don’t use Adurite, Adurite Deals or Adurite Helper."
+        ]
+      },
+      {
+        "title": "Using your accounts",
+        "paragraphs": [
+          "By using Limdex, you agree to these terms. For any Roblox activity, you must agree to and follow the [Roblox Terms of Use](https://en.help.roblox.com/hc/en-us/articles/115004647846-Roblox-Terms-of-Use) and [Community Standards](https://about.roblox.com/community-standards). Only use services, accounts and data you’re authorized to access.",
+          "Follow each provider’s rules. Don’t use Limdex for spam, unauthorized automation, bypassing limits or trading Roblox virtual items on outside marketplaces. A price alert does not authorize a transaction.",
+          "Review offers, recipients and permissions before you start a task. Trades and ads can be real, and a running service can continue in the background. Prices, matches and availability can change. Limdex doesn’t hold your items or process payments."
+        ]
+      },
+      {
+        "title": "Independent services",
+        "paragraphs": [
+          "Roblox is not a party to these terms and has no affiliation with Limdex or its maintainer. Roblox has no obligation to maintain or support Limdex and is not responsible or liable for anyone’s access to or use of Limdex.",
+          "To the extent permitted by law, by accessing or using Limdex you waive and release claims, liabilities, damages, losses and expenses against Roblox arising from or related to Limdex. This does not limit rights that the law makes nonwaivable.",
+          "Other providers control their own services and can change or suspend access. Read the [Privacy policy](docs-privacy-policy.html) before connecting an account."
+        ]
+      },
+      {
+        "title": "Licenses and artwork",
+        "paragraphs": [
+          "The [MIT License](LICENSE.txt) governs Limdex’s original source code and documentation. These terms do not change the rights granted by that license. Windows packages include additional Microsoft component conditions, shown before each download.",
+          "The MIT license does not grant rights to third-party artwork or trademarks. See the [artwork credits and attribution](ATTRIBUTION.txt) and [Manrope font license](assets/OFL.txt). Each component keeps its own license."
+        ]
+      },
+      {
+        "title": "Changes and contact",
+        "paragraphs": [
+          "We’ll post updates here with a new effective date. If you don’t agree, stop using the service. For questions or to report a concern, contact [privacy@limdex.app](mailto:privacy@limdex.app)."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "privacy-policy",
+    "group": "Policies",
+    "title": "Privacy policy",
+    "effective": "December 16, 2026",
+    "intro": "The Limdex maintainer in North Carolina, USA, operates this website and distributes the apps and extensions. Contact [privacy@limdex.app](mailto:privacy@limdex.app) with questions or requests.",
+    "next": "privacy",
+    "sections": [
+      {
+        "title": "Browsing the site",
+        "paragraphs": [
+          "You can browse without an account. Guide searches run on your device. Your browser saves your theme preference until you clear site data or change it.",
+          "[Cloudflare](https://www.cloudflare.com/privacypolicy/) processes network requests, including your IP address, to serve and protect the site. Following a link to GitHub or another provider sends a request to that provider.",
+          "Limdex does not sell personal information or use advertising trackers or third-party analytics on this site. The site does not change its behavior in response to Do Not Track signals."
+        ]
+      },
+      {
+        "title": "Windows downloads",
+        "paragraphs": [
+          "The agreement page sets a 15-minute first-party cookie to keep the form in your browser. Opening another review restarts that timer. To limit repeated requests, the download service uses your IP address to generate a temporary key that changes hourly.",
+          "If you agree, we record the time, a random request ID, the build and the terms you accepted. We use this receipt to document acceptance and prevent reuse. It excludes your email, IP address, cookie and rate-limit key.",
+          "A daily cleanup removes receipts older than 365 days. Cloudflare can retain recovery copies for up to 30 additional days, depending on the plan. Cloudflare manages its own service logs separately."
+        ]
+      },
+      {
+        "title": "Apps and extensions",
+        "paragraphs": [
+          "Trades and Market can contact Roblox, Rolimon’s, RoUtility and Adurite for account, item and listing data. Configured alerts send information to Discord. Windows update checks contact GitHub. These requests go from your device to the relevant provider.",
+          "Credential Sync is optional and off by default. It can copy sign-in cookies from Chrome to unencrypted files on your PC. Limdex’s website does not receive these cookies. Review [what each tool stores and shares](docs-privacy.html#part-1) and [how to revoke access](docs-privacy.html#part-4)."
+        ]
+      },
+      {
+        "title": "Children and parents",
+        "paragraphs": [
+          "Limdex is for ages 13 and up. We do not knowingly collect personal information from children under 13. If you believe a child has shared information with us, contact us so we can investigate and delete it where appropriate. Please leave out the child’s name and account details in your first message.",
+          "If you’re 13–17, a parent or legal guardian must review and accept the terms with you. Some services have higher age limits. See [age and permission](docs-terms.html#part-1)."
+        ]
+      },
+      {
+        "title": "Contact and requests",
+        "paragraphs": [
+          "Email [privacy@limdex.app](mailto:privacy@limdex.app) to ask about information we hold, request access, correction or deletion, or raise a concern for a child. Name the feature and approximate date. Never send passwords, cookies, security codes, IDs or logs.",
+          "We use your email address and message to handle the request. Our email provider processes the correspondence. We keep it only as long as needed to resolve the request or meet legal obligations. We may need limited information to verify a request. A download receipt alone cannot identify you.",
+          "To remove files kept on your own device, follow the [local removal steps](docs-privacy.html#part-4). Contact other services directly about records they control. We’ll publish policy changes here and update the effective date."
+        ]
       }
     ]
   }

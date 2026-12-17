@@ -35,7 +35,7 @@ function setup(t) {
       builds[key] = {
         product: "Limdex " + app, arch, version: "1.2.3", filename, commit: hash(app).slice(0, 40),
         sha256: hash(key), size: key.length, noticesSha256: hash(packet), noticesSize: packet.length,
-        conditions, conditionsSha256: hash(conditions), agreement: "Sample terms", statement: "I agree for " + key,
+        siteTermsSha256: hash("Limdex terms"), conditions, conditionsSha256: hash(conditions), agreement: "Sample terms", statement: "I agree for " + key,
       };
     }
   }
@@ -173,6 +173,9 @@ test("anonymous visitors can review the terms and notices before agreement witho
   const html = await response.text();
   assert.ok(html.includes(build.sha256) && html.includes(build.statement));
   assert.ok(html.includes("&lt;sample&gt; &amp; terms"));
+  assert.ok(html.includes('href="/docs-terms.html"') && html.includes("Ages 13+"));
+  assert.ok(html.includes("13–17") && html.includes("parent or guardian"));
+  assert.ok(html.includes('href="/docs-privacy-policy.html#part-2"'));
   assert.match(html, /<input [^>]*type="checkbox"[^>]*required/);
   assert.doesNotMatch(html, /\bchecked\b|\bemail\b|sign[ -]?in|account ID/i);
   const [pair, ...flags] = response.headers.get("set-cookie").split(/;\s*/);
@@ -184,6 +187,17 @@ test("anonymous visitors can review the terms and notices before agreement witho
   assert.equal(notices.status, 200);
   assert.equal(notices.headers.get("set-cookie"), null);
   assert.equal(hash(await notices.bytes()), build.noticesSha256);
+  assert.equal(rows().length, 0);
+});
+
+test("missing or corrupt site terms digest blocks delivery", async t => {
+  const { request, submit, review, rows, build } = setup(t);
+  const id = await review();
+  for (const value of [undefined, "", "x".repeat(64)]) {
+    build.siteTermsSha256 = value;
+    await denied(await request(path), 503);
+    await denied(await submit(id), 503);
+  }
   assert.equal(rows().length, 0);
 });
 
@@ -242,7 +256,7 @@ test("a review belongs to one app, architecture, package, source revision and se
   const id = await review();
   await denied(await submit(id, { url: "/windows/market-x86" }), 403);
   await denied(await submit(id, { url: "/windows/trades-x64" }), 403);
-  for (const field of ["commit", "version", "agreement", "statement", "conditions", "sha256", "noticesSha256"]) {
+  for (const field of ["commit", "version", "agreement", "statement", "conditions", "sha256", "noticesSha256", "siteTermsSha256"]) {
     const value = build[field];
     build[field] = field.toLowerCase().endsWith("sha256") ? hash("replacement") : value + " changed";
     await denied(await submit(id), 403);
@@ -275,7 +289,7 @@ test("parallel submissions and retries produce one attachment and one receipt wi
     request_id: id.split(".")[0], accepted_at: start,
     build: "market-x64", version: build.version, source_commit: build.commit, filename: build.filename,
     package_sha256: build.sha256, notices_sha256: build.noticesSha256, conditions_sha256: build.conditionsSha256,
-    agreement_sha256: hash(JSON.stringify([build.agreement, build.conditions, build.statement])), statement: build.statement,
+    agreement_sha256: hash(JSON.stringify([build.agreement, build.conditions, build.statement, build.siteTermsSha256])), statement: build.statement,
   });
 });
 
