@@ -28,7 +28,7 @@
     "job": "Plan ads and check Adurite prices (18+)",
     "download": "Draft ads, review alerts and check Adurite prices (18+).",
     "headline": "Preview both sides of your ad",
-    "summary": "Plan separate ads for RoUtility and Rolimon’s. Compare your offer and request before posting. Keep the poster stopped unless you have permission to automate both lists.",
+    "summary": "Draft separate ads for RoUtility and Rolimon’s. Only automate posting with each site’s permission.",
     "features": [
       ["Ad Poster", "Preview drafts for Rolimon’s and RoUtility."],
       ["Trade Alerts", "Get alerts when someone wants your item or offers one you want."],
@@ -37,8 +37,8 @@
     ],
     "feature": "ad-poster",
     "shots": [
-      ["scraper", "Check Adurite prices (18+)", "Set a rate per 1,000 and get alerts for matching listings on Discord. No extension required. Follow provider rules. Roblox prohibits off-platform trades."],
-      ["trade-alerts", "Skip ads that ask for too much", "For Silverthorn Antlers at 8,000, setting `Max extra value` to 50% hides requests for more than 4,000 in extras."]
+      ["scraper", "Check Adurite prices (18+)", "Get Discord alerts for listings within your budget. No extension required. Roblox prohibits off-platform trades."],
+      ["trade-alerts", "Skip ads that ask for too much", "Set `Max extra value` to 50% to cap extras at 4,000 for Silverthorn Antlers (8,000)."]
     ]
   },
   {

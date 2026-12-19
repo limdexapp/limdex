@@ -67,7 +67,6 @@ GLYPHS = {
     "download": "M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4",
     "moon": "M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z",
     "sun": "M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1 1m14 14 1 1M4 20l1-1M19 5l1-1",
-    "enlarge": "M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5",
     "link": "M10 14l4-4m-6 1-3 3a4 4 0 0 0 6 6l3-3m-4-10 3-3a4 4 0 0 1 6 6l-3 3",
     "close": "m5 5 14 14M5 19 19 5",
     "search": "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6",
@@ -131,6 +130,7 @@ def page(name, title, description, body, *, docs=False, parent=None):
     product_id = parent or name.removeprefix("docs-")
     destination = "downloads.html" + (f"#{product_id}" if product_id in REPOSITORIES else "")
     index = '<script src="search.js" defer></script>' if docs else ""
+    credit = CREDIT if "data-item-snapshot" in body else ""
     html = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -159,7 +159,7 @@ def page(name, title, description, body, *, docs=False, parent=None):
 </div></header>
 <main id="main" tabindex="-1">{body}</main>
 <footer><div class="wrap">
-<p>Independent tools for Roblox traders aged 13+.<br>Unaffiliated with Roblox or Rolimon’s.</p>
+<p>Independent tools for Roblox traders aged 13+.<br>Unaffiliated with Roblox or Rolimon’s.{credit}</p>
 <nav aria-label="Support and source"><a href="docs-privacy-policy.html">Privacy</a>
 <a href="docs-terms.html">Terms</a>
 <a href="docs-troubleshooting.html">Troubleshooting</a>
@@ -203,22 +203,12 @@ def picture(stem, *, first=False, compact=False):
     source += (f'<source media="(prefers-color-scheme: light)" data-light-media="all" '
                f'srcset="assets/{stem}-{crop}-light.webp">')
     caption = escape(data["caption"])
-    label = caption
-    if stem == "filters":
-        label = "Custom Filters · 8 matches in the offline export"
-    elif stem == "scraper":
-        label = "Watch criteria · Adurite 18+"
-    elif stem == "review":
-        label = "Offline comparison · " + caption
-    elif stem == "ad-poster":
-        label = "Offline draft · " + caption
-    credit = CREDIT if stem in ITEM_DATA else ""
+    snapshot = " data-item-snapshot" if stem in ITEM_DATA else ""
     priority = 'fetchpriority="high"' if first else 'loading="lazy"'
     return f"""<a class="shot {stem}" href="assets/{stem}.webp" data-light-href="assets/{stem}-light.webp"
-    aria-label="Enlarge screenshot. {label}" data-description="{caption}">
+    aria-label="Enlarge screenshot. {caption}" data-description="{caption}"{snapshot}>
     <span class="image"><picture>{source}<img width="{w}" height="{h}" src="assets/{stem}-{crop}.webp"
-    alt="" {priority}></picture></span>
-    <span class="caption"><span>{label}</span>{icon("enlarge")}</span></a>{credit}"""
+    alt="" {priority}></picture></span></a>"""
 
 
 def still(stem, *, first=False, compact=False):
@@ -329,8 +319,8 @@ def feature_page(slug):
       </div>
       {still(f["image"], first=True)}
     </div>
-    <section class="worked-example"><div><h2>{escape(f["example"])}</h2>
-      <p>{escape(f["scenario"])}</p>{CREDIT}</div>{example(slug)}</section>
+    <section class="worked-example" data-item-snapshot><div><h2>{escape(f["example"])}</h2>
+      <p>{escape(f["scenario"])}</p></div>{example(slug)}</section>
     <dl class="workflow">{notes}</dl>
     <nav class="related" aria-label="Related features"><strong>More in {escape(short)}</strong>
       {feature_links(key, slug)}<a href="{key}.html">All {escape(short)} features</a></nav>

@@ -260,7 +260,7 @@ if (viewer.showModal) {
       canvas.replaceChildren(image);
       zoom.hidden = false;
       actual(false);
-      const credit = shot.parentElement.querySelector(".source-credit");
+      const credit = shot.hasAttribute("data-item-snapshot") && select("footer .source-credit");
       const label = select("#view-label");
       label.textContent = "Product screenshot";
       if (credit) label.replaceChildren(credit.cloneNode(true));

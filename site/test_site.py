@@ -132,7 +132,7 @@ class SiteTests(unittest.TestCase):
                 if name == product + ".html":
                     self.assertTrue(page.captures[0]["src"].startswith(f"assets/{stem}-"))
                 if product == "rolimons":
-                    for text in ["Offline draft", "Pinstripe Fedora", "Silverthorn Antlers", "Verdant Crown", "Data from RoUtility"]:
+                    for text in ["Pinstripe Fedora", "Silverthorn Antlers", "Verdant Crown", "Data from RoUtility"]:
                         self.assertIn(text, page.html)
         notice = self.pages["catalog-privacy.html"].html
         for text in ["Chrome Web Store", "Firefox Add-ons", "Limited Use", "clear site data",
@@ -557,13 +557,22 @@ class SiteTests(unittest.TestCase):
         self.assertIn('class="shot scraper"', guide)
         self.assertIn('class="shot deals"', self.pages["docs-catalog.html"].html)
 
-    def test_dated_item_credits(self):
-        for key in build.IMAGES:
+    def test_screenshots_have_accessible_names_without_caption_rows(self):
+        for key, image in build.IMAGES.items():
             html = build.still(key)
-            self.assertEqual(build.CREDIT in html, key in build.ITEM_DATA, key)
-        for slug in build.FEATURES:
-            html = self.pages[build.feature_path(slug)].html
-            self.assertIn(build.CREDIT, html.split('class="worked-example"')[1], slug)
+            self.assertIn('aria-label="Enlarge screenshot. ', html, key)
+            self.assertIn(f'data-description="{build.escape(image["caption"])}"', html, key)
+            self.assertEqual("data-item-snapshot" in html, key in build.ITEM_DATA, key)
+            self.assertFalse(re.sub(r"<[^>]+>", "", html).strip(), key)
+
+    def test_dated_item_credit_once_per_relevant_page(self):
+        expected = {"index.html", "downloads.html", "rolimons.html", "trade-bot.html",
+                    "docs-catalog.html", "docs-rolimons.html", "docs-trade-bot.html"}
+        expected.update(build.feature_path(slug) for slug in build.FEATURES)
+        for name, page in self.pages.items():
+            body, footer = page.html.split("<footer>")
+            self.assertNotIn(build.CREDIT, body, name)
+            self.assertEqual(footer.count(build.CREDIT), int(name in expected), name)
         for key in ("review", "ad-poster"):
             for item in ("Pinstripe Fedora", "Silverthorn Antlers", "Verdant Crown"):
                 self.assertIn(item, build.still(key))

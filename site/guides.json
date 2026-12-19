@@ -91,7 +91,7 @@
       {
         "title": "Generate proposals",
         "paragraphs": [
-          "Try the examples below without an account. [Check Roblox trade eligibility](docs-trade-bot.html#part-8). Leave sending and Credential Sync off. [Roblox prohibits automated security checks](https://en.help.roblox.com/hc/en-us/articles/56300668614548-Third-Party-Programs-and-Your-Roblox-Account). Never enter session cookies, API keys, two-factor secrets or verification codes in Trades.",
+          "[Check Roblox trade eligibility](docs-trade-bot.html#part-8). Leave sending and Credential Sync off. [Roblox prohibits automated security checks](https://en.help.roblox.com/hc/en-us/articles/56300668614548-Third-Party-Programs-and-Your-Roblox-Account). Never enter session cookies, API keys, two-factor secrets or verification codes in Trades.",
           "Rolimon’s restricts automated access. Only look up inventory with provider permission. Choose `Add Roblox ID` and enter the number from your profile URL. Choose `Save changes`, close Settings and select `Refresh`."
         ],
         "bullets": [
@@ -109,7 +109,7 @@
           "Clear the search and remove unwanted proposals. `Next` stages the full Review list, including trades hidden by search. Check the staged count in `Send`."
         ],
         "paragraphs": [
-          "Offer Pinstripe Fedora (12,000) for Silverthorn Antlers (8,000) and Verdant Crown (4,500). The two items total 12,500. The difference is 500, or 4.17% of the fedora’s value. All three had Very High demand in this snapshot. Recheck the totals before trading.",
+          "Silverthorn Antlers (8,000) and Verdant Crown (4,500) total 12,500. That’s 500 more than Pinstripe Fedora (12,000), or 4.17%. Recheck values before trading.",
           "Focus a card and press `Enter` to edit or `Ctrl+D` to start a copy. With search cleared, use `Alt+↑` or `Alt+↓` to reorder it. [See all Trades shortcuts](docs-shortcuts.html#part-1). To change a staged offer, stop sending and select `Edit trades` in Send to return to Review."
         ],
         "shot": "review"
@@ -118,7 +118,7 @@
         "title": "Keep a specific serial",
         "steps": [
           "Open `Send`, then `Inventory`. Find the copy by name and `Serial`. If the serial is missing and copies look identical, stop.",
-          "Select the card to exclude it. The cross marks Pinstripe Fedora in the offline selection. Silverthorn Antlers stays available.",
+          "Select a card to exclude that copy. A cross marks excluded copies.",
           "A change to offered copies clears prepared matches. Check exclusions again after every restart."
         ],
         "shot": "owned-copies",
@@ -184,7 +184,7 @@
         "title": "Build an ad draft",
         "steps": [
           "In [Ad Poster](market/ad-poster/index.html), check for `Stopped`. Choose `Rolimons` or `RoUtility`. Each site has its own list of ads.",
-          "Choose `Offer` to pick inventory items. Under `Request`, search for an item or choose a tag. Check quantities, currency and totals. Without inventory, use the example below.",
+          "Choose `Offer` to pick inventory items. Under `Request`, search for an item or choose a tag. Check quantities, currency and totals.",
           "Choose `Generate trade` to add a row to the loop. Enter a `Save name` and choose `Save`. Select the saved loop and choose `Load` to check it."
         ],
         "paragraphs": [

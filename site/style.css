@@ -102,7 +102,6 @@ footer nav { flex-wrap:wrap; gap:0 24px; font-weight:700 }
 .shot.filters .image { max-width:420px; margin-inline:auto }
 .source-credit { display:block; margin-top:6px; color:var(--muted); font-size:13px; line-height:1.5; font-weight:550 }
 .source-credit a { text-decoration:underline; text-underline-offset:3px }
-:is(.review,.ad-poster) + .source-credit { max-width:530px; margin-inline:auto }
 .viewer-bar .source-credit { margin-top:0 }
 @media (min-width:901px) {
   .chooser { min-height:min(760px,calc(100svh - var(--bar))); padding-block:32px; gap:5% }
@@ -117,11 +116,7 @@ footer nav { flex-wrap:wrap; gap:0 24px; font-weight:700 }
   .preview .actions { margin-top:10px }
   .preview .selection { margin-bottom:10px }
 }
-.caption { display:flex; align-items:start; justify-content:space-between; gap:10px }
-.caption .icon { width:20px; height:20px; margin-right:4px }
 .shot:hover .image,.shot:focus-visible .image { box-shadow:0 0 0 2px var(--accent) }
-.shot:is(:hover,:focus-visible) .icon { color:var(--accent) }
-figcaption,.caption { font-size:14px; line-height:1.55; font-weight:570; color:var(--muted); margin-top:12px }
 figure { min-width:0 }
 .product,.downloads,.docs { padding-block:clamp(44px,5vw,76px) clamp(56px,7vw,100px) }
 .intro { max-width:830px; padding-bottom:var(--space) }
@@ -135,14 +130,12 @@ figure { min-width:0 }
 }
 .step:last-child { padding-bottom:0 }
 .step>div p { margin-top:16px; line-height:1.75; max-width:44ch; font-size:17px }
-.demo figcaption { margin:0 0 10px; font-weight:700 }
 .demo-controls { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px }
 .demo-controls button,.command button,.viewer-bar #zoom {
   border:1px solid var(--control-line); border-radius:8px; padding:8px 14px; min-height:44px; font-size:14px
 }
 .demo-controls button:hover,.command button:hover { background:var(--selected); color:var(--accent); border-color:var(--accent) }
 .demo .frame { min-width:0 }
-.demo .caption { min-height:3.1em }
 .demo:has(.popup) .image { aspect-ratio:320/386; align-items:start }
 .demo:has(.popup) { width:min(100%,360px); margin:auto }
 @media (prefers-reduced-motion:reduce) {
@@ -206,7 +199,6 @@ figure { min-width:0 }
 .release .actions { gap:4px 22px }
 .release .button { min-height:50px; font-size:16px }
 .package-meta { color:var(--muted); font-weight:630; font-size:14px; margin-top:12px }
-.release .caption { margin:8px 0 0; font-size:13px }
 .release details { border-top:1px solid var(--border); padding-bottom:0 }
 .release details[open] { padding-bottom:20px }
 .release details p { max-width:72ch }
@@ -401,7 +393,6 @@ dialog:has(#zoom[aria-pressed="true"]) .canvas img { max-width:none; max-height:
   .release summary { font-size:15px; min-height:52px }
   .shortcuts>div { grid-template-columns:minmax(0,1fr) }
   .bar .button .icon { display:none }
-  .demo .caption { min-height:4.65em }
   .image { border-radius:10px }
   footer nav { display:grid; grid-template-columns:auto auto; gap:0 26px }
   .viewer-bar strong:not(:has(.source-credit)) { display:none }
@@ -485,7 +476,6 @@ dialog:has(#zoom[aria-pressed="true"]) .canvas img { max-width:none; max-height:
 .product-name a:hover { color:var(--accent) }
 .feature-lead .product-name { margin-bottom:16px }
 .feature-lead .product-name span { font-size:14px }
-.feature-lead .caption { max-width:100% }
 .feature-lead .actions { gap:4px 24px }
 .feature-lead .button { padding-inline:18px }
 .worked-example,.workflow,.related,.extension-choice,.support-links { border-top:1px solid var(--border) }

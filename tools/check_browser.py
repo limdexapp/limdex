@@ -229,7 +229,9 @@ def interactions(page, width):
     serial = page.locator("#owned-copies")
     assert not serial.locator(".play").is_visible()
     serial.locator(".change").click()
-    assert "excluded" in serial.locator(".frame:visible").inner_text()
+    selected = serial.locator(".frame:visible .shot.owned-copies")
+    assert "excluded" in selected.get_attribute("aria-label")
+    assert not selected.inner_text().strip()
 
 
 def features(page, width):
@@ -285,6 +287,8 @@ def features(page, width):
             page.locator("#viewer img").evaluate("image => image.decode()")
             credit = page.locator('#view-label a[href="https://routility.io/"]')
             assert credit.is_visible() and credit.inner_text() == "Data from RoUtility"
+            assert page.locator("footer .source-credit").count() == 1
+            assert page.locator("#viewer img").get_attribute("alt")
             page.keyboard.press("Escape")
             check_examples(page)
             for _ in range(2):
