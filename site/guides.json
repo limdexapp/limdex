@@ -14,8 +14,8 @@
         "title": "Preview or install",
         "paragraphs": [
           "On Windows, [install Trades or Market](docs-install.html). For Catalog, [compare the browser editions](docs-catalog.html#part-6) or [install the Chrome companion](docs-catalog.html#part-1).",
-          "Preview [a proposal](trade-bot.html) or [an ad](market/ad-poster/index.html) offline. The apps and the live catalog can contact other sites.",
-          "Want alerts? [Connect Discord](docs-rolimons.html#part-6) once for both apps or [pick a channel in Trades](docs-trade-bot.html#part-7).",
+          "Compare [an offer](trade-bot.html) or reorder [two ad drafts](market/ad-poster/index.html) in your browser.",
+          "[Connect Discord](docs-rolimons.html#part-6) for both apps or [choose a separate channel for Trades](docs-trade-bot.html#part-7).",
           "See [keyboard shortcuts](docs-shortcuts.html) for editing trades, moving ads and saving filters."
         ]
       },
@@ -28,7 +28,7 @@
         "bullets": [
           "The [Catalog companion for Chrome](downloads.html#catalog) adds a tab to Adurite Deals. To send items there, [install the Windows helper](docs-catalog.html#part-3). The browser store editions work independently of Market.",
           "[Adurite Helper](downloads.html#adurite-helper) (18+) highlights the item and price from a new alert. Without it, the link opens Adurite’s homepage.",
-          "Leave [Credential Sync](docs-privacy.html#part-2) off. The apps can save cookies in unencrypted files. Never share your Roblox cookies."
+          "[Credential Sync](docs-privacy.html#part-2) is optional. It can store unencrypted browser sessions on your PC."
         ],
         "note": "Market may show an extension as connected for a couple of minutes after Chrome closes. [See what each extension shares](docs-privacy.html#part-1)."
       }
@@ -71,8 +71,8 @@
         "title": "Check the first launch",
         "steps": [
           "Check `README.txt` for Microsoft’s download links. Install WebView2 Evergreen and the Visual C++ v14 runtime matching your app. A 32-bit app needs the x86 runtime even on 64-bit Windows.",
-          "Review the included notices and open the executable. Startup can contact providers. Leave credentials blank and browser helpers off. An empty inventory is normal. [Never share Roblox cookies or verification codes](https://en.help.roblox.com/hc/en-us/articles/56300668614548-Third-Party-Programs-and-Your-Roblox-Account).",
-          "Open `Settings`. Leave Trades stopped. In Market, choose `Keep stopped` if prompted. If settings look unfamiliar, quit and [check the app folder](docs-troubleshooting.html#part-1).",
+          "Open the app with the default settings. An empty inventory is normal. [Never share Roblox cookies or verification codes](https://en.help.roblox.com/hc/en-us/articles/56300668614548-Third-Party-Programs-and-Your-Roblox-Account).",
+          "In Market, choose `Keep stopped` to review settings before resuming services. [Seeing settings from an older install?](docs-troubleshooting.html#part-1)",
           "Quit the app and confirm `dist\\data\\config.json` exists."
         ],
         "paragraphs": [
@@ -85,14 +85,14 @@
     "id": "trade-bot",
     "group": "Workflows",
     "title": "Use Limdex Trades",
-    "intro": "Find an offer, compare both sides and check potential matches without sending a trade.",
+    "intro": "Compare proposals, choose which copies to keep and [send updates to Discord](docs-trade-bot.html#part-7).",
     "next": "privacy",
     "sections": [
       {
         "title": "Generate proposals",
         "paragraphs": [
-          "[Check Roblox trade eligibility](docs-trade-bot.html#part-8). Leave sending and Credential Sync off. [Roblox prohibits automated security checks](https://en.help.roblox.com/hc/en-us/articles/56300668614548-Third-Party-Programs-and-Your-Roblox-Account). Never enter session cookies, API keys, two-factor secrets or verification codes in Trades.",
-          "Rolimon’s restricts automated access. Only look up inventory with provider permission. Choose `Add Roblox ID` and enter the number from your profile URL. Choose `Save changes`, close Settings and select `Refresh`."
+          "[Check Roblox trade eligibility](docs-trade-bot.html#part-8). [Roblox prohibits automated security checks](https://en.help.roblox.com/hc/en-us/articles/56300668614548-Third-Party-Programs-and-Your-Roblox-Account). Never enter session cookies, API keys, two-factor secrets or verification codes in Trades.",
+          "For authorized inventory lookups, choose `Add Roblox ID` and enter the number from your profile URL. Choose `Save changes`, close Settings and select `Refresh`."
         ],
         "bullets": [
           "In [Downgrade](trades/downgrade-finder/index.html), select an item, choose a pricing source and set targets. Choose `Generate combos`. One card can represent several copies.",
@@ -128,13 +128,13 @@
         "title": "Find matching owners",
         "steps": [
           "Open `Run settings`. Check `Max trades / run` and whether to `Count history towards the cap`. Set any [recipient filters](docs-trade-bot.html#part-5) before preparing.",
-          "Open `Users`. `Cached` matches come from saved records. `Prepare` looks up missing details online. Leave it off without provider permission.",
+          "Open `Users` to review `Cached` matches. With provider permission, use `Prepare` to look up missing details online.",
           "Search by user, item or trade. Wait for `Prepared` and check the ranked matches. For review only, stop here."
         ],
         "paragraphs": [
           "With a view button focused, press the left or right arrow key to switch between `Sending`, `Users` and `Inventory`."
         ],
-        "note": "Leave `Start send` off. It can authorize real offers during preparation or send without another prompt once prepared. [Check Roblox trade eligibility](docs-trade-bot.html#part-8)."
+        "note": "`Start send` authorizes real offers, even during preparation. [Check Roblox trade eligibility](docs-trade-bot.html#part-8)."
       },
       {
         "title": "Filter recipients",
@@ -157,11 +157,11 @@
         ]
       },
       {
-        "title": "Choose a Discord channel",
+        "title": "Route trade updates",
         "steps": [
-          "Open `Settings` → `Discord`. Choose `Connect Discord` for your first channel. If the picker says `Disconnected`, select a saved channel.",
-          "Trades sends all updates to one channel. Keep the starred `Default` to follow [Market’s choice](docs-rolimons.html#part-6), select a saved channel or choose `Connect another channel…`. Changes apply immediately.",
-          "To check delivery, choose `Send test alert` once and look for the message in that channel."
+          "In Trades, open `Settings` → `Discord`. Select a saved channel or choose `Connect Discord` to authorize your first one.",
+          "Use the starred `Default` to follow [Market’s channel](docs-rolimons.html#part-6), or choose `Connect another channel…` for separate trade updates.",
+          "Select `Send test alert` and check that channel in Discord."
         ]
       },
       {
@@ -177,7 +177,7 @@
     "id": "rolimons",
     "group": "Workflows",
     "title": "Use Limdex Market",
-    "intro": "Draft a trade ad, find ads that match your items and check Adurite prices (18+). Keep services stopped while you set up.",
+    "intro": "Draft ads, track requests for your items and [connect Discord](docs-rolimons.html#part-6) for alerts.",
     "next": "catalog",
     "sections": [
       {
@@ -191,14 +191,14 @@
           "Focus the loop entry itself. `Alt+↑` and `Alt+↓` move it. `Ctrl+D` adds a duplicate immediately. [Market shortcuts](docs-shortcuts.html#part-2) include the actions menu and drag controls."
         ],
         "shot": "ad-poster",
-        "note": "Keep the poster stopped unless you have permission to automate posting. `Start poster` can post saved ads to both sites. [RoUtility’s rules](https://routility.io/terms) prohibit real-money trade ads. Check both lists for cash offers and review `Ad Delay` before any restart."
+        "note": "`Start poster` runs both enabled lists. Check `Ad Delay` and each site’s permission to automate posting. [RoUtility’s rules](https://routility.io/terms) prohibit real-money trade ads."
       },
       {
         "title": "Set up trade alerts",
         "steps": [
           "Open [Trade Alerts](market/trade-alerts/index.html). Use `Inventory` to track requests for items you own. Use `Wanted` to track offers of items you want.",
           "For Silverthorn Antlers at 8,000, setting `Max extra value` to 50% allows up to 4,000 more in other items.",
-          "Check which feeds are enabled. `Start alerts` can read Rolimon’s and RoUtility listings and send matches to [your Discord channel](docs-rolimons.html#part-6). Only enable a feed you have permission to monitor."
+          "Select the feeds you have permission to monitor. Choose `Start alerts` to send matches to [your Discord channel](docs-rolimons.html#part-6)."
         ],
         "paragraphs": [
           "To edit the value filters for one item, focus its `Inventory` card and press `F2`. USD estimates are for reference only."
@@ -222,10 +222,10 @@
         "shot": "scraper"
       },
       {
-        "title": "Keep services stopped",
+        "title": "Manage background services",
         "paragraphs": [
-          "A running service can continue while you switch tabs or hide Market. The Windows tray menu can start a service too. Choose `Show Limdex Market`, select `Stop` on each running tab and verify `Stopped` before `Quit`.",
-          "At `Resume services?`, choose `Keep stopped` during setup. `Resume` starts the listed services. Check provider rules before enabling automation. Discord prohibits automating normal user accounts, so leave `Discord Sender` off."
+          "Market keeps running when you switch tabs or hide the window. Use the Windows tray menu to start a service or choose `Show Limdex Market` to open its tab and select `Stop`.",
+          "When Market reopens, choose `Resume` to restart the listed services or `Keep stopped` to edit settings first."
         ]
       },
       {
@@ -245,14 +245,20 @@
       {
         "title": "Connect Discord alerts",
         "steps": [
-          "Open `Settings` → `Discord notifications`. Choose `Connect Discord` for the first channel or `Add channel` for another. If yours is already listed, skip to the test.",
-          "In Discord, choose a private channel where you can manage webhooks and authorize Limdex. The first channel becomes the default for both apps on this Windows account.",
-          "Select `Send test alert` once. Check for the message in Discord. Use `Manage` to give the channel a name in both apps."
+          "In Market, open `Settings` → `Discord notifications` → `Connect Discord`. For another destination, choose `Add channel`.",
+          "Choose a Discord channel where you can manage webhooks and authorize Limdex. The first channel is the default for Market and [Trades](docs-trade-bot.html#part-7).",
+          "Select `Send test alert` and check the channel for your message. [Missing an alert?](docs-troubleshooting.html#part-7)"
         ],
         "paragraphs": [
-          "One channel covers Ad Poster, Trade Alerts, Adurite Deals and [Trades](docs-trade-bot.html#part-7). Open `Channel assignments` to route alerts separately. Change who gets pinged under `Mentions`. Starred choices follow the default. Click another channel’s star to change it. Unstarred choices stay put."
-        ],
-        "note": "After the first connection, alerts ignore advanced bot settings. Discord Sender is separate. [Troubleshoot a missing alert](docs-troubleshooting.html#part-7)."
+          "Use `Channel assignments` to send Ad Poster updates, Trade Alerts and Adurite Deals to different channels. Starred choices follow the default. Set who gets pinged under `Mentions`."
+        ]
+      },
+      {
+        "title": "Discord Sender",
+        "paragraphs": [
+          "Save a reusable message with its channel and attachments. Enter a `Setup name` and choose `Save`. Select a saved setup and choose `Load` to edit it.",
+          "Use [Discord alerts](docs-rolimons.html#part-6) for automatic updates via webhook. Discord doesn’t allow automated posts from personal accounts."
+        ]
       }
     ]
   },
@@ -529,7 +535,7 @@
       {
         "title": "A Discord alert is missing",
         "steps": [
-          "Check the channel in [Market](docs-rolimons.html#part-6) or [Trades](docs-trade-bot.html#part-7). If it says `Disconnected`, select a channel. A removed channel’s alerts stay off until reassigned.",
+          "After connecting a webhook, alerts use it instead of advanced bot settings. Check the channel in [Market](docs-rolimons.html#part-6) or [Trades](docs-trade-bot.html#part-7). If it says `Disconnected`, select a channel. A removed channel’s alerts stay off until reassigned.",
           "Choose `Send test alert` once. Check Discord before retrying. If Discord declines delivery, confirm you can manage webhooks and reconnect the channel.",
           "If the test arrives, check the service’s filters and status. A test does not start monitoring or sending trades."
         ]

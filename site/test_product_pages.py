@@ -19,8 +19,24 @@ class ProductPages(unittest.TestCase):
                 with self.subTest(label=label):
                     if label in {"Upgrade", "Downgrade", "Ad Poster", "Trade Alerts", "Adurite Deals"}:
                         self.assertRegex(html, f'<dt><a href="[^"]+/index.html">{re.escape(label)} <svg.*?</svg></a></dt><dd>[^<]+</dd>')
+                    elif label == "Discord Sender":
+                        self.assertIn('<dt><a href="docs-rolimons.html#part-7">Discord Sender ', html)
+                        self.assertIn("reusable setup", html)
                     else:
                         self.assertRegex(html, f"<dt>{re.escape(label)}</dt><dd>[^<]+</dd>")
+
+    def test_discord_setup_links_work_without_scripts(self):
+        pages = {p["id"]: build.product(p) for p in build.PRODUCTS}
+        for key, part in (("rolimons", 6), ("trade-bot", 7)):
+            href = f'href="docs-{key}.html#part-{part}"'
+            self.assertIn(href + ">Discord alerts</a>", build.home())
+            self.assertIn(href, pages[key])
+            self.assertNotIn("Leave this off", pages[key])
+        guide = build.docs()["docs-rolimons.html"]
+        alerts, sender = guide.split('id="part-7"')
+        self.assertIn("Channel assignments", alerts)
+        self.assertIn("Setup name", sender)
+        self.assertIn("webhook", sender)
 
     def test_desktop_extensions_are_optional(self):
         pages = {p["id"]: build.product(p) for p in build.PRODUCTS}

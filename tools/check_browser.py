@@ -190,6 +190,10 @@ def interactions(page, width):
     assert "No matches" in page.locator("#count").inner_text()
     for query, target in [("Catalog privacy", "catalog-privacy.html#part-1"),
                           ("Firefox editions", "docs-catalog.html#part-6"),
+                          ("Discord", "docs-rolimons.html#part-6"),
+                          ("Discord Sender", "docs-rolimons.html#part-7"),
+                          ("Connect Discord", "docs-rolimons.html#part-6"),
+                          ("Trades Discord", "docs-trade-bot.html#part-7"),
                           ("support", "docs-troubleshooting.html#part-8")]:
         search.fill(query)
         assert page.locator("#results a").first.get_attribute("href") == target, query

@@ -264,6 +264,9 @@ def feature_links(product, current=None):
     for slug, f in FEATURES.items():
         if f["product"] == product and current != slug:
             links.append(f'<a href="{feature_path(slug)}">{escape(f["label"])}</a>')
+    discord = {"rolimons": "docs-rolimons.html#part-6", "trade-bot": "docs-trade-bot.html#part-7"}
+    if product in discord:
+        links.append(f'<a href="{discord[product]}">Discord alerts</a>')
     return "".join(links)
 
 
@@ -341,8 +344,7 @@ def extensions():
       <section id="catalog" class="extension-choice">
         <div><h2>Catalog</h2><p class="package-meta">Desktop Chrome and Firefox</p></div>
         <div><p>Filter Rolimon’s and export matching item IDs. Only the GitHub companion for Chrome
-        adds Deals, player filters and optional staging for Adurite Deals.
-        The Chrome and Firefox store editions are not listed yet.</p>
+        adds Deals, player filters and optional staging for Adurite Deals.</p>
         <p><a href="docs-catalog.html#part-6">Compare editions</a> · <a href="catalog-privacy.html">Store privacy</a></p>
         <div class="actions"><a class="button" href="downloads.html#catalog">Get Chrome companion</a>
           <a class="text" href="docs-catalog.html#part-1">Install in Chrome</a>
@@ -357,9 +359,8 @@ def extensions():
       </section>
       <section id="credential-sync" class="extension-choice">
         <div><h2>Credential Sync</h2><p class="package-meta">Chrome with Trades and Market on Windows</p></div>
-        <div><p>Leave Credential Sync off. It can save session cookies in unencrypted files on your PC.
-        Never share your Roblox cookies.</p>
-        <div class="actions"><a class="button" href="downloads.html#credential-sync">Check sync risks</a>
+        <div><p>Credential Sync copies browser sessions to the Windows apps. Session cookies can remain unencrypted on disk.</p>
+        <div class="actions"><a class="button" href="downloads.html#credential-sync">View extension details</a>
           <a class="text" href="docs-privacy.html#part-2">Review permissions</a></div></div>
       </section>
       <div class="support-links"><a href="docs-privacy.html#part-1">What extensions share</a>
@@ -372,6 +373,8 @@ def extensions():
 def product(p):
     key, name = p["id"], p["name"]
     routes = {f["label"]: feature_path(slug) for slug, f in FEATURES.items() if f["product"] == key}
+    if key == "rolimons":
+        routes["Discord Sender"] = "docs-rolimons.html#part-7"
     features = ""
     for label, benefit in p["features"]:
         title = escape(label)
@@ -502,7 +505,7 @@ def optional_extensions(helper):
     </div>
     <div id="credential-sync" class="helper">
       <div><h3>Credential Sync</h3><p class="package-meta">For Trades and Market</p></div>
-      <div><p>Leave sync off. This separate extension can save unencrypted cookies in multiple app folders. Never share your Roblox cookies.</p>
+      <div><p>Credential Sync can store unencrypted session cookies in multiple app folders. You can use both apps without it.</p>
       <div class="actions"><a class="text" href="docs-privacy.html#part-2">Review permissions</a>
       <a class="text" href="{sync_url}">Extension source {icon("out")}</a></div></div>
     </div></section>"""

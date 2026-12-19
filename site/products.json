@@ -7,7 +7,7 @@
     "job": "Compare both sides of a trade",
     "download": "Find trades for your limiteds and choose which copies to keep.",
     "headline": "Compare offers for your limiteds",
-    "summary": "Find upgrades and downgrades, then check who overpays. Review proposals before you send anything. Only look up owners with provider permission.",
+    "summary": "Compare upgrades and downgrades by value and recent average price. Edit either side to see who overpays.",
     "features": [
       ["Downgrade", "Find several smaller items for one of yours."],
       ["Upgrade", "Trade several items for one worth more."],
@@ -17,7 +17,7 @@
     "feature": "review",
     "shots": [
       ["owned-copies", "Keep a favorite copy", "Select Pinstripe Fedora to exclude it from sending for this session. Changing the selection clears prepared matches."],
-      ["prepared-matches", "Check your options before preparing", "Review the items available for upgrades. Then [check matching owners](docs-trade-bot.html#part-4) with `Prepare` only if you have provider permission. `Start send` can authorize real offers."]
+      ["prepared-matches", "Find matching owners", "Use [Prepare](docs-trade-bot.html#part-4) to match offers with owners. Follow progress in [Discord](docs-trade-bot.html#part-7)."]
     ]
   },
   {
@@ -25,19 +25,19 @@
     "name": "Limdex Market",
     "repo": "limdex-market",
     "platform": "Windows",
-    "job": "Plan ads and check Adurite prices (18+)",
-    "download": "Draft ads, review alerts and check Adurite prices (18+).",
-    "headline": "Preview both sides of your ad",
-    "summary": "Draft separate ads for RoUtility and Rolimon’s. Only automate posting with each site’s permission.",
+    "job": "Plan ads and get Discord alerts",
+    "download": "Draft trade ads and get Discord alerts for items you want.",
+    "headline": "Plan ads and track trade offers",
+    "summary": "Build your own ads for Rolimon’s and RoUtility. Get [Discord alerts](docs-rolimons.html#part-6) when someone offers an item you want.",
     "features": [
-      ["Ad Poster", "Preview drafts for Rolimon’s and RoUtility."],
-      ["Trade Alerts", "Get alerts when someone wants your item or offers one you want."],
+      ["Ad Poster", "Save drafts and choose the order they run in."],
+      ["Trade Alerts", "Match offers and requests by item and value."],
       ["Adurite Deals", "The free listing scraper finds the lowest price that fits your filters."],
-      ["Discord Sender", "Leave this off. Discord prohibits automating normal user accounts."]
+      ["Discord Sender", "Save a message, attachments and channel as a reusable setup."]
     ],
     "feature": "ad-poster",
     "shots": [
-      ["scraper", "Check Adurite prices (18+)", "Get Discord alerts for listings within your budget. No extension required. Roblox prohibits off-platform trades."],
+      ["scraper", "Check Adurite prices (18+)", "Choose payment methods and a price limit. Get matching listings in Discord. No extension required."],
       ["trade-alerts", "Skip ads that ask for too much", "Set `Max extra value` to 50% to cap extras at 4,000 for Silverthorn Antlers (8,000)."]
     ]
   },
@@ -49,7 +49,7 @@
     "job": "Filter Rolimon’s and export item IDs",
     "download": "The GitHub companion filters Rolimon’s, exports IDs and optionally connects to Market.",
     "headline": "Filter the Rolimon’s catalog",
-    "summary": "Find items by price, copies, sellers and owners. Copy or download the matching IDs without a desktop app. Chrome and Firefox store editions are not listed yet.",
+    "summary": "Filter by price, copies, sellers and owners. Copy matching IDs or download them as a text file.",
     "features": [
       ["Custom Filters", "Set a minimum seller count or a maximum upmark."],
       ["Drop Detection", "Hide items priced below a value tier."],

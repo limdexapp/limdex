@@ -11,14 +11,14 @@
     "notes": [
       ["Choose what to watch", "Pick individual limiteds or leave the selection empty to scan a value range."],
       ["Check a copy’s history", "When the seller shares a UAID, choose `Item history` in the [Discord alert](docs-rolimons.html#part-6) to see that copy on Rolimon’s."],
-      ["Age and platform rules", "[Adurite requires you to be 18 or older](https://adurite.com/terms-of-service). [Roblox rules](docs-terms.html#part-2) prohibit off-platform trades. The optional [Adurite Helper](extensions.html#adurite-helper) highlights matching listings."]
+      ["Open a match", "With [Adurite Helper](extensions.html#adurite-helper), an alert highlights the item and price in Chrome. [Adurite terms](https://adurite.com/terms-of-service) · [Roblox trading rules](docs-terms.html#part-2)"]
     ]
   },
   "trade-alerts": {
     "product": "rolimons",
     "label": "Trade Alerts",
     "title": "Trade alerts for limiteds",
-    "description": "Know when someone asks for an item you own or offers one you want. Only monitor feeds you have permission to use.",
+    "description": "Get a [Discord alert](docs-rolimons.html#part-6) when someone asks for an item you own or offers one you want.",
     "image": "trade-alerts",
     "guide": 2,
     "example": "Would this ad match?",
@@ -33,7 +33,7 @@
     "product": "rolimons",
     "label": "Ad Poster",
     "title": "Trade ad poster",
-    "description": "Create separate draft lists for Rolimon’s and RoUtility. Keep posting off unless the provider allows automation.",
+    "description": "Build separate ad lists for Rolimon’s and RoUtility. Save each rotation and set the delay between posts.",
     "image": "ad-poster",
     "guide": 1,
     "example": "Which ad goes first?",
@@ -41,7 +41,7 @@
     "notes": [
       ["Build a draft", "Choose what to offer from your inventory. Ask for specific items or use a tag to leave the request open."],
       ["Keep a rotation", "Save a named list and reload it later. In Market, focus an ad and use `Alt+↑` or `Alt+↓` to move it."],
-      ["Check both sites", "Review the order and `Ad Delay` before using `Start poster`. It can publish both enabled lists. Edits can affect the next post."]
+      ["Posting settings", "Set `Ad Delay` for each list. [Check which lists will run](docs-rolimons.html#part-1) before posting."]
     ]
   },
   "upgrade-finder": {
@@ -56,7 +56,7 @@
     "notes": [
       ["Pick the copies", "Keep a favorite serial out of the search. To protect that copy when sending, also exclude it in [Send → Inventory](docs-trade-bot.html#part-3)."],
       ["Compare offers", "Use `Generate upgrades` to find proposals. In Review, change price sources to see how the overpay changes."],
-      ["Check before sending", "Remove unwanted offers first. `Next` queues every proposal, including hidden results. `Prepare` checks owners without sending. `Start send` can authorize real trades during preparation."]
+      ["Find owners", "Clear search to review every proposal in the queue. [Prepare](docs-trade-bot.html#part-4) matches offers with owners without sending a trade."]
     ]
   },
   "downgrade-finder": {
@@ -71,7 +71,7 @@
     "notes": [
       ["Choose a starting item", "Select a limited in Downgrade and pick a price source. One inventory card can represent several copies."],
       ["Compare combinations", "Set your targets and choose `Generate combos`. In Review, compare what you’d receive or edit either side of the offer."],
-      ["Keep control of the queue", "Clear your search before `Next`. It queues hidden proposals too. Use `Prepare` to check owners. `Start send` can authorize real trades while those checks run."]
+      ["Review your queue", "Clear search to see all proposals, then remove any you want to skip. `Next` adds the whole list to [Send](docs-trade-bot.html#part-4)."]
     ]
   }
 }
