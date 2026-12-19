@@ -33,11 +33,11 @@
       ["Ad Poster", "Save drafts and choose the order they run in."],
       ["Trade Alerts", "Match offers and requests by item and value."],
       ["Adurite Deals", "The free listing scraper finds the lowest price that fits your filters."],
-      ["Discord Sender", "Save a message, attachments and channel as a reusable setup."]
+      ["Discord Sender", "Send a message and files once or on a schedule in a connected channel."]
     ],
     "feature": "ad-poster",
     "shots": [
-      ["scraper", "Check Adurite prices (18+)", "Choose payment methods and a price limit. Get matching listings in Discord. No extension required."],
+      ["scraper", "Check Adurite prices", "Choose payment methods and a price limit. Get matching listings in Discord. No extension required."],
       ["trade-alerts", "Skip ads that ask for too much", "Set `Max extra value` to 50% to cap extras at 4,000 for Silverthorn Antlers (8,000)."]
     ]
   },
@@ -58,7 +58,7 @@
     ],
     "feature": "filters",
     "shots": [
-      ["popup", "Export the matches", "Choose a separator and use `Copy` or `Download`. Only the GitHub companion shows `Stage` to [send items to Market](docs-catalog.html#part-3) on Windows (18+)."],
+      ["popup", "Export the matches", "Choose a separator and use `Copy` or `Download`. Only the GitHub companion shows `Stage` to [send items to Market](docs-catalog.html#part-3) on Windows."],
       ["drop-settings", "Filter out price drops", "Catalog checks the lowest price and recent average price against the next lower value tier. Set a tolerance for each range and choose items to keep."]
     ]
   }

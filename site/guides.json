@@ -27,10 +27,19 @@
         ],
         "bullets": [
           "The [Catalog companion for Chrome](downloads.html#catalog) adds a tab to Adurite Deals. To send items there, [install the Windows helper](docs-catalog.html#part-3). The browser store editions work independently of Market.",
-          "[Adurite Helper](downloads.html#adurite-helper) (18+) highlights the item and price from a new alert. Without it, the link opens Adurite’s homepage.",
+          "[Adurite Helper](downloads.html#adurite-helper) highlights the item and price from a new alert. Without it, the link opens Adurite’s homepage.",
           "[Credential Sync](docs-privacy.html#part-2) is optional. It can store unencrypted browser sessions on your PC."
         ],
         "note": "Market may show an extension as connected for a couple of minutes after Chrome closes. [See what each extension shares](docs-privacy.html#part-1)."
+      },
+      {
+        "title": "Credits",
+        "bullets": [
+          "Item values, recent average prices and demand ratings come from [RoUtility](https://routility.io/). The Catalog examples use [Rolimon’s](https://www.rolimons.com/catalog).",
+          "Roblox provides the thumbnails for items made by Roblox and community creators.",
+          "The site uses [Manrope](assets/OFL.txt) under the SIL Open Font License.",
+          "Limdex code and documentation use the [MIT License](LICENSE.txt). See [full attribution](ATTRIBUTION.txt) for artwork and data sources."
+        ]
       }
     ]
   },
@@ -208,7 +217,6 @@
       {
         "title": "Check Adurite Deals",
         "paragraphs": [
-          "[Adurite requires you to be 18 or older](https://adurite.com/terms-of-service). Follow the [Roblox rules](docs-terms.html#part-2) on off-platform transactions.",
           "Market’s [free listing scraper](market/adurite-deals/index.html) finds the lowest price per item that meets your limits. Choose items in `Item Selector` or [load a list from the Catalog companion](docs-catalog.html#part-4). Check the selected count."
         ],
         "bullets": [
@@ -229,7 +237,7 @@
         ]
       },
       {
-        "title": "Adurite Helper (18+)",
+        "title": "Adurite Helper",
         "paragraphs": [
           "This optional Chrome extension replaces the Tampermonkey sniper script. If the search box is empty, it looks for the item and highlights an exact price match."
         ],
@@ -256,8 +264,12 @@
       {
         "title": "Discord Sender",
         "paragraphs": [
-          "Save a reusable message with its channel and attachments. Enter a `Setup name` and choose `Save`. Select a saved setup and choose `Load` to edit it.",
-          "Use [Discord alerts](docs-rolimons.html#part-6) for automatic updates via webhook. Discord doesn’t allow automated posts from personal accounts."
+          "Choose a channel in `Discord Sender`. Use `Connect Discord` to add one. Messages appear under the channel’s webhook. Your [Discord alerts](docs-rolimons.html#part-6) keep their own destinations."
+        ],
+        "steps": [
+          "Write your message and use `Add files` for attachments. Choose `Send once` to post immediately.",
+          "To repeat a message, set the interval in minutes and an optional auto-stop count. Choose `Start sending` to post now and repeat, or `Stop` to end the schedule.",
+          "To reuse the channel, message and schedule, enter a `Setup name` and choose `Save`. Use `Load` to open it again."
         ]
       }
     ]
@@ -293,10 +305,10 @@
           "Check the IDs and separator in the saved file or paste the list into a text editor."
         ],
         "shot": "store-export",
-        "note": "The Chrome companion also shows `Stage` for [Market on Windows](docs-catalog.html#part-3) (18+). Neither store edition has that button."
+        "note": "The Chrome companion also shows `Stage` for [Market on Windows](docs-catalog.html#part-3). Neither store edition has that button."
       },
       {
-        "title": "Stage from the Chrome companion (18+)",
+        "title": "Stage from the Chrome companion",
         "paragraphs": [
           "Market [detects the GitHub companion](docs.html#part-3) automatically. The Windows helper lets you stage a list for Adurite Deals. Copy and Download work without the helper.",
           "Use Python 3.12 on PATH. Get the companion from [Downloads](downloads.html#catalog) or [build Catalog](docs-source.html#part-3). Extract it into `Rolimons Extension` beside `Rolimons Ecosystem` before loading it in Chrome. Moving the folder can change the extension ID. Check that `register_host.py` and `uninstall_host.bat` are present. The older v1.2.2 installer can register additional browsers and machine-wide locations. [Check permissions first](docs-privacy.html#part-4)."
@@ -309,7 +321,7 @@
         "shot": "popup"
       },
       {
-        "title": "Load the list in Market (18+)",
+        "title": "Load the list in Market",
         "paragraphs": [
           "Stop monitoring, then open `Adurite Deals` → `Catalog`. This tab appears when Market detects the Chrome companion. It stays visible after disconnection if you have staged items, saved filters or items loaded from Catalog.",
           "Use `Filter staged items` to find an expected item. Record any manual targets before using `Clear targets` in `Item Selector`."
@@ -579,7 +591,7 @@
         "title": "Catalog exports",
         "paragraphs": [
           "On the catalog page, `content.js` reads item data. In the store editions, `bridge.js` sends matching IDs to `popup.js` for export and item IDs, names and acronyms for exclusion searches. The companion also passes a filter snapshot. Clipboard and text exports contain only the separated IDs.",
-          "For `Stage` (companion only, 18+), Chrome sends length-prefixed JSON to `rolimons_sync_host.py` via `rolimons_sync`. The helper stores `ids`, `saved_at` and optional `filters` under `adurite.pending_app_export` in Market’s configuration.",
+          "For `Stage` (companion only), Chrome sends length-prefixed JSON to `rolimons_sync_host.py` via `rolimons_sync`. The helper stores `ids`, `saved_at` and optional `filters` under `adurite.pending_app_export` in Market’s configuration.",
           "A successful [load](docs-catalog.html#part-4) replaces `snipe_item_ids` and `ext_loaded_ids`. It sets the list to watch on the next poll. The service starts separately."
         ]
       },

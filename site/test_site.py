@@ -120,8 +120,12 @@ class SiteTests(unittest.TestCase):
         self.assertIn("assets/OFL.txt", credits)
         self.assertNotIn("../", credits)
         self.assertIn("under 18", terms)
-        for name in ["extensions.html", "downloads.html", "market/adurite-deals/index.html"]:
-            self.assertIn("18+", self.pages[name].html)
+        for name, page in self.pages.items():
+            self.assertNotIn("18+", page.html, name)
+            self.assertIn('docs.html#part-4">Credits</a>', page.html, name)
+        section = self.pages["docs.html"].html.split('id="part-4"')[1].split("</section>")[0]
+        for name in ("RoUtility", "Rolimon’s", "Roblox", "Manrope", *build.NOTICES):
+            self.assertIn(name, section)
         self.assertEqual(self.pages["downloads.html"].html.count(">Terms (13+)</a>"), 3)
 
     def test_product_leads_and_companion_boundaries(self):
@@ -539,7 +543,7 @@ class SiteTests(unittest.TestCase):
 
     def test_public_copy_example_and_setup_are_available_offline(self):
         page = self.pages["market/adurite-deals/index.html"].html
-        self.assertIn("Adurite scraper (18+)", page.split('<div class="actions">')[0])
+        self.assertIn("Adurite scraper", page.split('<div class="actions">')[0])
         for name in ["index.html", "rolimons.html", "market/ad-poster/index.html", "market/trade-alerts/index.html"]:
             self.assertIn("Adurite Deals", self.pages[name].html)
             self.assertNotIn("Adurite Deals (18+)", self.pages[name].html)
@@ -605,7 +609,7 @@ class SiteTests(unittest.TestCase):
             self.assertIn(f'href="downloads.html#{target}"', page.html)
         for path in ("docs-privacy.html#part-2", "docs-rolimons.html#part-5", "docs-catalog.html#part-1"):
             self.assertIn(f'href="{path}"', page.html)
-        for warning in ("unencrypted", "optional", "never places an order", "18+"):
+        for warning in ("unencrypted", "optional", "never places an order"):
             self.assertIn(warning, page.html)
 
     def test_inline_text_escapes_markup_and_limits_destinations(self):

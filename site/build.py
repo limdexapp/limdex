@@ -164,6 +164,7 @@ def page(name, title, description, body, *, docs=False, parent=None):
 <a href="docs-terms.html">Terms</a>
 <a href="docs-troubleshooting.html">Troubleshooting</a>
 <a href="mailto:support@limdex.app">Support</a>
+<a href="docs.html#part-4">Credits</a>
 <a href="docs-source.html">Source &amp; builds</a>
 <a href="{GITHUB}limdex">GitHub {icon('out')}</a></nav></div></footer>
 <dialog id="viewer" aria-labelledby="view-label">
@@ -348,10 +349,10 @@ def extensions():
         <p><a href="docs-catalog.html#part-6">Compare editions</a> · <a href="catalog-privacy.html">Store privacy</a></p>
         <div class="actions"><a class="button" href="downloads.html#catalog">Get Chrome companion</a>
           <a class="text" href="docs-catalog.html#part-1">Install in Chrome</a>
-          <a class="text" href="docs-catalog.html#part-3">Connect to Market (18+)</a></div></div>
+          <a class="text" href="docs-catalog.html#part-3">Connect to Market</a></div></div>
       </section>
       <section id="adurite-helper" class="extension-choice">
-        <div><h2>Adurite Helper</h2><p class="package-meta">Chrome with Market · <a href="docs-terms.html#part-1">18+</a></p></div>
+        <div><h2>Adurite Helper</h2><p class="package-meta">Chrome with Market</p></div>
         <div><p>Open a new <a href="{feature_path('adurite-deals')}">deal alert</a> to highlight the matching item and price. It never places an order.
         Without the helper, new alerts open Adurite’s homepage.</p>
         <div class="actions"><a class="button" href="downloads.html#adurite-helper">Get Adurite Helper</a>
@@ -495,10 +496,10 @@ def optional_extensions(helper):
       <div><h3>Catalog</h3><p class="package-meta">Works on its own</p></div>
       <div><p>The Chrome companion exports IDs and can send a list to Adurite Deals on Windows.</p>
       <div class="actions"><a class="text" href="#catalog">Get Catalog {icon("arrow")}</a>
-      <a class="text" href="docs-catalog.html#part-3">Connect to Market (18+)</a></div></div>
+      <a class="text" href="docs-catalog.html#part-3">Connect to Market</a></div></div>
     </div>
     <div id="adurite-helper" class="helper">
-      <div><h3>Adurite Helper</h3><p class="package-meta">For Market · <a href="docs-terms.html#part-1">18+</a></p></div>
+      <div><h3>Adurite Helper</h3><p class="package-meta">For Market</p></div>
       <div><p>Open a new alert to highlight the matching item and price. Without the helper, alerts open Adurite’s homepage.</p>
       <div class="actions">{download}<a class="text" href="docs-rolimons.html#part-5">Setup guide</a>
       <a class="text" href="{helper_url}">Source code {icon("out")}</a></div>{verify}</div>
