@@ -134,9 +134,9 @@ class SiteTests(unittest.TestCase):
                 page = self.pages[name]
                 self.assertIn(f'class="shot {stem}"', page.html)
                 if name == product + ".html":
-                    self.assertTrue(page.captures[0]["src"].startswith(f"assets/{stem}-"))
+                    self.assertEqual(page.captures[0]["src"], f"assets/{stem}.webp")
                 if product == "rolimons":
-                    for text in ["Pinstripe Fedora", "Silverthorn Antlers", "Verdant Crown", "Data from RoUtility"]:
+                    for text in ["Pinstripe Fedora", "Silverthorn Antlers", "Verdant Crown"]:
                         self.assertIn(text, page.html)
         notice = self.pages["catalog-privacy.html"].html
         for text in ["Chrome Web Store", "Firefox Add-ons", "Limited Use", "clear site data",
@@ -530,16 +530,17 @@ class SiteTests(unittest.TestCase):
             self.assertTrue(data["caption"])
             self.assertIn(f'href="assets/{stem}.webp"', combined)
             self.assertIn(f'data-light-href="assets/{stem}-light.webp"', combined)
-            self.assertIn(f'src="assets/{stem}-detail.webp"', combined)
-            self.assertIn(f'srcset="assets/{stem}-detail-light.webp"', combined)
-            if "phone" in data:
-                self.assertIn(f'srcset="assets/{stem}-phone.webp"', combined)
-                self.assertIn(f'srcset="assets/{stem}-phone-light.webp"', combined)
-        for key, (first, second, *_) in build.DEMOS.items():
-            html = build.demo(key)
-            self.assertIn(first + ".webp", html)
-            self.assertIn(second + ".webp", html)
-            self.assertIn("Play demo", html)
+            self.assertIn(f'src="assets/{stem}.webp"', combined)
+            if stem in {"review", "owned-copies", "upgrade", "downgrade"}:
+                self.assertEqual(data["full"], [1440, 900])
+            if stem in {"ad-poster", "trade-alerts", "deals", "scraper", "connections"}:
+                self.assertEqual(data["full"], [1280, 860])
+        self.assertNotIn("Play demo", combined)
+        self.assertNotIn("all-copies", combined)
+        self.assertNotIn("comma-list", combined)
+        for name, page in self.pages.items():
+            links = re.findall(r'<a class="shot [^"]+" href="([^"]+)"', page.html)
+            self.assertEqual(links, [img["src"] for img in page.captures], name)
 
     def test_public_copy_example_and_setup_are_available_offline(self):
         page = self.pages["market/adurite-deals/index.html"].html
@@ -566,17 +567,15 @@ class SiteTests(unittest.TestCase):
             html = build.still(key)
             self.assertIn('aria-label="Enlarge screenshot. ', html, key)
             self.assertIn(f'data-description="{build.escape(image["caption"])}"', html, key)
-            self.assertEqual("data-item-snapshot" in html, key in build.ITEM_DATA, key)
             self.assertFalse(re.sub(r"<[^>]+>", "", html).strip(), key)
 
-    def test_dated_item_credit_once_per_relevant_page(self):
-        expected = {"index.html", "downloads.html", "rolimons.html", "trade-bot.html",
-                    "docs-catalog.html", "docs-rolimons.html", "docs-trade-bot.html"}
-        expected.update(build.feature_path(slug) for slug in build.FEATURES)
+    def test_data_credit_is_in_credits_only(self):
         for name, page in self.pages.items():
             body, footer = page.html.split("<footer>")
-            self.assertNotIn(build.CREDIT, body, name)
-            self.assertEqual(footer.count(build.CREDIT), int(name in expected), name)
+            self.assertEqual(body.count("Data from RoUtility"), int(name == "docs.html"), name)
+            self.assertNotIn("Data from RoUtility", footer, name)
+            self.assertNotIn("19 Dec 2026", page.html, name)
+            self.assertIn('docs.html#part-4">Credits</a>', footer, name)
         for key in ("review", "ad-poster"):
             for item in ("Pinstripe Fedora", "Silverthorn Antlers", "Verdant Crown"):
                 self.assertIn(item, build.still(key))

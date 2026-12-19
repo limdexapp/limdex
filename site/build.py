@@ -130,7 +130,6 @@ def page(name, title, description, body, *, docs=False, parent=None):
     product_id = parent or name.removeprefix("docs-")
     destination = "downloads.html" + (f"#{product_id}" if product_id in REPOSITORIES else "")
     index = '<script src="search.js" defer></script>' if docs else ""
-    credit = CREDIT if "data-item-snapshot" in body else ""
     html = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -159,7 +158,7 @@ def page(name, title, description, body, *, docs=False, parent=None):
 </div></header>
 <main id="main" tabindex="-1">{body}</main>
 <footer><div class="wrap">
-<p>Independent tools for Roblox traders aged 13+.<br>Unaffiliated with Roblox or Rolimon’s.{credit}</p>
+<p>Independent tools for Roblox traders aged 13+.<br>Unaffiliated with Roblox or Rolimon’s.</p>
 <nav aria-label="Support and source"><a href="docs-privacy-policy.html">Privacy</a>
 <a href="docs-terms.html">Terms</a>
 <a href="docs-troubleshooting.html">Troubleshooting</a>
@@ -181,39 +180,15 @@ def page(name, title, description, body, *, docs=False, parent=None):
     return html
 
 
-ITEM_DATA = frozenset({
-    "review", "owned-copies", "all-copies", "upgrade", "downgrade",
-    "ad-poster", "trade-alerts", "deals", "scraper",
-})
-CREDIT = ('<span class="source-credit"><a href="https://routility.io/">Data from RoUtility</a>'
-          ' · <time datetime="2026-12-19">19 Dec 2026</time> UTC</span>')
-
-
-def picture(stem, *, first=False, compact=False):
+def still(stem, *, first=False):
     data = IMAGES[stem]
-    crop = "phone" if compact and "phone" in data else "detail"
-    w, h = data[crop]
-    source = ""
-    if "phone" in data and not compact:
-        sw, sh = data["phone"]
-        source = (f'<source media="(prefers-color-scheme: light) and (max-width: 600px)" '
-                  f'data-light-media="(max-width: 600px)" width="{sw}" height="{sh}" '
-                  f'srcset="assets/{stem}-phone-light.webp">'
-                  f'<source media="(max-width: 600px)" width="{sw}" height="{sh}" '
-                  f'srcset="assets/{stem}-phone.webp">')
-    source += (f'<source media="(prefers-color-scheme: light)" data-light-media="all" '
-               f'srcset="assets/{stem}-{crop}-light.webp">')
+    w, h = data["full"]
     caption = escape(data["caption"])
-    snapshot = " data-item-snapshot" if stem in ITEM_DATA else ""
     priority = 'fetchpriority="high"' if first else 'loading="lazy"'
-    return f"""<a class="shot {stem}" href="assets/{stem}.webp" data-light-href="assets/{stem}-light.webp"
-    aria-label="Enlarge screenshot. {caption}" data-description="{caption}"{snapshot}>
-    <span class="image"><picture>{source}<img width="{w}" height="{h}" src="assets/{stem}-{crop}.webp"
-    alt="" {priority}></picture></span></a>"""
-
-
-def still(stem, *, first=False, compact=False):
-    return f'<figure>{picture(stem, first=first, compact=compact)}</figure>'
+    return f"""<figure><a class="shot {stem}" href="assets/{stem}.webp" data-light-href="assets/{stem}-light.webp"
+    aria-label="Enlarge screenshot. {caption}" data-description="{caption}">
+    <span class="image"><img width="{w}" height="{h}" src="assets/{stem}.webp"
+    alt="" {priority}></span></a></figure>"""
 
 
 def home():
@@ -237,22 +212,6 @@ def home():
     <div class="pitch"><h1>Tools for Roblox limiteds</h1>
     <div role="tablist" aria-label="Preview a tool">{''.join(choices)}</div></div>
     <div class="preview">{''.join(views)}</div></div>""")
-
-
-# Each frame is a separate capture of a completed action in the offline app.
-DEMOS = {
-    "owned-copies": ("all-copies", "owned-copies", "Exclude Pinstripe Fedora", "Restore Pinstripe Fedora"),
-    "popup": ("popup", "comma-list", "Use commas", "Use new lines"),
-}
-
-
-def demo(stem):
-    start, end, *labels = DEMOS[stem]
-    frames = "".join(f"""<div class="frame" {'hidden' if i else ''}>{picture(file)}</div>""" for i, file in enumerate((start, end)))
-    return f"""<figure class="demo">
-    <div aria-live="polite" aria-atomic="true">{frames}</div>
-    <div class="demo-controls"><button class="change" data-labels="{escape('|'.join(labels))}">{labels[0]}</button>
-    <button class="play">Play demo</button></div></figure>"""
 
 
 def feature_path(slug):
@@ -323,7 +282,7 @@ def feature_page(slug):
       </div>
       {still(f["image"], first=True)}
     </div>
-    <section class="worked-example" data-item-snapshot><div><h2>{escape(f["example"])}</h2>
+    <section class="worked-example"><div><h2>{escape(f["example"])}</h2>
       <p>{escape(f["scenario"])}</p></div>{example(slug)}</section>
     <dl class="workflow">{notes}</dl>
     <nav class="related" aria-label="Related features"><strong>More in {escape(short)}</strong>
@@ -391,7 +350,7 @@ def product(p):
     for stem, heading, description in p["shots"]:
         # Retain the original deep link while showing item selection before Prepare.
         capture = "upgrade" if stem == "prepared-matches" else stem
-        media = demo(capture) if capture in DEMOS else still(capture)
+        media = still(capture)
         articles.append(f"""<section class="step" id="{stem}"><div>
         <h2>{escape(heading)}</h2><p>{inline(description)}</p></div>{media}</section>""")
     media_id = ' id="ad-poster"' if key == "rolimons" else ""
@@ -606,7 +565,7 @@ def downloads(package=None, helper=None):
           {selector}{edition}
           <div class="actions">{action}<a class="text" href="{setup}">Setup guide</a></div>
           <p class="package-meta"><span data-release-info>{escape(p['platform'])} · v{r['version']} · {availability}</span> · <a href="docs-terms.html#part-1">Terms (13+)</a></p></div>
-          {still(p["feature"], compact=True)}
+          {still(p["feature"])}
         </div>
         <details><summary><span data-requirements>{requirements}</span> {icon('down')}</summary>
         {build_steps}

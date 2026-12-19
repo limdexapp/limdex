@@ -94,25 +94,19 @@ footer nav { flex-wrap:wrap; gap:0 24px; font-weight:700 }
   display:grid; place-items:center; border-radius:14px; overflow:hidden;
   box-shadow:0 0 0 1px var(--border); background:var(--bg)
 }
-.shot picture,.shot img { display:block; width:100% }
-.shot img { height:auto }
-.shot:is(.popup,.comma-list,.drop-settings,.store-export) { max-width:360px; margin-inline:auto }
-.shot.review,.shot.ad-poster { max-width:530px; margin-inline:auto }
+.shot img { display:block; width:100%; height:auto }
+.shot:is(.popup,.drop-settings,.store-export) { max-width:320px; margin-inline:auto }
 .shot.filters { max-width:580px; margin-inline:auto }
 .shot.filters .image { max-width:420px; margin-inline:auto }
-.source-credit { display:block; margin-top:6px; color:var(--muted); font-size:13px; line-height:1.5; font-weight:550 }
-.source-credit a { text-decoration:underline; text-underline-offset:3px }
-.viewer-bar .source-credit { margin-top:0 }
 @media (min-width:901px) {
   .chooser { min-height:min(760px,calc(100svh - var(--bar))); padding-block:32px; gap:5% }
   .pitch h1 { font-size:clamp(46px,5vw,68px); letter-spacing:-.055em }
-  .preview section { width:min(100%, max(410px, 61svh)); margin-inline:auto }
-  .preview #show-trade-bot { max-width:530px }
+  .preview section { margin-inline:auto }
   .preview #show-catalog { max-width:580px }
 }
 @media (min-width:901px) and (max-height:850px) {
   .chooser { padding-block:18px }
-  .preview section { width:min(100%, max(390px, calc((100svh - 335px) * 1.08))) }
+  .preview section { width:min(100%, max(390px, calc((100svh - 335px) * 1.45))) }
   .preview .actions { margin-top:10px }
   .preview .selection { margin-bottom:10px }
 }
@@ -130,16 +124,11 @@ figure { min-width:0 }
 }
 .step:last-child { padding-bottom:0 }
 .step>div p { margin-top:16px; line-height:1.75; max-width:44ch; font-size:17px }
-.demo-controls { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px }
-.demo-controls button,.command button,.viewer-bar #zoom {
+.command button,.viewer-bar #zoom {
   border:1px solid var(--control-line); border-radius:8px; padding:8px 14px; min-height:44px; font-size:14px
 }
-.demo-controls button:hover,.command button:hover { background:var(--selected); color:var(--accent); border-color:var(--accent) }
-.demo .frame { min-width:0 }
-.demo:has(.popup) .image { aspect-ratio:320/386; align-items:start }
-.demo:has(.popup) { width:min(100%,360px); margin:auto }
+.command button:hover { background:var(--selected); color:var(--accent); border-color:var(--accent) }
 @media (prefers-reduced-motion:reduce) {
-  .play { display:none }
   button:active,.button:active { transform:none }
 }
 .downloads { max-width:960px; padding-block:clamp(32px,4vw,56px) 48px }
@@ -395,8 +384,7 @@ dialog:has(#zoom[aria-pressed="true"]) .canvas img { max-width:none; max-height:
   .bar .button .icon { display:none }
   .image { border-radius:10px }
   footer nav { display:grid; grid-template-columns:auto auto; gap:0 26px }
-  .viewer-bar strong:not(:has(.source-credit)) { display:none }
-  .viewer-bar .source-credit { font-size:12px }
+  .viewer-bar strong { display:none }
   .viewer-bar { min-width:220px }
   .docs { gap:24px }
   article h1 { font-size:34px }
@@ -427,8 +415,6 @@ dialog:has(#zoom[aria-pressed="true"]) .canvas img { max-width:none; max-height:
   .release .actions a { padding-inline:10px }
   .release .actions .text { padding-inline:0 }
   .release-links .text { font-size:13px }
-  .demo-controls button { padding-inline:10px }
-  .demo-controls { display:grid; grid-template-columns:1fr }
 }
 @media(max-height:460px) {
   header { position:relative }
@@ -440,7 +426,7 @@ dialog:has(#zoom[aria-pressed="true"]) .canvas img { max-width:none; max-height:
   .button,.search-box { border:1px solid ButtonText }
 }
 @media(scripting:none) {
-  #theme,#mobile,#browse,#browse:not([hidden]),.demo-controls,.search-box,.copy,.architecture { display:none !important }
+  #theme,#mobile,#browse,#browse:not([hidden]),.search-box,.copy,.architecture { display:none !important }
   #guides:not(.open) { display:block }
   .command pre { flex:auto }
   @media(max-width:760px) {

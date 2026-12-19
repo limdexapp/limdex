@@ -6,14 +6,12 @@ function syncTheme() {
   const light = document.documentElement.dataset.theme === "light";
   const next = light ? "dark" : "light";
   theme.setAttribute("aria-label", "Switch to " + next + " theme");
-  // Override the system preference while preserving picture's responsive crops.
-  for (const source of all("source[data-light-media]")) {
-    const media = light ? source.dataset.lightMedia : "not all";
-    if (source.media !== media) source.media = media;
-  }
   for (const shot of all(".shot[data-light-href]")) {
     shot.dataset.darkHref ??= shot.getAttribute("href");
-    shot.href = light ? shot.dataset.lightHref : shot.dataset.darkHref;
+    const src = light ? shot.dataset.lightHref : shot.dataset.darkHref;
+    const image = shot.querySelector("img");
+    shot.href = src;
+    if (image.getAttribute("src") !== src) image.src = src;
   }
 }
 theme.onclick = () => {
@@ -204,37 +202,6 @@ if (tabs.length) {
   restore();
 }
 
-const reduceMotion = matchMedia("(prefers-reduced-motion:reduce)");
-for (const demo of all(".demo")) {
-  const frames = [...demo.querySelectorAll(".frame")];
-  const change = demo.querySelector(".change");
-  const play = demo.querySelector(".play");
-  const labels = change.dataset.labels.split("|");
-  let timer, index = 0;
-  function show(step) {
-    index = step;
-    frames.forEach((frame, i) => { frame.hidden = i !== step; });
-    change.textContent = labels[step];
-  }
-  function stop() {
-    clearTimeout(timer);
-    timer = null;
-    play.textContent = index ? "Replay demo" : "Play demo";
-  }
-  change.onclick = () => { show(1 - index); stop(); };
-  play.onclick = () => {
-    if (timer) return stop();
-    if (reduceMotion.matches) return;
-    show(0);
-    play.textContent = "Pause demo";
-    timer = setTimeout(() => { show(1); stop(); }, 2400);
-  };
-  demo.querySelectorAll(".shot").forEach(shot => shot.addEventListener("click", stop));
-  reduceMotion.addEventListener("change", stop);
-  window.addEventListener("pagehide", stop);
-  document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
-}
-
 // Anchor destinations remain usable if the dialog API is unavailable.
 const viewer = select("#viewer");
 if (viewer.showModal) {
@@ -256,14 +223,11 @@ if (viewer.showModal) {
         canvas.textContent = "Image unavailable. Restore the assets folder and reopen the page.";
         zoom.hidden = true;
       };
-      image.src = shot.href;
+      const preview = shot.querySelector("img");
+      image.src = preview.currentSrc || preview.src;
       canvas.replaceChildren(image);
       zoom.hidden = false;
       actual(false);
-      const credit = shot.hasAttribute("data-item-snapshot") && select("footer .source-credit");
-      const label = select("#view-label");
-      label.textContent = "Product screenshot";
-      if (credit) label.replaceChildren(credit.cloneNode(true));
       viewer.showModal();
     };
   }

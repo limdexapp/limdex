@@ -31,19 +31,37 @@ def accessibility(page, script):
 
 
 def check_examples(page):
-    """Include hidden tabs, demo frames and the full-size links."""
+    """Verify preview, fallback link and both zoom levels, including hidden tabs."""
     suffix = "-light" if page.locator("html").get_attribute("data-theme") == "light" else ""
-    captures = page.locator(".shot").evaluate_all("""async shots => Promise.all(shots.map(async shot => {
-        const img = shot.querySelector("img");
-        img.loading = "eager";
-        await img.decode();
-        const phone = shot.closest(".release") ? shot.matches(".review, .ad-poster, .filters")
-            : innerWidth <= 600 && shot.querySelector('source[width]');
-        return [shot.classList[1], phone ? "-phone" : "-detail", img.currentSrc, shot.href];
-    }))""")
-    for stem, crop, preview, full in captures:
-        assert preview.endswith(f"/assets/{stem}{crop}{suffix}.webp"), preview
-        assert full.endswith(f"/assets/{stem}{suffix}.webp"), full
+    captures = page.locator(".shot").evaluate_all("""async shots => {
+        const viewer = document.querySelector("#viewer");
+        const zoom = document.querySelector("#zoom");
+        const results = [];
+        for (const shot of shots) {
+            const img = shot.querySelector("img");
+            img.loading = "eager";
+            await img.decode();
+            const preview = img.currentSrc;
+            if (img.naturalWidth !== +img.getAttribute("width") ||
+                img.naturalHeight !== +img.getAttribute("height")) throw Error(preview);
+            shot.click();
+            const enlarged = viewer.querySelector("img");
+            await enlarged.decode();
+            if (!viewer.open || enlarged.currentSrc !== preview) throw Error(preview);
+            zoom.click();
+            if (enlarged.currentSrc !== preview || enlarged.width !== img.naturalWidth ||
+                enlarged.height !== img.naturalHeight) throw Error(preview);
+            zoom.click();
+            const closed = new Promise(resolve => viewer.addEventListener("close", resolve, {once: true}));
+            document.querySelector("#close").click();
+            await closed;
+            if (viewer.open || viewer.querySelector("img")) throw Error(preview);
+            results.push([shot.classList[1], preview, shot.href]);
+        }
+        return results;
+    }""")
+    for stem, preview, full in captures:
+        assert preview == full and full.endswith(f"/assets/{stem}{suffix}.webp"), (preview, full)
 
 
 def interactions(page, width):
@@ -231,9 +249,8 @@ def interactions(page, width):
     visit("trade-bot")
     page.emulate_media(reduced_motion="reduce")
     serial = page.locator("#owned-copies")
-    assert not serial.locator(".play").is_visible()
-    serial.locator(".change").click()
-    selected = serial.locator(".frame:visible .shot.owned-copies")
+    assert serial.locator("button").count() == 0
+    selected = serial.locator(".shot.owned-copies")
     assert "excluded" in selected.get_attribute("aria-label")
     assert not selected.inner_text().strip()
 
@@ -289,9 +306,7 @@ def features(page, width):
                     assert "fits your limit" in status.inner_text()
             page.locator(".shot").click()
             page.locator("#viewer img").evaluate("image => image.decode()")
-            credit = page.locator('#view-label a[href="https://routility.io/"]')
-            assert credit.is_visible() and credit.inner_text() == "Data from RoUtility"
-            assert page.locator("footer .source-credit").count() == 1
+            assert page.locator("#view-label").inner_text() == "Product screenshot"
             assert page.locator("#viewer img").get_attribute("alt")
             page.keyboard.press("Escape")
             check_examples(page)
@@ -330,7 +345,7 @@ def main():
     cancelled = set()
 
     def failed(request):
-        # Chromium can cancel a picture candidate when a new theme or navigation
+        # Chromium can cancel an image load when a new theme or navigation
         # supersedes it. Verify every such image separately below.
         if (request.resource_type == "image" and request.failure == "net::ERR_ABORTED"
                 and request.url.startswith("file:") and request.url.endswith(".webp")):
@@ -423,7 +438,7 @@ def main():
                 features(page, width)
                 page.close()
                 print(f"{checked} page checks complete", flush=True)
-        # Decode every crop and full-size alternative, even if no test selected it.
+        # Decode every screenshot, even if no test selected it.
         assets = [file.as_uri() for file in (DIST / "assets").glob("*.webp")]
         page = browser.new_page(offline=True)
         page.goto((DIST / "index.html").as_uri())

@@ -66,9 +66,8 @@ class GuideTests(unittest.TestCase):
 
     def test_provider_safeguards(self):
         market = self.pages["docs-rolimons.html"]
-        for guide in (market, self.pages["docs-trade-bot.html"]):
-            self.assertIn('href="https://routility.io/">Data from RoUtility</a>', guide)
-            self.assertIn('datetime="2026-12-19"', guide)
+        credits = self.pages["docs.html"].split('id="part-4"')[1]
+        self.assertIn('href="https://routility.io/">Data from RoUtility', credits)
         self.assertIn('href="https://routility.io/terms"', market)
         self.assertIn("prohibit real-money trade ads", market)
         self.assertIn("permission to automate posting", market)
@@ -99,10 +98,9 @@ class GuideTests(unittest.TestCase):
     def test_store_export_example_shows_the_opt_out(self):
         export = build.IMAGES["store-export"]
         self.assertEqual(export["full"], [640, 780])
-        self.assertEqual(export["detail"], [320, 390])
         self.assertIn("Turn off", export["caption"])
         guide = self.pages["docs-catalog.html"]
-        self.assertIn('width="320" height="390" src="assets/store-export-detail.webp"', guide)
+        self.assertIn('width="640" height="780" src="assets/store-export.webp"', guide)
 
     def test_discord_setup_matches_each_apps_controls(self):
         market = self.pages["docs-rolimons.html"]

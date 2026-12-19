@@ -2,104 +2,41 @@
   "owned-copies": {
     "caption": "Pinstripe Fedora is excluded. Silverthorn Antlers remains available.",
     "full": [
-      1280,
-      944
-    ],
-    "detail": [
-      622,
-      315
-    ],
-    "phone": [
-      416,
-      315
-    ]
-  },
-  "all-copies": {
-    "caption": "Pinstripe Fedora and Silverthorn Antlers are both available.",
-    "full": [
-      1280,
-      944
-    ],
-    "detail": [
-      622,
-      315
-    ],
-    "phone": [
-      416,
-      315
+      1440,
+      900
     ]
   },
   "review": {
     "caption": "Pinstripe Fedora for Silverthorn Antlers and Verdant Crown. You get 500 more in value.",
     "full": [
-      696,
-      984
-    ],
-    "detail": [
-      668,
-      338
-    ],
-    "phone": [
-      644,
-      322
+      1440,
+      900
     ]
   },
   "ad-poster": {
     "caption": "Offer Silverthorn Antlers and Verdant Crown for Pinstripe Fedora.",
     "full": [
-      2240,
-      1830
-    ],
-    "detail": [
-      784,
-      504
-    ],
-    "phone": [
-      766,
-      500
+      1280,
+      860
     ]
   },
   "trade-alerts": {
     "caption": "Track requests for Silverthorn Antlers and offers of Verdant Crown.",
     "full": [
-      2240,
-      1120
-    ],
-    "detail": [
-      2120,
-      778
-    ],
-    "phone": [
-      800,
-      922
+      1280,
+      860
     ]
   },
   "deals": {
     "caption": "Valkyrie Helm, 8-Bit Royal Crown and 8-Bit HP Bar are ready to load.",
     "full": [
-      2240,
-      1402
-    ],
-    "detail": [
-      896,
-      484
-    ],
-    "phone": [
-      800,
-      642
+      1280,
+      860
     ]
   },
   "filters": {
     "caption": "Up to 20% above value, at most 300 copies, at least five sellers and 100 owners.",
     "full": [
-      716,
-      558
-    ],
-    "detail": [
-      716,
-      558
-    ],
-    "phone": [
       716,
       558
     ]
@@ -109,21 +46,6 @@
     "full": [
       640,
       696
-    ],
-    "detail": [
-      320,
-      348
-    ]
-  },
-  "comma-list": {
-    "caption": "Chrome companion · The same eight IDs separated by commas.",
-    "full": [
-      640,
-      772
-    ],
-    "detail": [
-      320,
-      386
     ]
   },
   "drop-settings": {
@@ -131,70 +53,34 @@
     "full": [
       640,
       704
-    ],
-    "detail": [
-      320,
-      352
     ]
   },
   "connections": {
     "caption": "Market detects the Chrome companion and Adurite Helper. Credential Sync is not detected.",
     "full": [
-      1796,
-      1438
-    ],
-    "detail": [
-      1696,
-      470
-    ],
-    "phone": [
-      740,
-      660
+      1280,
+      860
     ]
   },
   "scraper": {
     "caption": "Watch 5,000–20,000 in value at up to $3 per 1,000. PayPal or Card, public UAIDs only.",
     "full": [
-      2240,
-      1616
-    ],
-    "detail": [
-      1216,
-      584
-    ],
-    "phone": [
-      700,
-      640
+      1280,
+      860
     ]
   },
   "upgrade": {
     "caption": "Pinstripe Fedora is excluded from upgrades. Silverthorn Antlers and Verdant Crown remain available.",
     "full": [
-      1200,
-      560
-    ],
-    "detail": [
-      710,
-      397
-    ],
-    "phone": [
-      498,
-      304
+      1440,
+      900
     ]
   },
   "downgrade": {
     "caption": "Pinstripe Fedora targets of 12,500 for two items, 13,000 for three and 13,500 for four.",
     "full": [
-      1200,
-      560
-    ],
-    "detail": [
-      600,
-      450
-    ],
-    "phone": [
-      350,
-      450
+      1440,
+      900
     ]
   },
   "store-export": {
@@ -202,10 +88,6 @@
     "full": [
       640,
       780
-    ],
-    "detail": [
-      320,
-      390
     ]
   }
 }

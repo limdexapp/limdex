@@ -35,7 +35,7 @@
       {
         "title": "Credits",
         "bullets": [
-          "Item values, recent average prices and demand ratings come from [RoUtility](https://routility.io/). The Catalog examples use [Rolimon’s](https://www.rolimons.com/catalog).",
+          "[Data from RoUtility](https://routility.io/) includes item values, recent average prices and demand ratings. The Catalog examples use [Rolimon’s](https://www.rolimons.com/catalog).",
           "Roblox provides the thumbnails for items made by Roblox and community creators.",
           "The site uses [Manrope](assets/OFL.txt) under the SIL Open Font License.",
           "Limdex code and documentation use the [MIT License](LICENSE.txt). See [full attribution](ATTRIBUTION.txt) for artwork and data sources."

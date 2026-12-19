@@ -16,7 +16,7 @@
     ],
     "feature": "review",
     "shots": [
-      ["owned-copies", "Keep a favorite copy", "Select Pinstripe Fedora to exclude it from sending for this session. Changing the selection clears prepared matches."],
+      ["owned-copies", "Keep a favorite copy", "Exclude a copy from this session before you prepare trades."],
       ["prepared-matches", "Find matching owners", "Use [Prepare](docs-trade-bot.html#part-4) to match offers with owners. Follow progress in [Discord](docs-trade-bot.html#part-7)."]
     ]
   },
