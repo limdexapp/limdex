@@ -37,7 +37,7 @@ def check_examples(page):
         const img = shot.querySelector("img");
         img.loading = "eager";
         await img.decode();
-        const phone = shot.closest(".release") ? shot.matches(".owned-copies, .ad-poster")
+        const phone = shot.closest(".release") ? shot.matches(".review, .ad-poster, .filters")
             : innerWidth <= 600 && shot.querySelector('source[width]');
         return [shot.classList[1], phone ? "-phone" : "-detail", img.currentSrc, shot.href];
     }))""")
@@ -51,6 +51,21 @@ def interactions(page, width):
         page.goto((DIST / (name + ".html")).as_uri())
 
     visit("index")
+    for key in ("trade-bot", "rolimons", "catalog"):
+        tab = page.locator("#pick-" + key)
+        tab.click()
+        preview = page.get_by_role("tabpanel")
+        assert preview.get_attribute("id") == "show-" + key
+        assert preview.locator(".selected-job").text_content() == tab.locator("small").text_content()
+        assert preview.locator(".selected-job").is_visible() == (width <= 900)
+        assert preview.locator(".selection span").evaluate("""label => {
+            const range = document.createRange();
+            range.selectNodeContents(label);
+            return range.getClientRects().length === 1 &&
+                label.getBoundingClientRect().right <= innerWidth &&
+                document.documentElement.scrollWidth <= innerWidth;
+        }"""), (key, width)
+    page.locator("#pick-catalog").press("Home")
     page.locator("#pick-trade-bot").press("End")
     assert page.locator(".bar .button").get_attribute("href") == "downloads.html#catalog"
     page.locator("#show-catalog .button").click()
@@ -68,7 +83,7 @@ def interactions(page, width):
     enlarged = page.locator("#viewer img")
     enlarged.evaluate("image => image.decode()")
     suffix = "-light" if theme == "light" else ""
-    assert enlarged.get_attribute("src").endswith(f"/assets/popup{suffix}.webp")
+    assert enlarged.get_attribute("src").endswith(f"/assets/filters{suffix}.webp")
     page.keyboard.press("Escape")
     page.locator("#theme").click()
     check_examples(page)
@@ -173,6 +188,11 @@ def interactions(page, width):
     assert search.evaluate("input => input === document.activeElement")
     search.fill("no-such-result-12345")
     assert "No matches" in page.locator("#count").inner_text()
+    for query, target in [("Catalog privacy", "catalog-privacy.html#part-1"),
+                          ("Firefox editions", "docs-catalog.html#part-6"),
+                          ("support", "docs-troubleshooting.html#part-8")]:
+        search.fill(query)
+        assert page.locator("#results a").first.get_attribute("href") == target, query
     for query, target in [("privacy", "privacy-policy.html#part-1"),
                           ("terms of use", "terms.html#part-1"), ("privacy contact", "privacy-policy.html#part-5"), ("windows", "install.html#part-1"),
                           ("keybinds", "shortcuts.html#part-1"), ("key bindings", "shortcuts.html#part-1"),
@@ -232,10 +252,10 @@ def features(page, width):
                 slider = page.locator("#amount")
                 status = page.locator("output")
                 messages = {
-                    "adurite-deals": ("over budget", "qualifies", "3", "Maximum price $15.00"),
-                    "trade-alerts": ("too much", "This ad matches.", "40", "Up to 400 in extras"),
-                    "upgrade-finder": ("get 500", "give 500", "1400", "equal value"),
-                    "downgrade-finder": ("give 500", "get 500", "1400", "equal value"),
+                    "adurite-deals": ("$0.12", "$120.00", "3", "Maximum price $36.00"),
+                    "trade-alerts": ("exceeds your limit", "fits your limit", "55", "Up to 4,400 in extras"),
+                    "upgrade-finder": ("get 1,000", "give 1,000", "4000", "equal value"),
+                    "downgrade-finder": ("give 1,000", "get 1,000", "4000", "equal value"),
                 }
                 low, high, edge, text = messages[slug]
                 slider.press("Home")
@@ -243,22 +263,28 @@ def features(page, width):
                 slider.press("End")
                 assert high in status.inner_text()
                 if slug == "adurite-deals":
-                    assert slider.input_value() == "10" and "Maximum price $50.00" in status.inner_text()
+                    assert slider.input_value() == "10" and "Maximum price $120.00" in status.inner_text()
                 slider.fill(edge)
                 assert text in status.inner_text()
                 if slug == "adurite-deals":
                     public = page.get_by_role("checkbox", name="Public UAID only")
-                    assert not public.is_checked() and "$14 qualifies" in status.inner_text()
+                    assert not public.is_checked() and "Any UAID" in status.inner_text()
                     public.press("Space")
-                    assert "$15 qualifies" in status.inner_text()
+                    assert "Public UAID required" in status.inner_text()
                     slider.fill("2.8")
-                    assert "$15 copy is over budget" in status.inner_text()
+                    assert "Maximum price $33.60" in status.inner_text()
                     public.uncheck()
-                    assert "$14 qualifies" in status.inner_text()
+                    assert "Any UAID" in status.inner_text()
                     slider.fill("2.7")
-                    assert "Both copies are over budget" in status.inner_text()
+                    assert "Maximum price $32.40" in status.inner_text()
+                if slug == "trade-alerts":
+                    assert "exceeds your limit" in status.inner_text()
+                    slider.press("ArrowRight")
+                    assert "fits your limit" in status.inner_text()
             page.locator(".shot").click()
             page.locator("#viewer img").evaluate("image => image.decode()")
+            credit = page.locator('#view-label a[href="https://routility.io/"]')
+            assert credit.is_visible() and credit.inner_text() == "Data from RoUtility"
             page.keyboard.press("Escape")
             check_examples(page)
             for _ in range(2):
@@ -318,6 +344,26 @@ def main():
             page.locator("#get-" + key).click()
             assert page.locator("#" + key).is_visible()
             assert page.locator("#" + key + " .button").is_visible()
+        for key in ("rolimons", "trade-bot"):
+            page.locator("#get-" + key).click()
+            release = page.locator("#" + key)
+            release.locator("summary").first.click()
+            x64, x86 = release.locator(".build-script pre").all_inner_texts()
+            assert "--arch x64" in x64 and "build_curl_x86.py" not in x64
+            assert x86.count("--arch x86") == 2
+            assert ("tools/build_curl_x86.py" in x86) == (key == "rolimons")
+            if key == "rolimons":
+                assert x86.index("tools/build_curl_x86.py") < x86.index("pip install")
+            assert "Visual C++ v14 x86" in release.inner_text()
+            release.locator("summary").last.click()
+            assert "-x86.zip.sha256" in release.inner_text()
+            assert not page.evaluate("document.documentElement.scrollWidth > innerWidth")
+        page.goto((DIST / "catalog-privacy.html").as_uri())
+        assert page.get_by_role("heading", name="Limdex Catalog privacy notice").is_visible()
+        for address in ("privacy", "support"):
+            assert page.locator(f'article a[href="mailto:{address}@limdex.app"]').is_visible()
+        page.locator('article a[href="docs-terms.html#part-1"]').click()
+        assert page.url.endswith("docs-terms.html#part-1")
         for route in [*sorted(DIST.glob("*/*/index.html")), DIST / "extensions.html"]:
             page.goto(route.as_uri())
             assert page.locator(".shot").first.is_visible()
@@ -325,6 +371,15 @@ def main():
             if route.name == "index.html":
                 assert page.locator("output, .rotation ol").is_visible()
                 assert not page.locator("#amount, .swap").is_visible()
+                if route.parent.name != "ad-poster":
+                    expected = {
+                        "upgrade-finder": ("12,500", "give 500"),
+                        "downgrade-finder": ("12,500", "get 500"),
+                        "trade-alerts": ("Up to 4,000", "exceeds your limit"),
+                        "adurite-deals": ("$36.00", "Any UAID"),
+                    }
+                    result = page.locator("output").inner_text()
+                    assert all(part in result for part in expected[route.parent.name]), result
         page.close()
         for theme in ("light", "dark"):
             for width in (320, 390, 768, 1024, 1440):

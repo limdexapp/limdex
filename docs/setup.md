@@ -2,11 +2,13 @@
 
 For a Windows download, choose your app and architecture. Review the terms for the selected ZIP. If you agree, check the box and choose **Agree and download**. Keep **Verify this ZIP** open for the hash and source revision. If only a source build is offered, [clone the project](#source-checkouts) and build the package using its README. Catalog can use its own ZIP when available.
 
-[Verify the ZIP](../README.md#verify-and-install) first. Create the matching folder below and use **Extract All** to unpack the ZIP there. Keep your existing installation separate.
+[Verify the ZIP](../README.md#verify-and-install) first. The Windows ZIP contains loose files. Create the matching `dist` folder shown below and use **Extract All** to unpack directly into it. Keep your existing installation separate.
 
 - Open `Trade Bot Ecosystem\dist\UnifiedApp.exe` for Windows trade review.
 - Open `Rolimons Ecosystem\dist\RolimonsApp.exe` for Windows ads and alerts.
-- For Catalog, open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select `Rolimons Extension` containing `manifest.json`. Reload the Rolimon’s catalog. Check the extension's ID preview, then choose **Copy** or **Download**.
+- For the GitHub Catalog companion, extract into `Rolimons Extension`. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select the folder containing `manifest.json`. Reload the Rolimon’s catalog. Check the extension's ID preview, then choose **Copy** or **Download**.
+
+The separate Chrome and Firefox store editions use the browser’s installation flow when listed. They filter and export without the Market connection. Use only one Catalog edition at a time. Never load the Chrome companion ZIP in Firefox.
 
 Keep the desktop runtime folder `_internal` beside its executable. Startup can contact providers. Start with blank settings and keep services stopped. Check **Settings** before adding account details. Back up the installation’s `data` folder privately with the app closed.
 
@@ -36,7 +38,7 @@ Market’s **Add channel** lets you split alerts under **Channel assignments**. 
 
 ## Optional helpers
 
-In Market, select the puzzle piece beside Settings or open **Settings → Extensions**. Choose **Set up** for any extension you want. Keep Chrome open and allow about a minute for **Connected**. If you see **Not detected**, check that the latest extension is enabled at `chrome://extensions`. Market checks for a [local signal](architecture.md) from each extension independently.
+Adurite Deals and Adurite Helper require age 18 or older. In Market, select the puzzle piece beside Settings or open **Settings → Extensions**. Choose **Set up** for any extension you want. Keep Chrome open and allow about a minute for **Connected**. If you see **Not detected**, check that the latest extension is enabled at `chrome://extensions`. Market checks for a [local signal](architecture.md) from each extension independently.
 
 - [Catalog](https://github.com/limdexapp/limdex-catalog) adds **Adurite Deals → Catalog** while connected. Install its Windows host to stage IDs and filters. The tab stays available with staged items, saved filters or loaded Catalog targets.
 - [Adurite Helper](https://github.com/limdexapp/limdex-market/tree/main/adurite-extension) works with new Market alerts while connected. For plain Adurite links, clear **Use Adurite Helper when connected** and save.

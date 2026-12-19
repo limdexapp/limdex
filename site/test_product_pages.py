@@ -1,4 +1,5 @@
 """Product descriptions and optional tools must work in the static HTML."""
+import re
 import unittest
 from unittest.mock import patch
 
@@ -17,9 +18,9 @@ class ProductPages(unittest.TestCase):
             for label in labels[product["id"]]:
                 with self.subTest(label=label):
                     if label in {"Upgrade", "Downgrade", "Ad Poster", "Trade Alerts", "Adurite Deals"}:
-                        self.assertRegex(html, f'<dt><a href="[^"]+/index.html">{label} <svg.*?</svg></a></dt><dd>[^<]+</dd>')
+                        self.assertRegex(html, f'<dt><a href="[^"]+/index.html">{re.escape(label)} <svg.*?</svg></a></dt><dd>[^<]+</dd>')
                     else:
-                        self.assertRegex(html, f"<dt>{label}</dt><dd>[^<]+</dd>")
+                        self.assertRegex(html, f"<dt>{re.escape(label)}</dt><dd>[^<]+</dd>")
 
     def test_desktop_extensions_are_optional(self):
         pages = {p["id"]: build.product(p) for p in build.PRODUCTS}

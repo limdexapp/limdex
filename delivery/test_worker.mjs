@@ -60,7 +60,9 @@ function setup(t) {
         }),
       }),
     },
-    ASSETS: { fetch: async () => new Response("static site") },
+    ASSETS: { fetch: async req => new URL(req.url).pathname === "/docs-terms"
+      ? new Response("Limdex terms", { headers: { "Content-Type": "text/html" } })
+      : new Response("static site") },
   };
   // Simulate a browser returning the first-party cookie on subsequent requests.
   let cookie;
@@ -175,6 +177,8 @@ test("anonymous visitors can review the terms and notices before agreement witho
   assert.ok(html.includes("&lt;sample&gt; &amp; terms"));
   assert.ok(html.includes('href="/docs-terms.html"') && html.includes("Ages 13+"));
   assert.ok(html.includes("13–17") && html.includes("parent or guardian"));
+  assert.ok(html.includes("Adurite requires age 18 or older."));
+  assert.doesNotMatch(await (await request("/windows/trades-x64")).text(), /Adurite/);
   assert.ok(html.includes('href="/docs-privacy-policy.html#part-2"'));
   assert.match(html, /<input [^>]*type="checkbox"[^>]*required/);
   assert.doesNotMatch(html, /\bchecked\b|\bemail\b|sign[ -]?in|account ID/i);
@@ -199,6 +203,34 @@ test("missing or corrupt site terms digest blocks delivery", async t => {
     await denied(await submit(id), 503);
   }
   assert.equal(rows().length, 0);
+});
+
+test("a stale or missing terms page stops review and delivery even with an unchanged manifest", async t => {
+  const { request, env, review, submit, rows } = setup(t);
+  const id = await review();
+  for (const status of [200, 404]) {
+    env.ASSETS.fetch = async req => {
+      assert.equal(req.url, origin + "/docs-terms");
+      assert.equal(req.headers.has("cookie"), false);
+      return new Response("different terms", { status, headers: { "Content-Type": "text/html" } });
+    };
+    await denied(await request(path), 503);
+    await denied(await submit(id), 503);
+  }
+  assert.equal(rows().length, 0);
+});
+
+test("an interrupted transfer requires a new review and keeps the original receipt", async t => {
+  const { review, submit, rows, build } = setup(t);
+  const id = await review();
+  const response = await submit(id);
+  assert.equal(response.status, 200);
+  await response.body.cancel();
+  await denied(await submit(id), 409);
+  assert.equal(rows().length, 1);
+  const retry = await submit(await review());
+  assert.equal(hash(await retry.bytes()), build.sha256);
+  assert.equal(rows().length, 2);
 });
 
 test("only an explicit, bounded, same-origin form can grant access", async t => {

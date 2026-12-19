@@ -62,7 +62,7 @@ def main():
     top = {"index.html", "downloads.html", "trade-bot.html", "rolimons.html", "catalog.html",
            "docs.html", "style.css", "theme.js", "main.js", "search.js", "LICENSE.txt", "ATTRIBUTION.txt", "_headers"}
     guides = json.loads((SITE / "guides.json").read_text(encoding="utf8"))
-    top.update(f'docs-{g["id"]}.html' for g in guides if g["id"] != "start")
+    top.update(site.document(guide) for guide in guides)
     top.add("extensions.html")
     features = json.loads((SITE / "features.json").read_text(encoding="utf8"))
     folders = {"rolimons": "market", "trade-bot": "trades"}

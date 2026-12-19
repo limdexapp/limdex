@@ -10,6 +10,8 @@ Use this service only on a dedicated HTTPS origin with Cloudflare Workers, priva
 
 The Windows components included with Python carry additional terms. Limdex source remains MIT-licensed. Each download requires its own agreement. The service does not verify a visitor’s identity.
 
+If a transfer stops, delete the partial download and open a new review. An accepted request cannot be reused. The Worker checks the deployed terms page against the release manifest before showing the form and again before sending the ZIP. A missing or mismatched page stops delivery. Keep the Worker and assets on the same revision and disable HTML rewriting.
+
 ## Test without accounts
 
 Run from the website checkout with Python 3.12 and Node.js 24.

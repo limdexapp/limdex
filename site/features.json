@@ -2,12 +2,12 @@
   "adurite-deals": {
     "product": "rolimons",
     "label": "Adurite Deals",
-    "title": "Free Adurite scraper",
-    "description": "Get alerts for the cheapest listing that matches your rate and payment methods.",
+    "title": "Free Adurite scraper (18+)",
+    "description": "Set a price limit and choose payment methods. Market can send matching listings to Discord. Follow platform rules before you turn it on.",
     "image": "scraper",
     "guide": 3,
-    "example": "Which copy matches?",
-    "scenario": "An item worth 5,000 has two listings. The $14 seller keeps the UAID private. The $15 seller shares it.",
+    "example": "What’s your price limit?",
+    "scenario": "Pinstripe Fedora was valued at 12,000. Choose a rate per 1,000 to calculate a ceiling. This is a budget calculation only. No listing was checked.",
     "notes": [
       ["Choose what to watch", "Pick individual limiteds or leave the selection empty to scan a value range."],
       ["Check a copy’s history", "When the seller shares a UAID, choose `Item history` in the [Discord alert](docs-rolimons.html#part-6) to see that copy on Rolimon’s."],
@@ -17,15 +17,15 @@
   "trade-alerts": {
     "product": "rolimons",
     "label": "Trade Alerts",
-    "title": "Trade alerts for Rolimon’s",
-    "description": "Know when someone asks for an item you own or offers one you want. Send matching trade ads to your Discord channel.",
+    "title": "Trade alerts for limiteds",
+    "description": "Know when someone asks for an item you own or offers one you want. Only monitor feeds you have permission to use.",
     "image": "trade-alerts",
     "guide": 2,
     "example": "Would this ad match?",
-    "scenario": "Someone wants your item worth 1,000 plus another worth 400. That’s 40% extra.",
+    "scenario": "Test a request for Silverthorn Antlers (8,000) plus Verdant Crown (4,500). The crown adds 56.25%. Adjust your limit to see when the pair would qualify.",
     "notes": [
-      ["Inventory", "Pick items you own to find people asking for them. For example, select an Azure crystal to see ads requesting one."],
-      ["Wanted", "Add an Amber crystal to find people offering one."],
+      ["Inventory", "Pick items you own to find people asking for them. Select Silverthorn Antlers to see ads requesting one."],
+      ["Wanted", "Add Verdant Crown to find people offering one."],
       ["Cut down on alerts", "Set a value range for an individual item. Focus its Inventory card and press `F2` to change the filter."]
     ]
   },
@@ -33,11 +33,11 @@
     "product": "rolimons",
     "label": "Ad Poster",
     "title": "Trade ad poster",
-    "description": "Build a rotation of trade ads for Rolimon’s and RoUtility. Each site gets its own list, so you can ask for different trades on each.",
+    "description": "Create separate draft lists for Rolimon’s and RoUtility. Keep posting off unless the provider allows automation.",
     "image": "ad-poster",
     "guide": 1,
     "example": "Which ad goes first?",
-    "scenario": "Market cycles through your list from top to bottom. This example only rearranges drafts.",
+    "scenario": "Market cycles through your list from top to bottom. Swap the two drafts offline. Nothing gets posted.",
     "notes": [
       ["Build a draft", "Choose what to offer from your inventory. Ask for specific items or use a tag to leave the request open."],
       ["Keep a rotation", "Save a named list and reload it later. In Market, focus an ad and use `Alt+↑` or `Alt+↓` to move it."],
@@ -52,7 +52,7 @@
     "image": "upgrade",
     "guide": 1,
     "example": "How much would you give?",
-    "scenario": "You offer two items for one worth 2,600. Your first item is worth 1,200. How much room does that leave for the second?",
+    "scenario": "Compare Silverthorn Antlers (8,000) and Verdant Crown (4,500) with Pinstripe Fedora (12,000). Adjust your target for the second item to see when you’d break even.",
     "notes": [
       ["Pick the copies", "Keep a favorite serial out of the search. To protect that copy when sending, also exclude it in [Send → Inventory](docs-trade-bot.html#part-3)."],
       ["Compare offers", "Use `Generate upgrades` to find proposals. In Review, change price sources to see how the overpay changes."],
@@ -67,7 +67,7 @@
     "image": "downgrade",
     "guide": 1,
     "example": "Does the bundle add up?",
-    "scenario": "Your Amber crystal is worth 2,600. You’re asking for two items, including one worth 1,200.",
+    "scenario": "Offer Pinstripe Fedora (12,000) for Silverthorn Antlers (8,000) and Verdant Crown (4,500). Adjust your target for the second item to compare other bundles.",
     "notes": [
       ["Choose a starting item", "Select a limited in Downgrade and pick a price source. One inventory card can represent several copies."],
       ["Compare combinations", "Set your targets and choose `Generate combos`. In Review, compare what you’d receive or edit either side of the offer."],

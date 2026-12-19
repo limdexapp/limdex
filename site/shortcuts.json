@@ -1,9 +1,9 @@
 {
   "trade-bot": [
-    ["Alt+Up or Alt+Down", "Move a focused `Review` card or queued trade one position. Clear the search first."],
+    ["Alt+Up or Alt+Down", "Move a focused `Review` card one position. Clear the search first."],
     ["Enter", "Edit the focused `Review` card."],
-    ["Ctrl+D", "Open an editable copy of a queued trade while idle. Change an item or Robux amount, then choose `Add copy`."],
-    ["Shift+F10", "Open the actions menu for a focused proposal or queued trade."],
+    ["Ctrl+D", "Open an editable copy of a focused `Review` card. Change an item or Robux amount, then choose `Add trade`."],
+    ["Shift+F10", "Open the actions menu for a focused `Review` card."],
     ["Left or Right", "With a `Send` view button focused, use the arrow keys to switch between `Sending`, `Users` and `Inventory`."],
     ["Home or End", "Jump to `Sending` or `Inventory` from the same view controls."],
     ["Esc", "Close the trade menu or cancel a drag before dropping the card."]
@@ -18,6 +18,6 @@
     ["F2", "On a focused `Trade Alerts` inventory card, open the item’s filters."]
   ],
   "catalog": [
-    ["Enter", "In `Configs`, type a unique name in `New config...` and press Enter to save the current filters. Reusing a name overwrites that setup."]
+    ["Enter", "In `Configs`, type a unique name in `New config...` and press Enter to save the current filters. Use `Save` beside an existing name to update it."]
   ]
 }

@@ -52,7 +52,7 @@ ${build.agreement.split("\n\n").map(text => "<p>" + escape(text) + "</p>").join(
 <p><a href="/docs-install.html${build.arch === "x86" ? "?arch=x86" : ""}#part-1">How to check your download</a></p></details>
 <a class="notices" href="${path}/notices">Licenses and notices (ZIP)</a>
 <p class="age"><a href="/docs-terms.html">Limdex Terms of Use</a> · Ages 13+<br>
-If you’re 13–17, a parent or guardian must review and accept with you.</p>
+If you’re 13–17, a parent or guardian must review and accept with you.${tab === "rolimons" ? "<br>Adurite requires age 18 or older." : ""}</p>
 <form method="post" action="${path}" autocomplete="off">
 <input type="hidden" name="request" value="${challenge}">
 <label><input name="accept" type="checkbox" value="yes" required>

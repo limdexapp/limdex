@@ -1,140 +1,114 @@
 {
   "owned-copies": {
-    "caption": "Serial 42 is excluded. You can still trade serial 781.",
+    "caption": "Pinstripe Fedora is excluded. Silverthorn Antlers remains available.",
     "full": [
       1280,
       944
     ],
     "detail": [
-      640,
-      514
+      622,
+      315
     ],
     "phone": [
-      424,
-      323
+      416,
+      315
     ]
   },
   "all-copies": {
-    "caption": "You can trade both serial 42 and serial 781.",
+    "caption": "Pinstripe Fedora and Silverthorn Antlers are both available.",
     "full": [
       1280,
       944
     ],
     "detail": [
-      640,
-      514
+      622,
+      315
     ],
     "phone": [
-      424,
-      323
+      416,
+      315
     ]
   },
   "review": {
-    "caption": "The first proposal offers two crystals and 100 Robux.",
+    "caption": "Pinstripe Fedora for Silverthorn Antlers and Verdant Crown. You get 500 more in value.",
     "full": [
-      1280,
-      944
+      696,
+      984
     ],
     "detail": [
-      640,
-      330
+      668,
+      338
     ],
     "phone": [
-      321,
-      310
-    ]
-  },
-  "prepared-matches": {
-    "caption": "Four potential matches. No trades sent.",
-    "full": [
-      1280,
-      944
-    ],
-    "detail": [
-      850,
-      406
-    ],
-    "phone": [
-      413,
-      205
-    ]
-  },
-  "filtered-matches": {
-    "caption": "One of four owners matches the search.",
-    "full": [
-      1280,
-      944
-    ],
-    "detail": [
-      850,
-      406
-    ],
-    "phone": [
-      413,
-      205
+      644,
+      322
     ]
   },
   "ad-poster": {
-    "caption": "Two items offered for one.",
+    "caption": "Offer Silverthorn Antlers and Verdant Crown for Pinstripe Fedora.",
     "full": [
-      1280,
-      944
+      2240,
+      1830
     ],
     "detail": [
-      1066,
-      460
+      784,
+      504
     ],
     "phone": [
-      469,
-      489
+      766,
+      500
     ]
   },
   "trade-alerts": {
-    "caption": "Items you own and items you want.",
+    "caption": "Track requests for Silverthorn Antlers and offers of Verdant Crown.",
     "full": [
-      1280,
-      944
+      2240,
+      1120
     ],
     "detail": [
-      1066,
-      481
+      2120,
+      778
     ],
     "phone": [
-      469,
-      498
+      800,
+      922
     ]
   },
   "deals": {
-    "caption": "Three items from Catalog, ready to load.",
+    "caption": "Valkyrie Helm, 8-Bit Royal Crown and 8-Bit HP Bar are ready to load.",
     "full": [
-      1280,
-      944
+      2240,
+      1402
     ],
     "detail": [
-      865,
-      411
+      896,
+      484
     ],
     "phone": [
-      469,
-      299
+      800,
+      642
     ]
   },
   "filters": {
-    "caption": "Up to 15% above value, with at least three sellers.",
+    "caption": "Up to 20% above value, at most 300 copies, at least five sellers and 100 owners.",
     "full": [
-      680,
-      321
+      716,
+      558
     ],
     "detail": [
-      572,
-      277
+      716,
+      558
+    ],
+    "phone": [
+      716,
+      558
     ]
   },
   "popup": {
-    "caption": "Five item IDs, one per line.",
+    "caption": "Chrome companion · Eight IDs and optional Stage (18+).",
     "full": [
-      680,
-      392
+      640,
+      696
     ],
     "detail": [
       320,
@@ -142,85 +116,96 @@
     ]
   },
   "comma-list": {
-    "caption": "The same five IDs, separated by commas.",
+    "caption": "Chrome companion · The same eight IDs separated by commas.",
     "full": [
-      680,
-      429
+      640,
+      772
     ],
     "detail": [
       320,
-      385
+      386
     ]
   },
   "drop-settings": {
-    "caption": "Price limits for three value ranges.",
+    "caption": "Search for an item to exclude it from drop detection.",
     "full": [
-      680,
-      546
+      640,
+      704
     ],
     "detail": [
       320,
-      502
+      352
     ]
   },
   "connections": {
-    "caption": "Market detects Catalog and Adurite Helper.",
+    "caption": "Market detects the Chrome companion and Adurite Helper (18+). Credential Sync is not detected.",
     "full": [
-      1160,
-      830
+      1796,
+      1438
     ],
     "detail": [
-      848,
-      292
+      1696,
+      470
     ],
     "phone": [
-      307,
-      484
+      740,
+      660
     ]
   },
   "scraper": {
-    "caption": "PayPal or Card, public UAIDs only.",
+    "caption": "Watch 5,000–20,000 in value at up to $3 per 1,000. PayPal or Card, public UAIDs only.",
     "full": [
-      1120,
-      808
+      2240,
+      1616
     ],
     "detail": [
-      866,
-      148
+      1216,
+      584
     ],
     "phone": [
-      452,
-      292
+      700,
+      640
     ]
   },
   "upgrade": {
-    "caption": "Azure serial 42 is excluded from upgrades. Serial 781 is still available.",
+    "caption": "Pinstripe Fedora is excluded from upgrades. Silverthorn Antlers and Verdant Crown remain available.",
     "full": [
       1200,
       560
     ],
     "detail": [
-      740,
-      480
+      710,
+      397
     ],
     "phone": [
-      396,
-      416
+      498,
+      304
     ]
   },
   "downgrade": {
-    "caption": "Targets of 2,700 for two items, 2,800 for three and 2,900 for four.",
+    "caption": "Pinstripe Fedora targets of 12,500 for two items, 13,000 for three and 13,500 for four.",
     "full": [
       1200,
       560
     ],
     "detail": [
-      604,
-      420
+      600,
+      450
     ],
     "phone": [
-      340,
-      386
+      350,
+      450
+    ]
+  },
+  "store-export": {
+    "caption": "Store edition · Eight matching IDs above Copy, Download and Turn off.",
+    "full": [
+      640,
+      780
+    ],
+    "detail": [
+      320,
+      390
     ]
   }
 }

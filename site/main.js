@@ -250,7 +250,7 @@ if (viewer.showModal) {
       if (event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
       event.preventDefault();
       const image = new Image();
-      image.alt = shot.querySelector("img").alt;
+      image.alt = shot.dataset.description;
       image.onerror = () => {
         if (!canvas.contains(image)) return;
         canvas.textContent = "Image unavailable. Restore the assets folder and reopen the page.";
@@ -260,6 +260,10 @@ if (viewer.showModal) {
       canvas.replaceChildren(image);
       zoom.hidden = false;
       actual(false);
+      const credit = shot.parentElement.querySelector(".source-credit");
+      const label = select("#view-label");
+      label.textContent = "Product screenshot";
+      if (credit) label.replaceChildren(credit.cloneNode(true));
       viewer.showModal();
     };
   }
@@ -302,7 +306,7 @@ if (search) {
   const count = select("#count");
   const rows = Array.isArray(window.guideIndex) && window.guideIndex.filter(row =>
     Array.isArray(row) && row.length === 4 && row.every(field => typeof field === "string") &&
-    /^docs(?:-[a-z]+)*\.html#part-[1-9][0-9]*$/.test(row[0])
+    /^(?:docs(?:-[a-z]+)*|catalog-privacy)\.html#part-[1-9][0-9]*$/.test(row[0])
   );
   if (navigator.platform.includes("Mac")) select(".search-box kbd").textContent = "⌘ K";
   browse.onclick = () => toggle(browse, !guides.classList.contains("open"));
@@ -329,6 +333,9 @@ if (search) {
     "docs-rolimons.html#part-6": "discord setup webhook bot token channel notifications",
     "docs-catalog.html#part-1": "install extension chrome setup custom filters sellers",
     "docs-catalog.html#part-2": "export copy download ids",
+    "docs-catalog.html#part-6": "firefox chrome companion store compare editions availability",
+    "catalog-privacy.html#part-1": "privacy catalog store firefox chrome",
+    "docs-troubleshooting.html#part-8": "support contact help",
     "docs-privacy-policy.html#part-1": "privacy policy notice",
     "docs-privacy-policy.html#part-5": "privacy contact request deletion help email",
     "docs-terms.html#part-1": "terms of use age minimum parents guardian teens children",
@@ -476,7 +483,7 @@ if (location.protocol === "https:" || location.protocol === "http:") {
   }
 }
 
-// These examples only compare fixed sample values. They never access an account.
+// These examples only compare a dated snapshot. They never access an account.
 const calculation = select(".calculation");
 if (calculation) {
   const slider = calculation.querySelector("#amount");
@@ -493,18 +500,16 @@ if (calculation) {
     const kind = calculation.dataset.example;
     const n = slider.valueAsNumber;
     if (kind === "adurite-deals") {
-      const limit = n * 5000 / 1000;
-      const price = publicOnly.checked ? 15 : 14;
-      const match = publicOnly.checked ? "$15 qualifies · Public UAID" : "$14 qualifies · UAID private";
+      const limit = n * 12000 / 1000;
       display(money(n), "Maximum price " + money(limit),
-        limit >= price ? match : (publicOnly.checked ? "The $15 copy is over budget." : "Both copies are over budget."));
+        publicOnly.checked ? "Public UAID required" : "Any UAID");
     } else if (kind === "trade-alerts") {
-      const extra = n * 1000 / 100;
+      const extra = n * 8000 / 100;
       display(n + "%", "Up to " + number(extra) + " in extras",
-        extra >= 400 ? "This ad matches." : "The ad asks for too much.");
+        extra >= 4500 ? "The request fits your limit." : "The request exceeds your limit.");
     } else {
-      const bundle = 1200 + n;
-      const diff = kind === "upgrade-finder" ? bundle - 2600 : 2600 - bundle;
+      const bundle = 8000 + n;
+      const diff = kind === "upgrade-finder" ? bundle - 12000 : 12000 - bundle;
       const difference = diff === 0 ? "Both sides have equal value." :
         "You " + (diff > 0 ? "give " : "get ") + number(Math.abs(diff)) + " more in value.";
       display(number(n), "Two items worth " + number(bundle), difference);

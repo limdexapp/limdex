@@ -1,6 +1,6 @@
 # Report a security concern
 
-Use the repository’s **Security** tab and **Report a vulnerability** if available. Otherwise contact the maintainer through an established private channel. If neither is available, wait for a private channel. Do not put sensitive details in issues, discussions or pull requests.
+Use the repository’s **Security** tab and **Report a vulnerability** if available. Otherwise send a brief, redacted summary to [support@limdex.app](mailto:support@limdex.app) and ask for a private follow-up. For privacy requests, use [privacy@limdex.app](mailto:privacy@limdex.app). Never include secrets in email, issues, discussions or pull requests.
 
 Include the affected version or commit, platform, observed impact and steps using synthetic data. Remove account names, file paths, tokens, private URLs and metadata from images. Never attach settings, session files, raw logs, real trades or recipient lists. If access may have leaked, stop affected services, revoke sessions and rotate the exposed secrets at their providers. Deleting a file leaves earlier copies intact.
 

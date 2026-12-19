@@ -75,12 +75,25 @@ class SiteTests(unittest.TestCase):
                 package_site.package("site", {"index.html": b"fixture"}, "a" * 40)
             self.assertEqual(digest, hashlib.sha256((Path(tmp) / "site.zip").read_bytes()).hexdigest())
 
+    def test_static_text_matches_git_blobs_after_windows_checkout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "copy"
+            for name in ("LICENSE", "OFL.txt", "mark.svg", "palette.css", "review.webp"):
+                source = Path(tmp) / name
+                for newline in (b"\n", b"\r\n"):
+                    with self.subTest(name=name, newline=newline):
+                        data = b"first " + newline + b"last  " + newline + newline
+                        source.write_bytes(data)
+                        build.copy_static(source, target)
+                        expected = data if name.endswith(".webp") else b"first \nlast  \n\n"
+                        self.assertEqual(target.read_bytes(), expected)
+
     def test_distribution_includes_license_notices(self):
         for source, destination in [
             (build.ROOT.parent / "LICENSE", "LICENSE.txt"),
             (build.ROOT / "assets/OFL.txt", "assets/OFL.txt"),
         ]:
-            self.assertEqual((self.dist / destination).read_bytes(), source.read_bytes())
+            self.assertEqual((self.dist / destination).read_bytes(), source.read_bytes().replace(b"\r\n", b"\n"))
 
     def test_age_terms_and_privacy_are_reachable_everywhere(self):
         for name, page in self.pages.items():
@@ -111,6 +124,31 @@ class SiteTests(unittest.TestCase):
             self.assertIn("18+", self.pages[name].html)
         self.assertEqual(self.pages["downloads.html"].html.count(">Terms (13+)</a>"), 3)
 
+    def test_product_leads_and_companion_boundaries(self):
+        for product, stem in [("trade-bot", "review"), ("rolimons", "ad-poster"), ("catalog", "filters")]:
+            for name in ["index.html", "downloads.html", product + ".html"]:
+                page = self.pages[name]
+                self.assertIn(f'class="shot {stem}"', page.html)
+                if name == product + ".html":
+                    self.assertTrue(page.captures[0]["src"].startswith(f"assets/{stem}-"))
+                if product == "rolimons":
+                    for text in ["Offline draft", "Pinstripe Fedora", "Silverthorn Antlers", "Verdant Crown", "Data from RoUtility"]:
+                        self.assertIn(text, page.html)
+        notice = self.pages["catalog-privacy.html"].html
+        for text in ["Chrome Web Store", "Firefox Add-ons", "Limited Use", "clear site data",
+                     "clipboard", "mailto:privacy@limdex.app", "mailto:support@limdex.app"]:
+            self.assertIn(text, notice)
+        guide = self.pages["docs-catalog.html"].html
+        self.assertIn('class="shot store-export"', guide.split('id="part-3"')[0])
+        self.assertIn('class="shot popup"', guide.split('id="part-3"')[1])
+        for name in ["docs-catalog.html", "extensions.html", "docs-privacy-policy.html", "downloads.html"]:
+            self.assertIn('href="catalog-privacy.html"', self.pages[name].html)
+            self.assertNotRegex(self.pages[name].html, r'href="https://(?:chromewebstore|addons.mozilla)')
+        self.assertIn("not listed yet", self.pages["downloads.html"].html)
+        self.assertNotIn("queued trade", build.shortcut_list("trade-bot"))
+        self.assertIn("Add trade", build.shortcut_list("trade-bot"))
+        self.assertNotIn("overwrites", build.shortcut_list("catalog"))
+
     def test_policy_destinations_only_allow_exact_matches(self):
         for path in build.POLICY_LINKS | build.NOTICES:
             self.assertIn(f'href="{path}"', build.inline(f"[Label]({path})"))
@@ -139,6 +177,7 @@ class SiteTests(unittest.TestCase):
             (build.GUIDES[0], "id", "../outside"),
             (build.PRODUCTS[0], "repo", "limdex-market"),
             (build.RELEASES["limdex-market"], "filename_x86", "different.zip"),
+            (build.RELEASES["limdex-market"], "helper_commit", "../main"),
             (build.RELEASES["limdex-trades"], "commit", "../main"),
             (build.RELEASES["limdex-catalog"], "filename", "../archive.zip"),
         ]:
@@ -256,7 +295,7 @@ class SiteTests(unittest.TestCase):
             record = build.RELEASES[repo]
             for fixture, reason in (
                 (extension_zip("0" * 40), "source revision"),
-                (extension_zip(record["commit"], "1.0", "1.1"), "version"),
+                (extension_zip(record.get("helper_commit", record["commit"]), "1.0", "1.1"), "version"),
                 (b"invalid", "metadata"),
             ):
                 with self.subTest(repo=repo, reason=reason), tempfile.TemporaryDirectory() as td:
@@ -267,6 +306,15 @@ class SiteTests(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, reason):
                             build.build(**{arg: archive})
                     self.assertFalse(dist.exists())
+
+    def test_matching_embedded_versions_cannot_override_downloads(self):
+        release = build.RELEASES["limdex-catalog"]
+        package = extension_zip(release["commit"], "0.0.1", "0.0.1")
+        with tempfile.TemporaryDirectory() as td, patch.dict(release, sha256=hashlib.sha256(package).hexdigest()):
+            path = Path(td) / release["filename"]
+            path.write_bytes(package)
+            with self.assertRaisesRegex(ValueError, "version differs from Downloads"):
+                build.catalog_package(path)
 
     def test_windows_downloads_require_the_configured_worker(self):
         page = self.pages["downloads.html"].html
@@ -302,7 +350,7 @@ class SiteTests(unittest.TestCase):
         script = (self.dist / "search.js").read_text(encoding="utf8")
         index = json.loads(script.partition("=")[2].strip().removesuffix(";"))
         anchors = {name + "#" + anchor for name, doc in self.pages.items()
-                   if name.startswith("docs") for anchor in doc.ids if anchor.startswith("part-")}
+                   if name.startswith("docs") or name == "catalog-privacy.html" for anchor in doc.ids if anchor.startswith("part-")}
         self.assertEqual(anchors, {row[0] for row in index})
         self.assertEqual(len(anchors), len(index))
         self.assertTrue(all(text and "](" not in text for _, _, _, text in index))
@@ -318,7 +366,7 @@ class SiteTests(unittest.TestCase):
         expected = {"index", "trade-bot", "rolimons", "catalog", "downloads", "docs",
                     "docs-install", "docs-trade-bot", "docs-rolimons", "docs-catalog", "docs-shortcuts",
                     "docs-privacy", "docs-terms", "docs-privacy-policy", "docs-updates", "docs-troubleshooting", "docs-architecture", "docs-source"}
-        expected.add("extensions")
+        expected.update({"extensions", "catalog-privacy"})
         nested = {"market/adurite-deals/index.html", "market/ad-poster/index.html",
                   "market/trade-alerts/index.html", "trades/upgrade-finder/index.html",
                   "trades/downgrade-finder/index.html"}
@@ -354,7 +402,8 @@ class SiteTests(unittest.TestCase):
         for anchor in ("extensions", "credential-sync", "adurite-helper"):
             self.assertIn(anchor, self.pages["downloads.html"].ids)
         for repo, folder in [("limdex-trades", "extension"), ("limdex-market", "adurite-extension")]:
-            self.assertIn(f'{build.GITHUB}{repo}/tree/{build.RELEASES[repo]["commit"]}/{folder}', html)
+            revision = build.RELEASES[repo]["helper_commit" if repo == "limdex-market" else "commit"]
+            self.assertIn(f'{build.GITHUB}{repo}/tree/{revision}/{folder}', html)
         self.assertIn("unencrypted", html)
         helpers = html.split('<section class="helpers"', 1)[1].split("</section>", 1)[0]
         self.assertEqual(re.findall(r"<h3>([^<]+)</h3>", helpers), ["Catalog", "Adurite Helper", "Credential Sync"])
@@ -386,6 +435,8 @@ class SiteTests(unittest.TestCase):
         self.assertIn(build.inline("`Adurite Deals` → `Catalog`"), catalog)
         self.assertIn("after disconnection", catalog)
         self.assertIn("saved filters", catalog)
+        self.assertIn("Market keeps your active targets", catalog)
+        self.assertIn("exact exported IDs", catalog)
         privacy = self.pages["docs-privacy.html"].html
         for word in ("127.0.0.1:5100", "alarms", "grants no site access", "start off"):
             self.assertIn(word, privacy)
@@ -395,9 +446,9 @@ class SiteTests(unittest.TestCase):
 
     def test_adurite_helper_is_optional_and_verified_independently(self):
         record = build.RELEASES["limdex-market"]
-        fixture = extension_zip(record["commit"])
+        fixture = extension_zip(record["helper_commit"])
         digest = hashlib.sha256(fixture).hexdigest()
-        with tempfile.TemporaryDirectory() as td, patch.dict(record, helper_sha256=digest):
+        with tempfile.TemporaryDirectory() as td, patch.dict(record, helper_sha256=digest, commit="f" * 40):
             archive = Path(td) / "adurite-helper.zip"
             target = "downloads/" + archive.name
             dist = Path(td) / "site"
@@ -408,6 +459,8 @@ class SiteTests(unittest.TestCase):
                 self.assertEqual([link.path for link in doc.links if link.path.endswith(".zip")], [target])
                 self.assertIn(digest, doc.html)
                 self.assertEqual((dist / target).read_bytes(), fixture)
+                self.assertIn(f'/tree/{record["helper_commit"]}/adurite-extension', doc.html)
+                self.assertNotIn(f'/tree/{record["commit"]}/adurite-extension', doc.html)
                 archive.write_bytes(b"corrupt")
                 with self.assertRaisesRegex(ValueError, "SHA-256"):
                     build.build(adurite_zip=archive)
@@ -418,6 +471,7 @@ class SiteTests(unittest.TestCase):
     def test_build_and_install_guides_cover_both_architectures(self):
         install = self.pages["docs-install.html"].html
         source = self.pages["docs-source.html"].html
+        self.assertIn("node --test test/*.test.js", source)
         self.assertIn("tools/build_curl_x86.py", source)
         for arch in ("x86", "x64"):
             self.assertIn("tools/release_env.py --arch " + arch, source)
@@ -456,9 +510,9 @@ class SiteTests(unittest.TestCase):
             self.assertIn(release["commit"], html)
             self.assertIn("Get-FileHash -Algorithm SHA256 .\\" + release["filename"], html)
 
-    def test_only_the_initial_preview_on_the_home_extension_and_feature_pages_loads_eagerly(self):
+    def test_only_the_initial_preview_on_the_home_product_extension_and_feature_pages_loads_eagerly(self):
         for name, page in self.pages.items():
-            eager = name in {"index.html", "extensions.html"} or name.endswith("/index.html")
+            eager = name in {"index.html", "extensions.html", "trade-bot.html", "catalog.html", "rolimons.html"} or name.endswith("/index.html")
             if eager:
                 self.assertEqual(page.captures[0]["fetchpriority"], "high")
                 self.assertNotEqual(page.captures[0].get("loading"), "lazy")
@@ -485,10 +539,15 @@ class SiteTests(unittest.TestCase):
 
     def test_public_copy_example_and_setup_are_available_offline(self):
         page = self.pages["market/adurite-deals/index.html"].html
+        self.assertIn("Adurite scraper (18+)", page.split('<div class="actions">')[0])
+        for name in ["index.html", "rolimons.html", "market/ad-poster/index.html", "market/trade-alerts/index.html"]:
+            self.assertIn("Adurite Deals", self.pages[name].html)
+            self.assertNotIn("Adurite Deals (18+)", self.pages[name].html)
         self.assertIn('id="public-only" type="checkbox"', page)
         self.assertIn('min="0.01" max="10" step="0.01" value="3"', page)
         self.assertIn('<output for="amount public-only">', page)
-        self.assertIn("$14 qualifies", page)
+        self.assertIn("Maximum price $36.00", page)
+        self.assertIn("Any UAID", page)
         self.assertIn('href="../../docs-rolimons.html#part-6"', page)
         self.assertIn(build.inline("`Item history`"), page)
         self.assertNotIn("Market preview", page)
@@ -497,6 +556,17 @@ class SiteTests(unittest.TestCase):
             self.assertIn(build.inline(f"`{control}`"), guide)
         self.assertIn('class="shot scraper"', guide)
         self.assertIn('class="shot deals"', self.pages["docs-catalog.html"].html)
+
+    def test_dated_item_credits(self):
+        for key in build.IMAGES:
+            html = build.still(key)
+            self.assertEqual(build.CREDIT in html, key in build.ITEM_DATA, key)
+        for slug in build.FEATURES:
+            html = self.pages[build.feature_path(slug)].html
+            self.assertIn(build.CREDIT, html.split('class="worked-example"')[1], slug)
+        for key in ("review", "ad-poster"):
+            for item in ("Pinstripe Fedora", "Silverthorn Antlers", "Verdant Crown"):
+                self.assertIn(item, build.still(key))
 
     def test_feature_navigation_and_static_examples(self):
         for slug, feature in build.FEATURES.items():

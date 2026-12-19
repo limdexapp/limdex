@@ -124,6 +124,14 @@ async function object(bucket, hash, size) {
   return null;
 }
 
+// Use a fresh asset request without visitor cookies, range headers or validators.
+// A partial rollout must never record assent against different terms.
+async function termsMatch(env, build) {
+  const page = await env.ASSETS.fetch(new Request(env.SITE_ORIGIN + "/docs-terms"));
+  if (page.status !== 200 || !page.headers.get("content-type")?.startsWith("text/html")) return false;
+  return hex(await crypto.subtle.digest("SHA-256", await page.arrayBuffer())) === build.siteTermsSha256;
+}
+
 function download(stream, name) {
   return new Response(stream, {headers: {
     ...headers("application/zip"),
@@ -162,7 +170,8 @@ async function windows(request, env, url, manifest) {
     if (notices) return download(packet, key + "-notices.zip");
     await packet.cancel();
     const info = await env.PACKAGES.head(build.sha256 + ".zip");
-    if (!info || info.size !== build.size || await digest(build.conditions) !== build.conditionsSha256)
+    if (!info || info.size !== build.size || await digest(build.conditions) !== build.conditionsSha256 ||
+        !await termsMatch(env, build))
       return unavailable();
     const browser = cookie || randomId();
     const page = reviewPage(key, build, await challenge(env, browser, key, build));
@@ -176,6 +185,7 @@ async function windows(request, env, url, manifest) {
   if (!consent)
     return problem(403, "Review the terms again", "This request is incomplete or has expired.", review);
   if (await alreadyUsed(env.RECEIPTS, consent.id)) return retry(review);
+  if (!await termsMatch(env, build)) return unavailable();
   const packet = await object(env.PACKAGES, build.noticesSha256, build.noticesSize);
   if (!packet) return unavailable();
   await packet.cancel();

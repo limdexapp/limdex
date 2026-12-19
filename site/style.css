@@ -84,6 +84,7 @@ footer nav { flex-wrap:wrap; gap:0 24px; font-weight:700 }
 [role="tab"][aria-selected="true"] { background:var(--selected); box-shadow:inset 3px 0 var(--accent) }
 [role="tab"][aria-selected="true"] :is(.icon,strong) { color:var(--accent) }
 .selection { justify-content:space-between; gap:16px; margin-bottom:16px }
+.selection span { flex:none; white-space:nowrap }
 .selection h2 { font-size:23px; letter-spacing:-.04em }
 .preview { min-width:0 }
 .preview .actions { margin-top:18px }
@@ -95,29 +96,24 @@ footer nav { flex-wrap:wrap; gap:0 24px; font-weight:700 }
 }
 .shot picture,.shot img { display:block; width:100% }
 .shot img { height:auto }
-.shot:is(.popup,.comma-list,.drop-settings) { max-width:360px; margin-inline:auto }
-.preview .shot { max-width:none }
-.preview .image { aspect-ratio:640/514 }
-.preview .shot.ad-poster .image { aspect-ratio:auto; background:var(--panel) }
-.preview .shot.popup picture { width:min(100%,354px) }
-.preview .shot.popup img { max-height:calc(36vw - 40px); object-fit:contain }
-/* Keep the chooser still when switching between differently shaped captures. */
+.shot:is(.popup,.comma-list,.drop-settings,.store-export) { max-width:360px; margin-inline:auto }
+.shot.review,.shot.ad-poster { max-width:530px; margin-inline:auto }
+.shot.filters { max-width:580px; margin-inline:auto }
+.shot.filters .image { max-width:420px; margin-inline:auto }
+.source-credit { display:block; margin-top:6px; color:var(--muted); font-size:13px; line-height:1.5; font-weight:550 }
+.source-credit a { text-decoration:underline; text-underline-offset:3px }
+:is(.review,.ad-poster) + .source-credit { max-width:530px; margin-inline:auto }
+.viewer-bar .source-credit { margin-top:0 }
 @media (min-width:901px) {
-  .chooser { min-height:min(790px,calc(100svh - var(--bar))); padding-block:32px; gap:5% }
+  .chooser { min-height:min(760px,calc(100svh - var(--bar))); padding-block:32px; gap:5% }
   .pitch h1 { font-size:clamp(46px,5vw,68px); letter-spacing:-.055em }
-  .preview { width:100%; justify-self:center }
-  .preview .shot { max-width:min(100%, max(450px, 72svh)); margin-inline:auto }
-  .preview .shot.ad-poster { max-width:none }
-  .preview .shot.popup .image { aspect-ratio:auto; box-shadow:none }
-  .preview .shot.popup picture { width:min(100%,354px,42svh) }
-  .preview .shot.popup img { max-height:none }
-  .preview .shot.popup .image picture { border:1px solid var(--border); border-radius:14px; overflow:hidden }
-  .preview section { width:min(100%, max(450px, 72svh)); margin-inline:auto }
-  .preview #show-rolimons { width:100% }
+  .preview section { width:min(100%, max(410px, 61svh)); margin-inline:auto }
+  .preview #show-trade-bot { max-width:530px }
+  .preview #show-catalog { max-width:580px }
 }
 @media (min-width:901px) and (max-height:850px) {
   .chooser { padding-block:18px }
-  .preview section { width:min(100%, max(410px, calc((100svh - 325px) * 1.24))) }
+  .preview section { width:min(100%, max(390px, calc((100svh - 335px) * 1.08))) }
   .preview .actions { margin-top:10px }
   .preview .selection { margin-bottom:10px }
 }
@@ -147,7 +143,7 @@ figure { min-width:0 }
 .demo-controls button:hover,.command button:hover { background:var(--selected); color:var(--accent); border-color:var(--accent) }
 .demo .frame { min-width:0 }
 .demo .caption { min-height:3.1em }
-.demo:has(.popup) .image { aspect-ratio:320/385; align-items:start }
+.demo:has(.popup) .image { aspect-ratio:320/386; align-items:start }
 .demo:has(.popup) { width:min(100%,360px); margin:auto }
 @media (prefers-reduced-motion:reduce) {
   .play { display:none }
@@ -175,6 +171,10 @@ figure { min-width:0 }
   display:grid; grid-template-columns:minmax(0,1fr) 42%; align-items:center;
   gap:var(--space); padding-block:34px
 }
+.release-overview figure { width:100%; max-width:380px; justify-self:center }
+.release .editions { color:var(--muted); font-size:15px; margin:-8px 0 20px }
+.release .editions span { display:flex; flex-wrap:wrap; gap:0 20px }
+.release .editions a { padding-block:4px }
 .release h2 { font-size:clamp(34px,4.2vw,54px); letter-spacing:-.055em }
 .release .description { margin:14px 0 24px; font-size:18px; color:var(--muted); max-width:38ch }
 .architecture {
@@ -206,9 +206,6 @@ figure { min-width:0 }
 .release .actions { gap:4px 22px }
 .release .button { min-height:50px; font-size:16px }
 .package-meta { color:var(--muted); font-weight:630; font-size:14px; margin-top:12px }
-.release .shot { justify-self:center; width:100%; max-width:380px }
-.release .shot.ad-poster { max-width:284px }
-.release .shot.popup { max-width:270px }
 .release .caption { margin:8px 0 0; font-size:13px }
 .release details { border-top:1px solid var(--border); padding-bottom:0 }
 .release details[open] { padding-bottom:20px }
@@ -316,9 +313,9 @@ dialog {
 dialog::backdrop { background:rgb(0 0 0 / 76%) }
 .viewer-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 12px 8px 18px; font-size:14px }
 .viewer-bar strong { margin-right:auto }
-.canvas { max-width:94vw; max-height:calc(94dvh - 64px); overflow:auto; overscroll-behavior:contain; background:var(--bg) }
+.canvas { max-width:94vw; max-height:calc(94dvh - 92px); overflow:auto; overscroll-behavior:contain; background:var(--bg) }
 .canvas:focus-visible { outline-offset:-4px }
-.canvas img { display:block; height:auto; width:auto; max-width:100%; max-height:calc(94dvh - 64px); margin:auto }
+.canvas img { display:block; height:auto; width:auto; max-width:100%; max-height:calc(94dvh - 92px); margin:auto }
 dialog:has(#zoom[aria-pressed="true"]) .canvas img { max-width:none; max-height:none }
 @media(max-width:1150px) {
   .docs { grid-template-columns:218px minmax(0,1fr); gap:36px; max-width:980px }
@@ -349,8 +346,6 @@ dialog:has(#zoom[aria-pressed="true"]) .canvas img { max-width:none; max-height:
   .selection { margin-bottom:12px; gap:8px }
   .selection h2 { display:none }
   .selected-job { display:block; font-size:15px; font-weight:700 }
-  .preview .shot.popup img { max-height:100% }
-  .preview .shot.popup picture { width:min(100%,340px) }
   .product { max-width:680px }
   .step>div p { max-width:none }
   .docs { grid-template-columns:1fr; max-width:700px; gap:30px; padding-top:22px }
@@ -403,17 +398,14 @@ dialog:has(#zoom[aria-pressed="true"]) .canvas img { max-width:none; max-height:
   .release .actions { justify-content:space-between }
   .release .button { font-size:15px; min-height:46px }
   .release .package-meta { margin-top:9px; font-size:13px }
-  .release .shot { max-width:326px }
-  .release .shot.ad-poster,.release .shot.popup { max-width:238px }
   .release summary { font-size:15px; min-height:52px }
   .shortcuts>div { grid-template-columns:minmax(0,1fr) }
   .bar .button .icon { display:none }
-  .preview .image { aspect-ratio:auto }
   .demo .caption { min-height:4.65em }
-  .preview .shot.popup picture { width:min(100%,320px) }
   .image { border-radius:10px }
   footer nav { display:grid; grid-template-columns:auto auto; gap:0 26px }
-  .viewer-bar strong { display:none }
+  .viewer-bar strong:not(:has(.source-credit)) { display:none }
+  .viewer-bar .source-credit { font-size:12px }
   .viewer-bar { min-width:220px }
   .docs { gap:24px }
   article h1 { font-size:34px }
@@ -468,23 +460,18 @@ dialog:has(#zoom[aria-pressed="true"]) .canvas img { max-width:none; max-height:
   }
 }
 
-.product-overview {
-  display:grid; grid-template-columns:1fr 1fr; gap:clamp(42px,6vw,90px); align-items:center;
-  padding-bottom:var(--space)
+.product-features {
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px 32px;
+  margin:0; border-top:1px solid var(--border); padding-block:32px
 }
-.product-overview .intro { padding-bottom:0 }
-.product-features { margin:0 }
-.product-features>div { display:grid; grid-template-columns:9em 1fr; gap:16px; padding-block:16px }
-.product-features>div+div { border-top:1px solid var(--border) }
 .product-features dt { font-weight:800; letter-spacing:-.025em }
-.product-features dd { margin:0; color:var(--muted); text-wrap:pretty }
-@media(max-width:900px) {
-  .product-overview { grid-template-columns:1fr; gap:20px; padding-bottom:14px }
-  .product-features { border-top:1px solid var(--border) }
+.product-features dd { margin:8px 0 0; color:var(--muted); text-wrap:pretty }
+@media(max-width:1000px) {
+  .product-features { grid-template-columns:repeat(2,minmax(0,1fr)) }
 }
-@media(max-width:560px),(min-width:901px) and (max-width:1050px) {
-  .product-features>div { grid-template-columns:1fr; gap:3px; padding-block:12px }
-  .product-features dd { font-size:15px }
+@media(max-width:560px) {
+  .product-features { grid-template-columns:minmax(0,1fr); padding-block:22px }
+  .product-features dd { margin:3px 0 0; font-size:15px }
 }
 
 /* Feature pages and the extension directory. */

@@ -18,9 +18,18 @@ REPOSITORIES = {"trade-bot": "limdex-trades", "rolimons": "limdex-market", "cata
 # Only these policy destinations may leave the site alongside the project repositories.
 POLICY_LINKS = frozenset({
     "mailto:privacy@limdex.app",
+    "mailto:support@limdex.app",
+    "https://www.rolimons.com/catalog",
+    "https://www.rolimons.com/termsandprivacy",
+    "https://developer.chrome.com/docs/webstore/program-policies/user-data-faq",
+    "https://developer.chrome.com/docs/webstore/program-policies/limited-use",
     "https://en.help.roblox.com/hc/en-us/articles/115004647846-Roblox-Terms-of-Use",
+    "https://en.help.roblox.com/hc/en-us/articles/203313310-Trading-on-Roblox",
+    "https://en.help.roblox.com/hc/en-us/articles/56300668614548-Third-Party-Programs-and-Your-Roblox-Account",
     "https://about.roblox.com/community-standards",
     "https://adurite.com/terms-of-service",
+    "https://routility.io/",
+    "https://routility.io/terms",
     "https://www.cloudflare.com/privacypolicy/",
 })
 NOTICES = {"ATTRIBUTION.txt", "LICENSE.txt", "assets/OFL.txt"}
@@ -87,6 +96,8 @@ def validate_content():
         if (not re.fullmatch(r"[0-9a-f]{40}", release["commit"]) or
                 not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", release["version"])):
             raise ValueError("Invalid release revision or version")
+        if repo == "limdex-market" and not re.fullmatch(r"[0-9a-f]{40}", release.get("helper_commit", "")):
+            raise ValueError("Invalid Adurite Helper revision")
         if repo == "limdex-market" and not re.fullmatch(r"[0-9a-f]{64}", release["helper_sha256"]):
             raise ValueError("Invalid Adurite Helper digest")
         if repo == "limdex-catalog":
@@ -152,10 +163,11 @@ def page(name, title, description, body, *, docs=False, parent=None):
 <nav aria-label="Support and source"><a href="docs-privacy-policy.html">Privacy</a>
 <a href="docs-terms.html">Terms</a>
 <a href="docs-troubleshooting.html">Troubleshooting</a>
+<a href="mailto:support@limdex.app">Support</a>
 <a href="docs-source.html">Source &amp; builds</a>
 <a href="{GITHUB}limdex">GitHub {icon('out')}</a></nav></div></footer>
 <dialog id="viewer" aria-labelledby="view-label">
-<div class="viewer-bar"><strong id="view-label">Example data</strong>
+<div class="viewer-bar"><strong id="view-label">Product screenshot</strong>
 <button id="zoom" aria-pressed="false">Actual size</button>
 <button id="close" aria-label="Close screenshot" autofocus>{icon('close')}</button></div>
 <div class="canvas" tabindex="0" role="region" aria-label="Screenshot"></div>
@@ -166,6 +178,14 @@ def page(name, title, description, body, *, docs=False, parent=None):
         # page and preserve the install prefix on both HTTPS and file://.
         html = re.sub(r'((?:href|src|srcset|data-light-href)=")(?!#|https:|mailto:)', r'\g<1>../../', html)
     return html
+
+
+ITEM_DATA = frozenset({
+    "review", "owned-copies", "all-copies", "upgrade", "downgrade",
+    "ad-poster", "trade-alerts", "deals", "scraper",
+})
+CREDIT = ('<span class="source-credit"><a href="https://routility.io/">Data from RoUtility</a>'
+          ' · <time datetime="2026-12-19">19 Dec 2026</time> UTC</span>')
 
 
 def picture(stem, *, first=False, compact=False):
@@ -183,17 +203,26 @@ def picture(stem, *, first=False, compact=False):
     source += (f'<source media="(prefers-color-scheme: light)" data-light-media="all" '
                f'srcset="assets/{stem}-{crop}-light.webp">')
     caption = escape(data["caption"])
-    label = "Example data" if compact else "Example data · " + caption
+    label = caption
+    if stem == "filters":
+        label = "Custom Filters · 8 matches in the offline export"
+    elif stem == "scraper":
+        label = "Watch criteria · Adurite 18+"
+    elif stem == "review":
+        label = "Offline comparison · " + caption
+    elif stem == "ad-poster":
+        label = "Offline draft · " + caption
+    credit = CREDIT if stem in ITEM_DATA else ""
     priority = 'fetchpriority="high"' if first else 'loading="lazy"'
     return f"""<a class="shot {stem}" href="assets/{stem}.webp" data-light-href="assets/{stem}-light.webp"
-    aria-label="Enlarge example. {caption}">
+    aria-label="Enlarge screenshot. {label}" data-description="{caption}">
     <span class="image"><picture>{source}<img width="{w}" height="{h}" src="assets/{stem}-{crop}.webp"
-    alt="{caption}" {priority}></picture></span>
-    <span class="caption"><span>{label}</span>{icon("enlarge")}</span></a>"""
+    alt="" {priority}></picture></span>
+    <span class="caption"><span>{label}</span>{icon("enlarge")}</span></a>{credit}"""
 
 
-def still(stem, *, first=False):
-    return f'<figure>{picture(stem, first=first)}</figure>'
+def still(stem, *, first=False, compact=False):
+    return f'<figure>{picture(stem, first=first, compact=compact)}</figure>'
 
 
 def home():
@@ -221,8 +250,7 @@ def home():
 
 # Each frame is a separate capture of a completed action in the offline app.
 DEMOS = {
-    "owned-copies": ("all-copies", "owned-copies", "Exclude serial 42", "Restore serial 42"),
-    "prepared-matches": ("prepared-matches", "filtered-matches", "Search for one owner", "Clear the search"),
+    "owned-copies": ("all-copies", "owned-copies", "Exclude Pinstripe Fedora", "Restore Pinstripe Fedora"),
     "popup": ("popup", "comma-list", "Use commas", "Use new lines"),
 }
 
@@ -255,23 +283,23 @@ def example(slug):
     if slug == "ad-poster":
         return """<div class="rotation">
         <ol aria-label="Example drafts" aria-live="polite">
-          <li>Azure and Amber crystals for a Violet crystal</li>
-          <li>A Violet crystal for a Jade crystal</li>
+          <li>Silverthorn Antlers and Verdant Crown for Pinstripe Fedora</li>
+          <li>Pinstripe Fedora for Silverthorn Antlers and Verdant Crown</li>
         </ol>
         <button type="button" class="swap" hidden>Swap drafts</button></div>"""
     if slug == "adurite-deals":
         label, low, high, step, value = "Max rate per 1,000", 0.01, 10, 0.01, 3
-        amount, limit, result = "$3.00", "Maximum price $15.00", "$14 qualifies · UAID private"
+        amount, limit, result = "$3.00", "Maximum price $36.00", "Any UAID"
         controls += " public-only"
         option = """<label class="copy-filter" hidden>
           <input id="public-only" type="checkbox"> Public UAID only</label>"""
     elif slug == "trade-alerts":
         label, low, high, step, value = "Max extra value", 0, 100, 5, 50
-        amount, limit, result = "50%", "Up to 500 in extras", "This ad matches."
+        amount, limit, result = "50%", "Up to 4,000 in extras", "The request exceeds your limit."
     else:
-        label, low, high, step, value = "Second item value", 900, 1900, 50, 1500
-        amount, limit = "1,500", "Two items worth 2,700"
-        result = "You give 100 more in value." if slug == "upgrade-finder" else "You get 100 more in value."
+        label, low, high, step, value = "Second item target", 3000, 5000, 100, 4500
+        amount, limit = "4,500", "Two items worth 12,500"
+        result = "You give 500 more in value." if slug == "upgrade-finder" else "You get 500 more in value."
     return f"""<div class="calculation" data-example="{slug}">
       <div class="range-title"><label for="amount">{label}</label><strong>{amount}</strong></div>
       <input id="amount" type="range" min="{low}" max="{high}" step="{step}" value="{value}"
@@ -286,14 +314,13 @@ def feature_page(slug):
     key = f["product"]
     product = next(p["name"] for p in PRODUCTS if p["id"] == key)
     short = product.removeprefix("Limdex ")
-    platform = "Windows · 18+" if slug == "adurite-deals" else "Windows"
     notes = "".join(f"<div><dt>{escape(title)}</dt><dd>{inline(body)}</dd></div>"
                     for title, body in f["notes"])
     return page(slug, f'{f["title"]} · {product}', f["description"], f"""
     <div class="wrap feature-page">
     <div class="feature-lead">
       <div class="intro">
-        <p class="product-name"><a href="{key}.html">{icon(key)} {escape(product)}</a> <span>{platform}</span></p>
+        <p class="product-name"><a href="{key}.html">{icon(key)} {escape(product)}</a> <span>Windows</span></p>
         <h1>{escape(f["title"])}</h1><p>{inline(f["description"])}</p>
         <div class="actions">
           <a class="button" href="downloads.html#{key}">{icon("download")} Get {escape(short)}</a>
@@ -303,7 +330,7 @@ def feature_page(slug):
       {still(f["image"], first=True)}
     </div>
     <section class="worked-example"><div><h2>{escape(f["example"])}</h2>
-      <p>{escape(f["scenario"])}</p></div>{example(slug)}</section>
+      <p>{escape(f["scenario"])}</p>{CREDIT}</div>{example(slug)}</section>
     <dl class="workflow">{notes}</dl>
     <nav class="related" aria-label="Related features"><strong>More in {escape(short)}</strong>
       {feature_links(key, slug)}<a href="{key}.html">All {escape(short)} features</a></nav>
@@ -311,23 +338,25 @@ def feature_page(slug):
 
 
 def extensions():
-    return page("extensions", "Optional Chrome extensions",
-                "Filter Rolimon’s, highlight Adurite deals or reuse your Chrome sign-ins in Limdex.", f"""
+    return page("extensions", "Optional browser extensions",
+                "Compare the optional Chrome extensions, their permissions and how to remove them.", f"""
     <div class="wrap extension-hub">
       <div class="feature-lead">
-        <div class="intro"><h1>Chrome extensions</h1>
-          <p>Each extension is optional. Use Catalog on its own or connect it to Market.</p>
+        <div class="intro"><h1>Browser extensions</h1>
+          <p>Use Catalog on its own. On Windows, Market can also detect three optional Chrome extensions.</p>
           <div class="actions"><a class="text" href="docs.html#part-3">Check connections in Market {icon("arrow")}</a></div>
         </div>
         {still("connections", first=True)}
       </div>
       <section id="catalog" class="extension-choice">
-        <div><h2>Catalog</h2><p class="package-meta">Chrome · Works on its own</p></div>
-        <div><p>Filter the Rolimon’s catalog, check a player’s inventory and export matching item IDs.
-        The Windows helper sends your list to Adurite Deals (18+).</p>
-        <div class="actions"><a class="button" href="downloads.html#catalog">Get Catalog</a>
+        <div><h2>Catalog</h2><p class="package-meta">Desktop Chrome and Firefox</p></div>
+        <div><p>Filter Rolimon’s and export matching item IDs. Only the GitHub companion for Chrome
+        adds Deals, player filters and optional staging for Adurite Deals.
+        The Chrome and Firefox store editions are not listed yet.</p>
+        <p><a href="docs-catalog.html#part-6">Compare editions</a> · <a href="catalog-privacy.html">Store privacy</a></p>
+        <div class="actions"><a class="button" href="downloads.html#catalog">Get Chrome companion</a>
           <a class="text" href="docs-catalog.html#part-1">Install in Chrome</a>
-          <a class="text" href="docs-catalog.html#part-3">Connect to Market</a></div></div>
+          <a class="text" href="docs-catalog.html#part-3">Connect to Market (18+)</a></div></div>
       </section>
       <section id="adurite-helper" class="extension-choice">
         <div><h2>Adurite Helper</h2><p class="package-meta">Chrome with Market · <a href="docs-terms.html#part-1">18+</a></p></div>
@@ -338,14 +367,15 @@ def extensions():
       </section>
       <section id="credential-sync" class="extension-choice">
         <div><h2>Credential Sync</h2><p class="package-meta">Chrome with Trades and Market on Windows</p></div>
-        <div><p>Choose which Chrome sign-ins to share with your apps. Connecting alone leaves sync off.
-        The apps save session cookies in unencrypted files on your PC.</p>
-        <div class="actions"><a class="button" href="downloads.html#credential-sync">Get Credential Sync</a>
+        <div><p>Leave Credential Sync off. It can save session cookies in unencrypted files on your PC.
+        Never share your Roblox cookies.</p>
+        <div class="actions"><a class="button" href="downloads.html#credential-sync">Check sync risks</a>
           <a class="text" href="docs-privacy.html#part-2">Review permissions</a></div></div>
       </section>
       <div class="support-links"><a href="docs-privacy.html#part-1">What extensions share</a>
       <a href="docs-privacy.html#part-4">Remove an extension</a>
-      <a href="docs-troubleshooting.html">Troubleshooting</a></div>
+      <a href="docs-troubleshooting.html">Troubleshooting</a>
+      <a href="mailto:support@limdex.app">Support</a></div>
     </div>""")
 
 
@@ -360,21 +390,25 @@ def product(p):
         features += f'<div><dt>{title}</dt><dd>{escape(benefit)}</dd></div>'
     addon = {"trade-bot": "credential-sync", "rolimons": "adurite-helper"}.get(key)
     more = (f'<a class="text" href="extensions.html#{addon}">Optional extensions</a>'
-            if addon else "")
+            if addon else '<a class="text" href="docs-catalog.html#part-6">Compare editions</a>')
     articles = []
-    # Let the browser select the themed crop before fetching step images.
-    # Only the active home preview needs to load ahead of layout.
+    # Preserve links to the original first walkthrough steps.
+    anchor = {"trade-bot": "review", "rolimons": "deals", "catalog": "filters"}[key]
     for stem, heading, description in p["shots"]:
-        media = demo(stem) if stem in DEMOS else still("scraper" if stem == "deals" else stem)
+        # Retain the original deep link while showing item selection before Prepare.
+        capture = "upgrade" if stem == "prepared-matches" else stem
+        media = demo(capture) if capture in DEMOS else still(capture)
         articles.append(f"""<section class="step" id="{stem}"><div>
         <h2>{escape(heading)}</h2><p>{inline(description)}</p></div>{media}</section>""")
+    media_id = ' id="ad-poster"' if key == "rolimons" else ""
     return page(key, name, p["summary"], f"""
-    <div class="wrap product"><div class="product-overview"><div class="intro">
+    <div class="wrap product"><div class="feature-lead" id="{anchor}"><div class="intro"{media_id}>
     <p class="product-name">{icon(key)} {escape(name)} <span>{escape(p['platform'])}</span></p>
     <h1>{escape(p['headline'])}</h1><p>{inline(p['summary'])}</p>
-    <div class="actions"><a class="button" href="downloads.html#{key}">{"Get Catalog" if key == "catalog" else "Build and install"}</a>
+    <div class="actions"><a class="button" href="downloads.html#{key}">{"Get Chrome companion" if key == "catalog" else "Get " + name.removeprefix("Limdex ")}</a>
     <a class="text" href="docs-{key}.html">Read the guide {icon('arrow')}</a>{more}</div></div>
-    <dl class="product-features">{features}</dl></div>
+    {still(p["feature"], first=True)}</div>
+    <dl class="product-features">{features}</dl>
     {''.join(articles)}</div>""")
 
 
@@ -384,17 +418,24 @@ def architecture(group):
     <label><input type="radio" name="{group}" value="x64" checked>64-bit (x64)</label>
     <label><input type="radio" name="{group}" value="x86">32-bit (x86)</label>
     </fieldset>
-    <noscript><p>For 32-bit builds, replace <code>x64</code> with <code>x86</code> in the commands.</p></noscript>"""
+    <noscript><p>Use only the commands for your build. Unmarked steps apply to both.</p></noscript>"""
 
 
 def command(value, x86=None, *, scrollable=False):
     variant = f' data-x86="{escape(x86)}"' if x86 else ""
     region = ' tabindex="0" role="region" aria-label="PowerShell build commands"' if scrollable else ""
-    return f"""<div class="command"><pre{region}><code translate="no"{variant}>{escape(value)}</code></pre>
-    <button class="copy" aria-live="polite">Copy</button></div>"""
+    # Keep both complete variants readable without scripting. In particular,
+    # Market needs an extra build step for x86 before installing the lockfile.
+    fallback = ""
+    if x86:
+        fallback = (f'<noscript><p><strong>32-bit (x86)</strong></p>'
+                    f'<div class="command"><pre{region}><code translate="no">{escape(x86)}</code></pre></div></noscript>')
+    label = '<noscript><p><strong>64-bit (x64)</strong></p></noscript>' if x86 else ""
+    return f"""{label}<div class="command"><pre{region}><code translate="no"{variant}>{escape(value)}</code></pre>
+    <button class="copy" aria-live="polite">Copy</button></div>{fallback}"""
 
 
-def verified_extension(path, label, revision, digest):
+def verified_extension(path, label, revision, digest, expected_version=None):
     """Keep the download, its embedded revision and the linked source in sync."""
     package = path.read_bytes()
     if hashlib.sha256(package).hexdigest() != digest:
@@ -412,6 +453,8 @@ def verified_extension(path, label, revision, digest):
         raise ValueError(f"{label} ZIP does not match the linked source revision")
     if not isinstance(manifest, dict) or not meta.get("version") or meta["version"] != manifest.get("version"):
         raise ValueError(f"{label} ZIP version differs from its manifest")
+    if expected_version and meta["version"] != expected_version:
+        raise ValueError(f"{label} ZIP version differs from Downloads")
     return package
 
 
@@ -421,7 +464,7 @@ def catalog_package(path):
     record = RELEASES["limdex-catalog"]
     if path.name != record["filename"] or path.name != "rolimons-extension.zip":
         raise ValueError("Select the reviewed Catalog ZIP")
-    return verified_extension(path, "Catalog", record["commit"], record["sha256"])
+    return verified_extension(path, "Catalog", record["commit"], record["sha256"], record["version"])
 
 
 def shortcut_list(product):
@@ -439,7 +482,7 @@ def shortcut_list(product):
 
 def optional_extensions(helper):
     trades = RELEASES["limdex-trades"]["commit"]
-    market = RELEASES["limdex-market"]["commit"]
+    market = RELEASES["limdex-market"]["helper_commit"]
     sync_url = f"{GITHUB}limdex-trades/tree/{trades}/extension"
     helper_url = f"{GITHUB}limdex-market/tree/{market}/adurite-extension"
     download = ""
@@ -457,9 +500,9 @@ def optional_extensions(helper):
     <a class="text" href="docs.html#part-3">Check connections in Market</a></div>
     <div class="helper">
       <div><h3>Catalog</h3><p class="package-meta">Works on its own</p></div>
-      <div><p>Filter items on Rolimon’s and copy their IDs. On Windows, send the list to Adurite Deals (18+).</p>
+      <div><p>The Chrome companion exports IDs and can send a list to Adurite Deals on Windows.</p>
       <div class="actions"><a class="text" href="#catalog">Get Catalog {icon("arrow")}</a>
-      <a class="text" href="docs-catalog.html#part-3">Connect to Market</a></div></div>
+      <a class="text" href="docs-catalog.html#part-3">Connect to Market (18+)</a></div></div>
     </div>
     <div id="adurite-helper" class="helper">
       <div><h3>Adurite Helper</h3><p class="package-meta">For Market · <a href="docs-terms.html#part-1">18+</a></p></div>
@@ -469,7 +512,7 @@ def optional_extensions(helper):
     </div>
     <div id="credential-sync" class="helper">
       <div><h3>Credential Sync</h3><p class="package-meta">For Trades and Market</p></div>
-      <div><p>Optional and off by default. Windows ZIPs exclude this extension. It can save unencrypted cookies in multiple app folders.</p>
+      <div><p>Leave sync off. This separate extension can save unencrypted cookies in multiple app folders. Never share your Roblox cookies.</p>
       <div class="actions"><a class="text" href="docs-privacy.html#part-2">Review permissions</a>
       <a class="text" href="{sync_url}">Extension source {icon("out")}</a></div></div>
     </div></section>"""
@@ -515,13 +558,17 @@ def downloads(package=None, helper=None):
         short = name.removeprefix("Limdex ")
         is_catalog = key == "catalog"
         packaged = is_catalog and package is not None
-        selector = "" if is_catalog else architecture(key + "-architecture")
+        selector = ""
+        if not is_catalog:
+            selector = (architecture(key + "-architecture")
+                        + '<p class="editions" data-x86-only>We tested x86 on 64-bit Windows (AMD64). '
+                          '32-bit Windows and Windows on ARM remain unverified.</p>')
         tabs.append(f'<a id="get-{key}" role="tab" aria-controls="{key}" href="#{key}">{icon(key)}{short}</a>')
         source = f'{GITHUB}{p["repo"]}/tree/{r["commit"]}'
         build_steps = ""
         if is_catalog:
             setup = "docs-catalog.html"
-            requirements = "Install in Chrome"
+            requirements = "Install the companion in Chrome"
             instructions = ('Extract the verified ZIP. In <code>chrome://extensions</code>, enable '
                             '<code>Developer mode</code> and choose <code>Load unpacked</code>. '
                             'Select the folder containing <code>manifest.json</code> and reload the catalog.')
@@ -531,36 +578,41 @@ def downloads(package=None, helper=None):
             requirements = "System requirements and setup"
             build_steps = (
                 '<p>Use 64-bit Windows with Git and 64-bit Python 3.12. Open PowerShell in a new, empty folder. '
-                f'This builds {name} for <strong data-x86="x86">x64</strong> from the listed revision.</p>'
+                f'Run one script to build {name} from the listed revision.</p>'
                 '<div class="build-script">'
                 + command(windows_build(p["repo"], "x64"), windows_build(p["repo"], "x86"), scrollable=True)
                 + '</div><p>Open the <code>build\\release</code> folder printed in PowerShell. '
                 'Verify it below before extracting. <a href="docs-source.html#part-4">Build guide</a></p>')
             instructions = ('To run the app, install WebView2 Evergreen and '
-                            '<span data-x86="Microsoft Visual C++ v14 x86">Microsoft Visual C++ v14 x64</span>. '
+                            '<span data-x86="Microsoft Visual C++ v14 x86">Microsoft Visual C++ v14 x64</span>'
+                            '<noscript> for 64-bit builds or Microsoft Visual C++ v14 x86 for 32-bit builds</noscript>. '
                             f'Extract the whole ZIP into <code>{r["folder"]}\\dist</code>. '
                             f'Open <code>{r["executable"]}</code> with <code>_internal</code> beside it. '
                             'The ZIP includes Python.')
             availability = "Source build"
         if packaged:
-            action = f'<a class="button" download href="downloads/{r["filename"]}">{icon("download")} Download Catalog ZIP</a>'
+            action = f'<a class="button" download href="downloads/{r["filename"]}">{icon("download")} Download Chrome companion</a>'
             check = f'<p>Expected SHA-256</p><code class="digest">{r["sha256"]}</code>'
         else:
             platform = "Chrome" if is_catalog else "Windows"
-            target = 'href="docs-source.html#part-3"' if is_catalog else 'href="docs-source.html" data-build'
+            target = 'href="docs-source.html#part-3"' if is_catalog else 'href="docs-source.html#part-4" data-build'
             action = f'<a class="button" {target}>Build for {platform} {icon("arrow")}</a>'
             variant = f' data-x86="{r["filename_x86"]}.sha256"' if not is_catalog else ""
-            check = f'<p data-zip-check>For local builds, compare all 64 characters with <code translate="no"{variant}>{r["filename"]}.sha256</code> from the same build.</p>'
+            other = "" if is_catalog else f'<noscript> or <code translate="no">{r["filename_x86"]}.sha256</code> for x86</noscript>'
+            check = f'<p data-zip-check>For local builds, compare all 64 characters with <code translate="no"{variant}>{r["filename"]}.sha256</code>{other} from the same build.</p>'
         label = "Verify this ZIP" if packaged else "Verify your build"
         checksum = '(Get-FileHash -Algorithm SHA256 .\\{}).Hash'
         verify = command(checksum.format(r["filename"]), None if is_catalog else checksum.format(r["filename_x86"]))
+        edition = ("""<p class="editions">Chrome and Firefox store editions are not listed yet.
+          <span><a href="docs-catalog.html#part-6">Compare editions</a><a href="catalog-privacy.html">Store privacy</a></span></p>"""
+                   if is_catalog else "")
         rows.append(f"""<section id="{key}" class="release" aria-labelledby="get-{key}" data-revision="{r['commit']}">
         <div class="release-overview">
           <div><h2>{name}</h2><p class="description">{escape(p['download'])}</p>
-          {selector}
+          {selector}{edition}
           <div class="actions">{action}<a class="text" href="{setup}">Setup guide</a></div>
           <p class="package-meta"><span data-release-info>{escape(p['platform'])} · v{r['version']} · {availability}</span> · <a href="docs-terms.html#part-1">Terms (13+)</a></p></div>
-          {picture(p["feature"], compact=True)}
+          {still(p["feature"], compact=True)}
         </div>
         <details><summary><span data-requirements>{requirements}</span> {icon('down')}</summary>
         {build_steps}
@@ -661,6 +713,8 @@ def render(section):
 
 
 def document(guide):
+    if guide["id"] == "catalog-privacy":
+        return "catalog-privacy.html"
     return "docs" + ("" if guide["id"] == "start" else "-" + guide["id"]) + ".html"
 
 
@@ -733,6 +787,14 @@ def asset_path(name):
     return path
 
 
+def copy_static(source, destination):
+    # Windows checkouts may use CRLF. Preserve all other bytes, including final whitespace.
+    if source.name in {"LICENSE", "OFL.txt", "mark.svg", "palette.css"}:
+        destination.write_bytes(source.read_bytes().replace(b"\r\n", b"\n"))
+    else:
+        shutil.copyfile(source, destination)
+
+
 def build(catalog_zip=None, adurite_zip=None):
     validate_content()
     package = catalog_package(catalog_zip)
@@ -741,7 +803,7 @@ def build(catalog_zip=None, adurite_zip=None):
         if adurite_zip.name != "adurite-helper.zip":
             raise ValueError("Select the reviewed Adurite Helper ZIP")
         record = RELEASES["limdex-market"]
-        helper = verified_extension(adurite_zip, "Adurite Helper", record["commit"], record["helper_sha256"])
+        helper = verified_extension(adurite_zip, "Adurite Helper", record["helper_commit"], record["helper_sha256"])
     files = {"index.html": home(), "downloads.html": downloads(package, helper), "_headers": HEADERS, **docs()}
     files["extensions.html"] = extensions()
     notice = ROOT.parent / "docs" / "attribution.md"
@@ -769,9 +831,9 @@ def build(catalog_zip=None, adurite_zip=None):
                 folder = stage / "downloads"
                 folder.mkdir(exist_ok=True)
                 (folder / filename).write_bytes(data)
-        shutil.copyfile(ROOT.parent / "LICENSE", stage / "LICENSE.txt")
+        copy_static(ROOT.parent / "LICENSE", stage / "LICENSE.txt")
         for asset in sorted(assets):
-            shutil.copyfile(asset_path(asset), stage / "assets" / asset)
+            copy_static(asset_path(asset), stage / "assets" / asset)
         for name, content in files.items():
             (stage / name).parent.mkdir(parents=True, exist_ok=True)
             (stage / name).write_text(content.strip() + "\n", encoding="utf8", newline="\n")

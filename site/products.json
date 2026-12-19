@@ -4,21 +4,20 @@
     "name": "Limdex Trades",
     "repo": "limdex-trades",
     "platform": "Windows",
-    "job": "Compare offers and find owners",
+    "job": "Compare both sides of a trade",
     "download": "Find trades for your limiteds and choose which copies to keep.",
-    "headline": "Find trades for your limiteds",
-    "summary": "Compare what you’d give and get. See who owns the items you want before you send an offer.",
+    "headline": "Compare offers for your limiteds",
+    "summary": "Find upgrades and downgrades, then check who overpays. Review proposals before you send anything. Only look up owners with provider permission.",
     "features": [
       ["Downgrade", "Find several smaller items for one of yours."],
       ["Upgrade", "Trade several items for one worth more."],
       ["Review", "Edit either side and see who’s overpaying."],
       ["Send", "Filter recipients and set an offer limit."]
     ],
-    "feature": "owned-copies",
+    "feature": "review",
     "shots": [
-      ["review", "Compare both sides", "Switch price sources to see how the overpay changes. `Next` queues every proposal, including those hidden by a search."],
-      ["owned-copies", "Keep a favorite copy", "Exclude serial 42 for this session. You can still trade your other copies. Changing the selection clears prepared matches."],
-      ["prepared-matches", "Find matching owners", "Choose `Prepare` to see who owns the items you want. It sends no trades. `Start send` authorizes real offers, even while the search is running."]
+      ["owned-copies", "Keep a favorite copy", "Select Pinstripe Fedora to exclude it from sending for this session. Changing the selection clears prepared matches."],
+      ["prepared-matches", "Check your options before preparing", "Review the items available for upgrades. Then [check matching owners](docs-trade-bot.html#part-4) with `Prepare` only if you have provider permission. `Start send` can authorize real offers."]
     ]
   },
   {
@@ -26,43 +25,41 @@
     "name": "Limdex Market",
     "repo": "limdex-market",
     "platform": "Windows",
-    "job": "Plan ads and track Adurite prices (18+)",
-    "download": "Post trade ads, get alerts and track Adurite prices (18+).",
-    "headline": "Track Adurite prices for free",
-    "summary": "Set a rate and get a Discord alert when a listing matches. Adurite is for ages 18+. No extension required.",
+    "job": "Plan ads and check Adurite prices (18+)",
+    "download": "Draft ads, review alerts and check Adurite prices (18+).",
+    "headline": "Preview both sides of your ad",
+    "summary": "Plan separate ads for RoUtility and Rolimon’s. Compare your offer and request before posting. Keep the poster stopped unless you have permission to automate both lists.",
     "features": [
-      ["Ad Poster", "Rotate ads on Rolimon’s and RoUtility."],
+      ["Ad Poster", "Preview drafts for Rolimon’s and RoUtility."],
       ["Trade Alerts", "Get alerts when someone wants your item or offers one you want."],
       ["Adurite Deals", "The free listing scraper finds the lowest price that fits your filters."],
-      ["Discord Sender", "Post to selected channels at intervals you set."]
+      ["Discord Sender", "Leave this off. Discord prohibits automating normal user accounts."]
     ],
     "feature": "ad-poster",
     "shots": [
-      ["deals", "Set your price per 1,000", "At $3 per 1,000, you’d pay up to $15 for an item worth 5,000. Try the [public UAID filter](market/adurite-deals/index.html) or [set up Discord alerts](docs-rolimons.html#part-6)."],
-      ["ad-poster", "Run different ads on each site", "Set the order and timing of ads on Rolimon’s and RoUtility. `Start poster` can publish both lists."],
-      ["trade-alerts", "Skip ads that ask for too much", "If your item is worth 1,000, setting `Max extra value` to 50% hides requests for more than 500 in extras."]
+      ["scraper", "Check Adurite prices (18+)", "Set a rate per 1,000 and get alerts for matching listings on Discord. No extension required. Follow provider rules. Roblox prohibits off-platform trades."],
+      ["trade-alerts", "Skip ads that ask for too much", "For Silverthorn Antlers at 8,000, setting `Max extra value` to 50% hides requests for more than 4,000 in extras."]
     ]
   },
   {
     "id": "catalog",
     "name": "Limdex Catalog",
     "repo": "limdex-catalog",
-    "platform": "Chrome",
+    "platform": "Desktop Chrome",
     "job": "Filter Rolimon’s and export item IDs",
-    "download": "Filter Rolimon’s listings and copy or download the matching item IDs.",
+    "download": "The GitHub companion filters Rolimon’s, exports IDs and optionally connects to Market.",
     "headline": "Filter the Rolimon’s catalog",
-    "summary": "Save a search and reuse it on deals and player profiles. No desktop app required.",
+    "summary": "Find items by price, copies, sellers and owners. Copy or download the matching IDs without a desktop app. Chrome and Firefox store editions are not listed yet.",
     "features": [
       ["Custom Filters", "Set a minimum seller count or a maximum upmark."],
       ["Drop Detection", "Hide items priced below a value tier."],
-      ["Deals", "Show listings that match your filters or IDs."],
-      ["Catalog Limiteds", "Check a player’s inventory against your list."]
+      ["Deals", "The Chrome companion filters listings by setup or ID."],
+      ["Catalog Limiteds", "The companion checks a player’s inventory against your list."]
     ],
-    "feature": "popup",
+    "feature": "filters",
     "shots": [
-      ["filters", "Skip overpriced listings", "At 15% maximum upmark, an item worth 1,000 only appears if its lowest price is 1,150 or less."],
-      ["popup", "Save your list", "Copy the matching IDs, download a text file or [send the list to Market](docs-catalog.html#part-3) to track Adurite prices on Windows (18+)."],
-      ["drop-settings", "Filter out price drops", "Catalog checks the lowest price and recent average price against the next lower value tier. Set a tolerance for each range."]
+      ["popup", "Export the matches", "Choose a separator and use `Copy` or `Download`. Only the GitHub companion shows `Stage` to [send items to Market](docs-catalog.html#part-3) on Windows (18+)."],
+      ["drop-settings", "Filter out price drops", "Catalog checks the lowest price and recent average price against the next lower value tier. Set a tolerance for each range and choose items to keep."]
     ]
   }
 ]
