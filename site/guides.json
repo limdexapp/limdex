@@ -264,8 +264,9 @@
       {
         "title": "Discord Sender",
         "paragraphs": [
-          "Save a reusable message with its channel and attachments. Enter a `Setup name` and choose `Save`. Select a saved setup and choose `Load` to edit it.",
-          "Use [Discord alerts](docs-rolimons.html#part-6) for automatic updates via webhook. Discord doesn’t allow automated posts from personal accounts."
+          "Choose a channel, write your message and attach any files. Select `Send once` to post immediately.",
+          "To repeat the message, set the `Interval` in minutes and choose `Start sending`. Use `Auto-stop` to limit the number of posts.",
+          "Enter a `Setup name` and choose `Save` to reuse the channel, message, files and schedule."
         ]
       }
     ]
