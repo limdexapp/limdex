@@ -33,7 +33,7 @@
       ["Ad Poster", "Save drafts and choose the order they run in."],
       ["Trade Alerts", "Match offers and requests by item and value."],
       ["Adurite Deals", "The free listing scraper finds the lowest price that fits your filters."],
-      ["Discord Sender", "Send a message and files once or on a schedule in a connected channel."]
+      ["Discord Sender", "Save a message, attachments and channel as a reusable setup."]
     ],
     "feature": "ad-poster",
     "shots": [

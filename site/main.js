@@ -331,7 +331,7 @@ if (search) {
     "docs-trade-bot.html#part-7": "discord setup webhook bot channel notifications alerts",
     "docs-rolimons.html#part-1": "ad poster",
     "docs-rolimons.html#part-6": "discord setup webhook bot token channel notifications",
-    "docs-rolimons.html#part-7": "discord sender send once start sending schedule interval attachments saved setups webhook",
+    "docs-rolimons.html#part-7": "discord sender message attachments saved setups",
     "docs-catalog.html#part-1": "install extension chrome setup custom filters sellers",
     "docs-catalog.html#part-2": "export copy download ids",
     "docs-catalog.html#part-6": "firefox chrome companion store compare editions availability",

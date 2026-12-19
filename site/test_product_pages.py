@@ -21,7 +21,7 @@ class ProductPages(unittest.TestCase):
                         self.assertRegex(html, f'<dt><a href="[^"]+/index.html">{re.escape(label)} <svg.*?</svg></a></dt><dd>[^<]+</dd>')
                     elif label == "Discord Sender":
                         self.assertIn('<dt><a href="docs-rolimons.html#part-7">Discord Sender ', html)
-                        self.assertIn("once or on a schedule", html)
+                        self.assertIn("reusable setup", html)
                     else:
                         self.assertRegex(html, f"<dt>{re.escape(label)}</dt><dd>[^<]+</dd>")
 
@@ -36,8 +36,7 @@ class ProductPages(unittest.TestCase):
         alerts, sender = guide.split('id="part-7"')
         self.assertIn("Channel assignments", alerts)
         self.assertIn("Setup name", sender)
-        for text in ("webhook", "Send once", "Start sending", "Stop", "Add files"):
-            self.assertIn(text, sender)
+        self.assertIn("webhook", sender)
 
     def test_desktop_extensions_are_optional(self):
         pages = {p["id"]: build.product(p) for p in build.PRODUCTS}
