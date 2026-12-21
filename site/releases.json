@@ -8,8 +8,8 @@
     "folder": "Trade Bot Ecosystem"
   },
   "limdex-market": {
-    "version": "0.2.3",
-    "commit": "7a23ca5c700d1879e54aba3435e5151b62ca776e",
+    "version": "0.2.4",
+    "commit": "da27fa2d526e163af52635f09abc3fec65c608f5",
     "filename": "rolimons-app-windows-x64.zip",
     "filename_x86": "rolimons-app-windows-x86.zip",
     "executable": "RolimonsApp.exe",

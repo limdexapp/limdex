@@ -602,7 +602,8 @@ if (tabs.length) {
       show(selected || (location.hash === "#adurite-helper" ? select("#get-rolimons") : tabs[0]));
       return;
     }
-    show(tabs.find(tab => fragment(tab) === location.hash || "#" + tab.id === location.hash) || tabs[0]);
+    const hash = location.hash === "#market" ? "#rolimons" : location.hash;
+    show(tabs.find(tab => fragment(tab) === hash || "#" + tab.id === hash) || tabs[0]);
   }
   function navigate(url, tab, shortcut, shortcutKey, helperState = helpers.open) {
     const target = architectureFromURL();
