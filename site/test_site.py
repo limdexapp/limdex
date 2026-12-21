@@ -353,7 +353,9 @@ class SiteTests(unittest.TestCase):
             self.assertIn('data-revision="' + build.RELEASES[repo]["commit"] + '"', row)
             self.assertIn("data-requirements", row)
             self.assertIn("data-build", row)
-            self.assertIn('data-windows-revision="' + build.RELEASES[repo]["windows_commit"] + '"', row)
+            release = build.RELEASES[repo]
+            expected_revision = release.get("windows_commit", release["commit"])
+            self.assertIn('data-windows-revision="' + expected_revision + '"', row)
             self.assertIn("data-zip-check", row)
             self.assertIn("Show Windows build steps", row)
             self.assertIn(f'href="#build-{key}" data-build', row)
