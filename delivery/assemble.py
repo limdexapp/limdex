@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
+import time
 from tempfile import TemporaryDirectory
 from zipfile import BadZipFile
 
@@ -64,7 +65,15 @@ def assemble(review, out, settings, catalog_zip=None, adurite_zip=None, windows_
         (worker / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n",
                                               encoding="utf8", newline="\n")
         (stage / "manifest.json").unlink()
-        stage.rename(parent / out.name)
+        # On Windows the scanner can briefly hold a newly compiled EXE open.
+        for attempt in range(31):
+            try:
+                stage.rename(parent / out.name)
+                break
+            except PermissionError:
+                if os.name != "nt" or attempt == 30 or os.path.lexists(out):
+                    raise
+                time.sleep(0.5)
 
 
 if __name__ == "__main__":

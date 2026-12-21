@@ -178,7 +178,14 @@ internal static class Setup
             report("Verifying and unpacking " + Product + "...");
             Extract(Path.Combine(product, "dist"), Package.Digest);
             Prerequisites(present, i => run(i, temp), report);
-            Directory.Move(product, target);
+            // A virus scanner can temporarily hold an extracted file open.
+            for (int attempt = 0; ; attempt++) {
+                try { Directory.Move(product, target); break; }
+                catch (UnauthorizedAccessException) {
+                    if (attempt == 20 || Directory.Exists(target)) throw;
+                    System.Threading.Thread.Sleep(500);
+                }
+            }
             return Path.Combine(target, "dist", App);
         } finally {
             try { Directory.Delete(temp, true); }
