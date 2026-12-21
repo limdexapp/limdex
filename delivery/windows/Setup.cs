@@ -194,6 +194,17 @@ internal static class Setup
         }
     }
 
+#if MARKET
+    static bool EnableCatalog(string app, bool firefox)
+    {
+        var info = new ProcessStartInfo(app, firefox ? "--register-catalog-firefox" : "--register-catalog") {
+            WorkingDirectory = Path.GetDirectoryName(app), UseShellExecute = false, CreateNoWindow = true
+        };
+        using (var child = Process.Start(info))
+            return child != null && child.WaitForExit(30000) && child.ExitCode == 0;
+    }
+#endif
+
     internal static void Shortcut(string programs, string path)
     {
         string name = Path.Combine(programs, Product + ".lnk");
@@ -224,6 +235,15 @@ internal static class Setup
             ") and adds a Start menu shortcut.\n\n" + Path.Combine(root, Folder, "dist") };
         var button = new Button { Text = "Install", Bounds = new Rectangle(340, 212, 132, 36), UseVisualStyleBackColor = true };
         form.Controls.AddRange(new Control[] { heading, status, button });
+#if MARKET
+        form.ClientSize = new Size(500, 330);
+        button.Top += 62;
+        var catalog = new CheckBox { Text = "Connect Limdex Catalog for Chrome",
+            Checked = false, Bounds = new Rectangle(22, 200, 466, 28) };
+        var firefox = new CheckBox { Text = "Connect Limdex Catalog for Firefox",
+            Checked = false, Bounds = new Rectangle(22, 231, 466, 28) };
+        form.Controls.AddRange(new Control[] { catalog, firefox });
+#endif
         bool busy = false;
         string app = null;
         form.FormClosing += (sender, e) => { if (e.CloseReason == CloseReason.UserClosing) e.Cancel = busy; };
@@ -235,17 +255,42 @@ internal static class Setup
                     return;
                 }
                 busy = true;
+#if MARKET
+                bool connect = catalog.Checked, connectFirefox = firefox.Checked;
+                catalog.Enabled = firefox.Enabled = false;
+#endif
                 button.Enabled = false;
                 app = await Task.Run(() => Install(root, Installed, InstallRuntime,
                     text => form.Invoke(new Action(() => status.Text = text))));
                 status.Text = "Installed successfully.\n\n" + app;
+#if MARKET
+                if (connect || connectFirefox) {
+                    bool ready;
+                    try {
+                        ready = await Task.Run(() => {
+                            bool chromeOk = !connect || EnableCatalog(app, false);
+                            bool firefoxOk = !connectFirefox || EnableCatalog(app, true);
+                            return chromeOk && firefoxOk;
+                        });
+                    }
+                    catch (Exception) { ready = false; }
+                    status.Text += ready ? "\n\nOpen Catalog settings and choose Connect to Market."
+                        : "\n\nEnable Catalog later in Market under Settings > Extensions.";
+                }
+#endif
                 button.Text = "Open app";
                 try { Shortcut(Environment.GetFolderPath(Environment.SpecialFolder.Programs), app); }
                 catch (Exception) { status.Text = "Installed without a Start menu shortcut. Open the app here:\n\n" + app; }
             } catch (Exception e) {
                 status.Text = e.Message;
                 button.Text = app == null ? "Try again" : "Open app";
-            } finally { busy = false; button.Enabled = true; }
+            } finally {
+#if MARKET
+                catalog.Enabled = firefox.Enabled = app == null;
+#endif
+                busy = false;
+                button.Enabled = true;
+            }
         };
         Application.Run(form);
     }

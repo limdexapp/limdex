@@ -142,7 +142,7 @@ class GuideTests(unittest.TestCase):
         companion = guide.split('id="part-2"')[0]
         editions = guide.split('id="part-6"')[1]
         notice = self.pages["catalog-privacy.html"]
-        for feature in ("1.3.1", "1.4.0", "nativeMessaging", "Send to Market", "Disconnect Market"):
+        for feature in ("1.3.1", "1.4.0", "Firefox needs Market 0.2.5", "website content and website activity", "nativeMessaging", "Send to Market", "Disconnect Market"):
             self.assertIn(feature, notice)
         for label in ("Allow filtering", "Not now", "Turn off"):
             self.assertNotIn(label, companion)
