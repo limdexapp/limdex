@@ -9,7 +9,7 @@
   },
   "limdex-market": {
     "version": "0.2.5",
-    "commit": "8265e66e40470df0a5257bb4c5b12f4869a720cc",
+    "commit": "020ca0da5c6ce6aa2180341f6435c72f34eb5d8c",
     "filename": "rolimons-app-windows-x64.zip",
     "filename_x86": "rolimons-app-windows-x86.zip",
     "executable": "RolimonsApp.exe",
