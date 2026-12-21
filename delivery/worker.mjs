@@ -17,7 +17,7 @@ function reviewCookie(request) {
   return /^[0-9a-f]{32}$/.test(value) ? value : null;
 }
 
-const keyPattern = /^\/windows\/((market|trades)-(x64|x86))(\/notices)?$/;
+const keyPattern = /^\/windows\/((market|trades)-(x64|x86))(\/notices|\/setup)?$/;
 const hashPattern = /^[a-f0-9]{64}$/;
 const unavailable = () => problem(503, "Download unavailable", "Try again later or build from source on the Downloads page.");
 
@@ -99,9 +99,9 @@ async function record(db, key, build, consent) {
   return result.success && result.meta.changes === 1;
 }
 
-async function object(bucket, hash, size) {
+async function object(bucket, hash, size, suffix = ".zip") {
   if (!hashPattern.test(hash) || !Number.isSafeInteger(size) || size <= 0 || size > 100 * 1024 * 1024) return null;
-  const name = hash + ".zip";
+  const name = hash + suffix;
   const file = await bucket.get(name);
   if (!file) return null;
   if (file.size !== size) {
@@ -134,7 +134,7 @@ async function termsMatch(env, build) {
 
 function download(stream, name) {
   return new Response(stream, {headers: {
-    ...headers("application/zip"),
+    ...headers(name.endsWith(".exe") ? "application/octet-stream" : "application/zip"),
     "Content-Disposition": 'attachment; filename="' + name + '"',
   }});
 }
@@ -143,14 +143,24 @@ async function windows(request, env, url, manifest) {
   const route = keyPattern.exec(url.pathname);
   if (!route || url.search || !configured(env, url))
     return problem(404, "Download unavailable", "Choose a Windows app on the Downloads page.");
-  const [, key, app, arch, notices] = route;
-  const build = manifest.builds[key];
+  const [, key, app, arch, variant] = route;
+  const notices = variant === "/notices";
+  const setup = variant === "/setup";
+  let build = manifest.builds[key];
   const prefix = app === "market" ? "rolimons-app" : "trade-bot-ecosystem";
   if (manifest.schema !== 1 || build.arch !== arch ||
       build.filename !== prefix + "-windows-" + arch + ".zip" ||
       !hashPattern.test(build.sha256) || !hashPattern.test(build.noticesSha256) ||
       !hashPattern.test(build.siteTermsSha256)) return unavailable();
-  const review = "/windows/" + key;
+  if (setup) {
+    const installer = build.setup;
+    if (!installer || installer.archive !== build.sha256 || !hashPattern.test(installer.sha256) ||
+        !Number.isSafeInteger(installer.size) || installer.size <= 0 || installer.size > 100 * 1024 * 1024 ||
+        installer.filename !== "limdex-" + key + "-setup.exe") return unavailable();
+    build = { ...build, filename: installer.filename, sha256: installer.sha256, size: installer.size };
+  }
+  const suffix = setup ? ".exe" : ".zip";
+  const review = "/windows/" + key + (setup ? "/setup" : "");
   if (request.method !== "GET" && (request.method !== "POST" || notices))
     return problem(405, "Review required", "Open the review page to continue.", review);
   // Cloudflare supplies the client address at the edge. Keep it out of the database.
@@ -169,7 +179,7 @@ async function windows(request, env, url, manifest) {
     if (!packet) return unavailable();
     if (notices) return download(packet, key + "-notices.zip");
     await packet.cancel();
-    const info = await env.PACKAGES.head(build.sha256 + ".zip");
+    const info = await env.PACKAGES.head(build.sha256 + suffix);
     if (!info || info.size !== build.size || await digest(build.conditions) !== build.conditionsSha256 ||
         !await termsMatch(env, build))
       return unavailable();
@@ -189,7 +199,7 @@ async function windows(request, env, url, manifest) {
   const packet = await object(env.PACKAGES, build.noticesSha256, build.noticesSize);
   if (!packet) return unavailable();
   await packet.cancel();
-  const file = await object(env.PACKAGES, build.sha256, build.size);
+  const file = await object(env.PACKAGES, build.sha256, build.size, suffix);
   if (!file) return unavailable();
   try {
     if (await record(env.RECEIPTS, key, build, consent))
@@ -235,23 +245,35 @@ function enableDownloads(response, url, manifest) {
   for (const [app, tab] of [["market", "rolimons"], ["trades", "trade-bot"]]) {
     const build = manifest.builds[app + "-" + arch];
     if (!build || !/^[0-9a-f]{40}$/.test(build.commit)) continue;
-    const selector = "#" + tab + '[data-revision="' + build.commit + '"]';
+    const variant = build.setup ? "/setup" : "";
+    const selector = "#" + tab + '[data-windows-revision="' + build.commit + '"]';
     html.on(selector + " [data-build]", {
       element(link) {
         link.removeAttribute("data-build").setAttribute("data-package", app)
-          .setAttribute("href", "/windows/" + app + "-" + arch).setInnerContent("Download for Windows");
-        link.after('<noscript class="package-links"><a href="/windows/' + app + '-x64">Windows x64</a> · ' +
-          '<a href="/windows/' + app + '-x86">Windows x86</a></noscript>', {html: true});
+          .setAttribute("href", "/windows/" + app + "-" + arch + variant).setInnerContent("Download for Windows");
+        link.after('<a class="text" data-build href="#build-' + tab + '"><span data-build-label>Build from source</span></a>' +
+          '<noscript class="package-links"><a href="/windows/' + app + '-x64' + variant + '">Windows x64</a> · ' +
+          '<a href="/windows/' + app + '-x86' + variant + '">Windows x86</a></noscript>', {html: true});
+      },
+    });
+    html.on(selector + " [data-build-overview]", {
+      element(note) {
+        note.removeAttribute("data-build-overview").setInnerContent(build.setup
+          ? "Setup installs WebView2 and Visual C++ if needed."
+          : "Includes Python. Requires WebView2 and Visual C++ v14.");
       },
     });
     html.on(selector + " [data-requirements]", {
       element(label) { label.setInnerContent("Build from source and setup"); },
     });
     html.on(selector + " [data-release-info]", {
-      element(meta) { meta.setInnerContent("Windows · v" + build.version + " · ZIP"); },
+      element(meta) { meta.setInnerContent("Windows · v" + build.version + (build.setup ? " · Setup EXE" : " · ZIP") + " · Unsigned"); },
     });
     html.on(selector + " [data-zip-check]", {
-      element(note) { note.before("<p>For a downloaded ZIP, compare the hash on the agreement page.</p>", {html: true}); },
+      element(note) {
+        note.before("<p>For manual ZIP downloads, use the hash and revision on the agreement page.</p>", {html: true});
+        note.before("<h4>Source builds</h4>", {html: true});
+      },
     });
   }
   const result = html.transform(response);

@@ -2,76 +2,106 @@
   "adurite-deals": {
     "product": "rolimons",
     "label": "Adurite Deals",
-    "title": "Free Adurite scraper",
+    "title": "Free Adurite deal alerts",
     "description": "Get Discord alerts for listings that match your price limit and payment methods.",
-    "image": "scraper",
     "guide": 3,
-    "example": "What’s your price limit?",
-    "scenario": "Pinstripe Fedora was valued at 12,000.",
     "notes": [
-      ["Choose what to watch", "Pick individual limiteds or leave the selection empty to scan a value range."],
-      ["Check a copy’s history", "When the seller shares a UAID, choose `Item history` in the [Discord alert](docs-rolimons.html#part-6) to see that copy on Rolimon’s."],
-      ["Open a match", "With [Adurite Helper](extensions.html#adurite-helper), an alert highlights the item and price in Chrome. [Adurite terms](https://adurite.com/terms-of-service) · [Roblox trading rules](docs-terms.html#part-2)"]
+      [
+        "Choose targets",
+        "Select items or scan a value range."
+      ],
+      [
+        "Check a copy’s history",
+        "Open `Item history` when the seller shares a copy ID (UAID)."
+      ],
+      [
+        "Open a match",
+        "Optional [Adurite Helper](extensions.html#adurite-helper) highlights the listing."
+      ]
     ]
   },
   "trade-alerts": {
     "product": "rolimons",
     "label": "Trade Alerts",
     "title": "Trade alerts for limiteds",
-    "description": "Get a [Discord alert](docs-rolimons.html#part-6) when someone asks for an item you own or offers one you want.",
-    "image": "trade-alerts",
+    "description": "Get a [Discord alert](docs-rolimons.html#part-6) when another user’s ad matches items you own or want.",
     "guide": 2,
-    "example": "Would this ad match?",
-    "scenario": "Verdant Crown (4,500) adds 56.25% to Silverthorn Antlers (8,000).",
     "notes": [
-      ["Inventory", "Find ads requesting items you own."],
-      ["Wanted", "Find ads offering items you want."],
-      ["Cut down on alerts", "Set a value range for an individual item. Focus its Inventory card and press `F2` to change the filter."]
+      [
+        "Inventory",
+        "Find ads requesting items you own."
+      ],
+      [
+        "Wanted",
+        "Find ads offering items you want."
+      ],
+      [
+        "Set limits",
+        "Use `F2` for per-item filters. Set `Max extra value` separately."
+      ]
     ]
   },
   "ad-poster": {
     "product": "rolimons",
     "label": "Ad Poster",
     "title": "Trade ad poster",
-    "description": "Build separate ad lists for Rolimon’s and RoUtility. Save each rotation and set the delay between posts.",
-    "image": "ad-poster",
+    "description": "Post trade ads automatically on Rolimon’s, RoUtility or both.",
     "guide": 1,
-    "example": "Which ad goes first?",
-    "scenario": "Market starts at the top. Swapping these drafts won’t post them.",
     "notes": [
-      ["Build a draft", "Choose what to offer from your inventory. Ask for specific items or use a tag to leave the request open."],
-      ["Keep a rotation", "Save a named list and reload it later. In Market, focus an ad and use `Alt+↑` or `Alt+↓` to move it."],
-      ["Posting settings", "Set `Ad Delay` for each list. [Check which lists will run](docs-rolimons.html#part-1) before posting."]
+      [
+        "Build a draft",
+        "Choose offered items and requested items or tags."
+      ],
+      [
+        "Choose sites",
+        "Both sites are on by default. Choose destinations in Settings."
+      ],
+      [
+        "Start posting",
+        "`Start poster` repeats ads on all enabled sites."
+      ]
     ]
   },
   "upgrade-finder": {
     "product": "trade-bot",
     "label": "Upgrade",
     "title": "Upgrade finder",
-    "description": "Find one higher-value limited you could get for several smaller ones. Choose the copies you’d trade and how much Robux to add.",
-    "image": "upgrade",
+    "description": "Find one item worth more than each smaller item you offer.",
     "guide": 1,
-    "example": "How much would you give?",
-    "scenario": "Trade Silverthorn Antlers (8,000) and Verdant Crown (4,500) for Pinstripe Fedora (12,000).",
     "notes": [
-      ["Pick the copies", "Keep a favorite serial out of the search. To protect that copy when sending, also exclude it in [Send → Inventory](docs-trade-bot.html#part-3)."],
-      ["Compare offers", "Use `Generate upgrades` to find proposals. In Review, change price sources to see how the overpay changes."],
-      ["Find owners", "Clear search to review every proposal in the queue. [Prepare](docs-trade-bot.html#part-4) matches offers with owners without sending a trade."]
+      [
+        "Pick copies",
+        "Exclude a serial from the finder and Send separately."
+      ],
+      [
+        "Compare offers",
+        "Generate proposals and review each side."
+      ],
+      [
+        "Find owners",
+        "Prepare matches without sending offers."
+      ]
     ]
   },
   "downgrade-finder": {
     "product": "trade-bot",
     "label": "Downgrade",
     "title": "Downgrade finder",
-    "description": "See which smaller limiteds you could get for one you own. Compare their combined value with the item you’d give up.",
-    "image": "downgrade",
+    "description": "Find several smaller limiteds for one you own.",
     "guide": 1,
-    "example": "Does the bundle add up?",
-    "scenario": "Offer Pinstripe Fedora (12,000) for Silverthorn Antlers (8,000) and Verdant Crown (4,500).",
     "notes": [
-      ["Choose a starting item", "Select a limited in Downgrade and pick a price source. One inventory card can represent several copies."],
-      ["Compare combinations", "Set your targets and choose `Generate combos`. In Review, compare what you’d receive or edit either side of the offer."],
-      ["Review your queue", "Clear search to see all proposals, then remove any you want to skip. `Next` adds the whole list to [Send](docs-trade-bot.html#part-4)."]
+      [
+        "Choose an item",
+        "Select a limited and a price source."
+      ],
+      [
+        "Compare combinations",
+        "Set targets and generate smaller-item proposals."
+      ],
+      [
+        "Review the queue",
+        "Remove unwanted proposals before sending."
+      ]
     ]
   }
 }

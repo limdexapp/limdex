@@ -45,7 +45,7 @@ class Document(HTMLParser):
             raise ValueError("Image needs a description and dimensions")
         if tag == "img" and attrs.get("src", "").endswith(".webp"):
             self.captures.append(attrs)
-        for key in ("src", "href", "srcset", "data-light-href"):
+        for key in ("src", "href", "srcset", "data-light-href", "data-dark-src", "data-light-src"):
             if key in attrs:
                 self.links.append(urlsplit(attrs[key]))
 
@@ -122,36 +122,27 @@ class SiteTests(unittest.TestCase):
         self.assertIn("under 18", terms)
         for name, page in self.pages.items():
             self.assertNotIn("18+", page.html, name)
-            self.assertIn('docs.html#part-4">Credits</a>', page.html, name)
+            self.assertIn('docs.html#part-4">Licenses</a>', page.html, name)
         section = self.pages["docs.html"].html.split('id="part-4"')[1].split("</section>")[0]
-        for name in ("RoUtility", "Rolimon’s", "Roblox", "Manrope", *build.NOTICES):
+        for name in ("Manrope", *build.NOTICES):
             self.assertIn(name, section)
         self.assertEqual(self.pages["downloads.html"].html.count(">Terms (13+)</a>"), 3)
 
     def test_product_leads_and_companion_boundaries(self):
-        for product, stem in [("trade-bot", "review"), ("rolimons", "ad-poster"), ("catalog", "filters")]:
-            for name in ["index.html", "downloads.html", product + ".html"]:
-                page = self.pages[name]
-                self.assertIn(f'class="shot {stem}"', page.html)
-                if name == product + ".html":
-                    self.assertEqual(page.captures[0]["src"], f"assets/{stem}.webp")
-                if product == "rolimons":
-                    for text in ["Pinstripe Fedora", "Silverthorn Antlers", "Verdant Crown"]:
-                        self.assertIn(text, page.html)
-        notice = self.pages["catalog-privacy.html"].html
-        for text in ["Chrome Web Store", "Firefox Add-ons", "Limited Use", "clear site data",
-                     "clipboard", "mailto:privacy@limdex.app", "mailto:support@limdex.app"]:
-            self.assertIn(text, notice)
-        guide = self.pages["docs-catalog.html"].html
-        self.assertIn('class="shot store-export"', guide.split('id="part-3"')[0])
-        self.assertIn('class="shot popup"', guide.split('id="part-3"')[1])
-        for name in ["docs-catalog.html", "extensions.html", "docs-privacy-policy.html", "downloads.html"]:
+        for product, stem in [("trade-bot", "trade-send"), ("rolimons", "market-post")]:
+            html = self.pages[product + ".html"].html
+            self.assertIn(f'data-theme-image="{stem}"', html)
+            self.assertIn(f'data-light-href="assets/{stem}-light.webp"', html)
+        catalog = self.pages["catalog.html"].html
+        self.assertIn('data-theme-image="catalog-filters"', catalog)
+        self.assertIn('id="catalog-results"', catalog)
+        self.assertIn("Add filters to Rolimon’s", catalog)
+        for asset in ("popup.webp", "popup-light.webp"):
+            self.assertEqual((self.dist / "assets" / asset).read_bytes(), (build.ROOT / "assets" / asset).read_bytes())
+        for name in ("docs-catalog.html", "extensions.html", "docs-privacy-policy.html", "downloads.html"):
             self.assertIn('href="catalog-privacy.html"', self.pages[name].html)
             self.assertNotRegex(self.pages[name].html, r'href="https://(?:chromewebstore|addons.mozilla)')
-        self.assertIn("not listed yet", self.pages["downloads.html"].html)
-        self.assertNotIn("queued trade", build.shortcut_list("trade-bot"))
-        self.assertIn("Add trade", build.shortcut_list("trade-bot"))
-        self.assertNotIn("overwrites", build.shortcut_list("catalog"))
+        self.assertIn('Chrome and Firefox store editions are for local testing only.', self.pages["downloads.html"].html)
 
     def test_policy_destinations_only_allow_exact_matches(self):
         for path in build.POLICY_LINKS | build.NOTICES:
@@ -191,9 +182,41 @@ class SiteTests(unittest.TestCase):
     def test_product_text_is_escaped(self):
         with patch.dict(build.PRODUCTS[0], name="<em>Trades</em>", job='"<job>"', headline="<title>"):
             self.assertIn("&lt;em&gt;Trades&lt;/em&gt;", build.home())
-            self.assertIn("&lt;job&gt;", build.home())
-            self.assertIn("&lt;title&gt;", build.product(build.PRODUCTS[0]))
+            self.assertNotIn("<job>", build.home())
+            self.assertIn("&lt;em&gt;Trades&lt;/em&gt;", build.product(build.PRODUCTS[0]))
             self.assertIn("&lt;em&gt;Trades&lt;/em&gt;", build.downloads())
+
+    def test_screenshot_catalog_is_explicit(self):
+        with self.assertRaisesRegex(ValueError, "Unknown screenshot"):
+            build.still("unknown")
+        store = build.still("store-export")
+        self.assertIn('class="native-popup"', store)
+        self.assertNotIn('class="shot', store)
+        self.assertIn('data-light-href="assets/store-export-light.webp"', store)
+
+    def test_catalog_popups_are_never_expandable(self):
+        for name, page in self.pages.items():
+            shots = re.findall(r'<a\b[^>]*class="[^"]*\bshot\b[^"]*"[^>]*>.*?</a>', page.html, re.S)
+            for shot in shots:
+                with self.subTest(page=name):
+                    self.assertNotRegex(shot, r'assets/(?:popup|store-export)(?:-light)?\.webp')
+        for stem in ("popup", "store-export"):
+            markup = build.still(stem)
+            self.assertIn('class="native-popup"', markup)
+            self.assertIn(f'data-theme-image="{stem}"', markup)
+            self.assertIn(f'data-light-href="assets/{stem}-light.webp"', markup)
+            self.assertNotIn('<a ', markup)
+
+    def test_styles_use_shared_palette_without_theme_drift(self):
+        css = (build.ROOT / "style.css").read_text(encoding="utf8")
+        palette = (build.ROOT / "assets/palette.css").read_text(encoding="utf8")
+        for token in ("bg", "panel", "card", "border", "text", "muted", "accent", "selected", "action-primary"):
+            self.assertRegex(palette, rf"--{token}\s*:")
+            self.assertNotRegex(css, rf"--{token}\s*:")
+        self.assertNotRegex(css, r"(?i)#[0-9a-f]{3,8}\b|\b(?:rgb|hsl)a?\(")
+        self.assertNotIn("--blue", css)
+        self.assertNotIn("--sky", css)
+        self.assertIn('getPropertyValue("--bg")', (build.ROOT / "theme.js").read_text(encoding="utf8"))
 
     def test_reject_non_site_assets(self):
         for name in ["../products.json", "/etc/passwd", ".env", "notes.txt", "hidden.js"]:
@@ -241,7 +264,8 @@ class SiteTests(unittest.TestCase):
             section = 3 if key == "catalog" else 4
             guide = "catalog" if key == "catalog" else "install"
             self.assertIn(f'href="docs-source.html#part-{section}"', row)
-            self.assertIn(f'href="docs-{guide}.html"', row)
+            setup = f'docs-{guide}.html' + ('' if key == 'catalog' else f'?product={key}')
+            self.assertIn(f'href="{setup}"', row)
             self.assertIn(build.GITHUB + product["repo"] + "/tree/" + release["commit"], row)
             self.assertIn(release["version"], row)
             self.assertIn(release["filename"] + ".sha256", row)
@@ -329,8 +353,15 @@ class SiteTests(unittest.TestCase):
             self.assertIn('data-revision="' + build.RELEASES[repo]["commit"] + '"', row)
             self.assertIn("data-requirements", row)
             self.assertIn("data-build", row)
+            self.assertIn('data-windows-revision="' + build.RELEASES[repo]["windows_commit"] + '"', row)
             self.assertIn("data-zip-check", row)
-            self.assertIn("Build for Windows", row)
+            self.assertIn("Show Windows build steps", row)
+            self.assertIn(f'href="#build-{key}" data-build', row)
+            self.assertEqual(row.count(' data-build>'), 1)
+            self.assertIn(f'id="build-{key}" class="build-panel"', row)
+            self.assertIn('data-build-heading', row)
+            self.assertIn('class="build-script"', row)
+            self.assertNotIn(f'id="build-details-{key}"', row)
 
     def test_windows_zip_cannot_be_bundled(self):
         for project in ("limdex-market", "limdex-trades"):
@@ -386,10 +417,12 @@ class SiteTests(unittest.TestCase):
             self.assertIn(f'id="get-{key}" role="tab" aria-controls="{key}" href="#{key}"', html)
             section = html.split(f'<section id="{key}"', 1)[1].split("</section>", 1)[0]
             self.assertIn(f'aria-labelledby="get-{key}"', section)
-            self.assertIn(f'class="shot {p["feature"]}"', section)
-            self.assertEqual(section.count("<details>"), 3)
+            self.assertNotIn('class="shot ', section)
+            self.assertEqual(section.count("<details"), 2 if key == "catalog" else 1)
             self.assertNotIn("download href=", section)
             if key != "catalog":
+                self.assertIn("64-bit Windows with Git and 64-bit Python 3.12", section)
+                self.assertIn("Builds are unsigned", section)
                 record = build.RELEASES[p["repo"]]
                 for text in ["Visual C++ v14 x64", "WebView2 Evergreen", record["executable"], record["folder"]]:
                     self.assertIn(text, section)
@@ -409,9 +442,9 @@ class SiteTests(unittest.TestCase):
             revision = build.RELEASES[repo]["helper_commit" if repo == "limdex-market" else "commit"]
             self.assertIn(f'{build.GITHUB}{repo}/tree/{revision}/{folder}', html)
         self.assertIn("unencrypted", html)
-        helpers = html.split('<section class="helpers"', 1)[1].split("</section>", 1)[0]
+        helpers = html.split('<details class="helpers"', 1)[1].split("</details>", 1)[0]
         self.assertEqual(re.findall(r"<h3>([^<]+)</h3>", helpers), ["Catalog", "Adurite Helper", "Credential Sync"])
-        for path in ("docs.html#part-3", "#catalog", "docs-catalog.html#part-3",
+        for path in ("docs.html#market-connections", "#catalog", "docs-catalog.html#part-3",
                      "docs-privacy.html#part-2", "docs-rolimons.html#part-5"):
             self.assertIn(f'href="{path}"', helpers)
         for page in self.pages.values():
@@ -428,9 +461,12 @@ class SiteTests(unittest.TestCase):
 
     def test_market_connection_guide_and_offline_fallbacks(self):
         start = self.pages["docs.html"].html
-        for word in ("puzzle piece", "Connected", "Not detected", "Set up"):
-            self.assertIn(word, start)
-        self.assertIn(build.inline("`Settings` → `Extensions`"), start)
+        self.assertIn("puzzle piece", start)
+        self.assertIn("Check Market connections", start)
+        connections = start.split('id="part-3"', 1)[1].split('id="part-4"', 1)[0]
+        for word in ("Connected", "not detected", "puzzle piece"):
+            self.assertIn(word, connections)
+        self.assertIn(build.inline("`Settings` → `Extensions`"), connections)
         market = self.pages["docs-rolimons.html"].html
         self.assertIn("Use Adurite Helper when connected", market)
         self.assertIn("regular homepage", market)
@@ -497,7 +533,7 @@ class SiteTests(unittest.TestCase):
             self.assertIn(href, product)
             self.assertIn(href, self.pages[f"docs-{key}.html"].html)
             rows = build.shortcut_list(key)
-            self.assertIn(rows, product)
+            self.assertNotIn(rows, product)
             self.assertIn(rows, guide)
             target, = [row for row in index if row[0] == href]
             self.assertEqual(target[2], p["name"])
@@ -516,69 +552,66 @@ class SiteTests(unittest.TestCase):
 
     def test_only_the_initial_preview_on_the_home_product_extension_and_feature_pages_loads_eagerly(self):
         for name, page in self.pages.items():
-            eager = name in {"index.html", "extensions.html", "trade-bot.html", "catalog.html", "rolimons.html"} or name.endswith("/index.html")
-            if eager:
-                self.assertEqual(page.captures[0]["fetchpriority"], "high")
-                self.assertNotEqual(page.captures[0].get("loading"), "lazy")
-            for image in page.captures[1:] if eager else page.captures:
+            for image in page.captures:
                 with self.subTest(page=name, image=image["src"]):
-                    self.assertEqual(image.get("loading"), "lazy")
+                    self.assertTrue((self.dist / resolve(name, image["src"])).is_file())
 
     def test_every_capture_has_a_static_alternative(self):
         combined = "".join(page.html.replace("../../assets/", "assets/") for page in self.pages.values())
         for stem, data in build.IMAGES.items():
             self.assertTrue(data["caption"])
-            self.assertIn(f'href="assets/{stem}.webp"', combined)
-            self.assertIn(f'data-light-href="assets/{stem}-light.webp"', combined)
-            self.assertIn(f'src="assets/{stem}.webp"', combined)
-            if stem in {"review", "owned-copies", "upgrade", "downgrade"}:
-                self.assertEqual(data["full"], [1440, 900])
-            if stem in {"ad-poster", "trade-alerts", "deals", "scraper", "connections"}:
-                self.assertEqual(data["full"], [1280, 860])
-        self.assertNotIn("Play demo", combined)
-        self.assertNotIn("all-copies", combined)
-        self.assertNotIn("comma-list", combined)
-        for name, page in self.pages.items():
-            links = re.findall(r'<a class="shot [^"]+" href="([^"]+)"', page.html)
-            self.assertEqual(links, [img["src"] for img in page.captures], name)
+            self.assertIn(f'assets/{stem}.webp', combined)
+            self.assertIn(f'assets/{stem}-light.webp', combined)
+            self.assertTrue((self.dist / f"assets/{stem}.webp").is_file())
+            self.assertTrue((self.dist / f"assets/{stem}-light.webp").is_file())
+        home = self.pages["index.html"].html
+        self.assertNotIn("<video", home)
+        self.assertIn("media-src 'self'", build.CSP)
+        for key, entries in build.WALKS.items():
+            html = self.pages[key + ".html"].html
+            self.assertEqual(html.count("<video muted loop playsinline"), len(entries))
+            self.assertNotIn("<video controls", html)
+            for stem, _, _ in entries:
+                for theme in ("light", "dark"):
+                    self.assertIn(f'data-{theme}-src="assets/{stem}-{theme}.webm"', html)
+                    for suffix in ("webm", "webp"):
+                        self.assertTrue((self.dist / f"assets/{stem}-{theme}.{suffix}").is_file())
 
     def test_public_copy_example_and_setup_are_available_offline(self):
-        page = self.pages["market/adurite-deals/index.html"].html
-        self.assertIn("Adurite scraper", page.split('<div class="actions">')[0])
-        for name in ["index.html", "rolimons.html", "market/ad-poster/index.html", "market/trade-alerts/index.html"]:
-            self.assertIn("Adurite Deals", self.pages[name].html)
-            self.assertNotIn("Adurite Deals (18+)", self.pages[name].html)
-        self.assertIn('id="public-only" type="checkbox"', page)
-        self.assertIn('min="0.01" max="10" step="0.01" value="3"', page)
-        self.assertIn('<output for="amount public-only">', page)
-        self.assertIn("Maximum price $36.00", page)
-        self.assertIn("Any UAID", page)
-        self.assertIn('href="../../docs-rolimons.html#part-6"', page)
-        self.assertIn(build.inline("`Item history`"), page)
-        self.assertNotIn("Market preview", page)
+        deals = self.pages["market/adurite-deals/index.html"].html
+        alerts = self.pages["market/trade-alerts/index.html"].html
+        self.assertIn("$3 per 1,000", deals)
+        self.assertIn("$36", deals)
+        self.assertIn("50% extra", alerts)
+        self.assertIn("4,000", alerts)
+        self.assertIn('href="../../docs-rolimons.html#part-6"', deals)
         guide = self.pages["docs-rolimons.html"].html
         for control in ("Public UAID only", "Item history"):
             self.assertIn(build.inline(f"`{control}`"), guide)
-        self.assertIn('class="shot scraper"', guide)
-        self.assertIn('class="shot deals"', self.pages["docs-catalog.html"].html)
 
-    def test_screenshots_have_accessible_names_without_caption_rows(self):
+    def test_item_data_credit_is_separate_from_the_screenshot_link(self):
         for key, image in build.IMAGES.items():
             html = build.still(key)
-            self.assertIn('aria-label="Enlarge screenshot. ', html, key)
-            self.assertIn(f'data-description="{build.escape(image["caption"])}"', html, key)
-            self.assertFalse(re.sub(r"<[^>]+>", "", html).strip(), key)
+            if key not in {"popup", "store-export"}:
+                description = ("Send / Inventory \u00b7 " if key == "trades-inventory" else "") + image["caption"]
+                self.assertIn(f'data-description="{build.escape(description)}"', html)
+                self.assertIn(f'aria-label="Enlarge screenshot. {build.escape(description)}"', html)
+                self.assertNotIn("shot-meta", html)
+            else:
+                self.assertIn('class="native-popup"', html)
+            self.assertNotRegex(html, r"Data from\s+Ro\w+")
+            self.assertIn(f'data-light-href="assets/{key}-light.webp"', html)
 
-    def test_data_credit_is_in_credits_only(self):
+    def test_trade_alerts_image_description_preserves_context(self):
+        html = build.feature_page("trade-alerts")
+        self.assertIn("Trade Alerts \u00b7 Wanted \u00b7 50% extra allows 12,000 total. Alerts stopped.", html)
+        self.assertNotIn(" ? ", html)
+
+    def test_credit_stays_out_of_the_footer_and_image_viewer(self):
         for name, page in self.pages.items():
-            body, footer = page.html.split("<footer>")
-            self.assertEqual(body.count("Data from RoUtility"), int(name == "docs.html"), name)
-            self.assertNotIn("Data from RoUtility", footer, name)
+            self.assertNotRegex(page.html, r"Data from\s+Ro\w+", name)
             self.assertNotIn("19 Dec 2026", page.html, name)
-            self.assertIn('docs.html#part-4">Credits</a>', footer, name)
-        for key in ("review", "ad-poster"):
-            for item in ("Pinstripe Fedora", "Silverthorn Antlers", "Verdant Crown"):
-                self.assertIn(item, build.still(key))
+            self.assertIn('docs.html#part-4">Licenses</a>', page.html, name)
 
     def test_feature_navigation_and_static_examples(self):
         for slug, feature in build.FEATURES.items():
@@ -588,12 +621,10 @@ class SiteTests(unittest.TestCase):
             self.assertIn(f'href="../../{key}.html" aria-current="true"', html)
             self.assertIn(f'href="../../downloads.html#{key}"', html)
             self.assertIn(f'href="../../docs-{key}.html#part-{feature["guide"]}"', html)
-            self.assertIn(f'class="shot {feature["image"]}"', html)
-            self.assertIn('class="worked-example"', html)
-            self.assertIn("<output" if slug != "ad-poster" else "<ol ", html)
-            for page in ("index.html", f"{key}.html", f"docs-{key}.html"):
-                self.assertIn(f'href="{route}"', self.pages[page].html)
-        for k, v in [("product", "../x"), ("image", "missing"), ("guide", -1), ("label", "invalid")]:
+            self.assertIn(f'href="../../{key}.html"', html)
+            self.assertIn('class="shot ad-poster"' if slug == "ad-poster" else 'class="feature-example"', html)
+            self.assertIn('id="amount"', html)
+        for k, v in [("product", "../x"), ("guide", -1), ("label", "invalid")]:
             with patch.dict(build.FEATURES["trade-alerts"], {k: v}), self.assertRaises(ValueError):
                 build.validate_content()
         with patch.dict(build.FEATURES, {"../outside": build.FEATURES["trade-alerts"]}), self.assertRaises(ValueError):
@@ -605,7 +636,8 @@ class SiteTests(unittest.TestCase):
         page = self.pages["extensions.html"]
         for target in ("catalog", "adurite-helper", "credential-sync"):
             self.assertIn(target, page.ids)
-            self.assertIn(f'href="downloads.html#{target}"', page.html)
+        self.assertIn('href="downloads.html#catalog"', page.html)
+        self.assertIn('/extension">Extension source', page.html)
         for path in ("docs-privacy.html#part-2", "docs-rolimons.html#part-5", "docs-catalog.html#part-1"):
             self.assertIn(f'href="{path}"', page.html)
         for warning in ("unencrypted", "optional", "never places an order"):

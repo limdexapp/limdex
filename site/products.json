@@ -4,62 +4,86 @@
     "name": "Limdex Trades",
     "repo": "limdex-trades",
     "platform": "Windows",
-    "job": "Compare both sides of a trade",
-    "download": "Find trades for your limiteds and choose which copies to keep.",
-    "headline": "Compare offers for your limiteds",
-    "summary": "Compare upgrades and downgrades by value and recent average price. Edit either side to see who overpays.",
+    "job": "Generate and send trades in bulk",
+    "download": "Generate and send trades in bulk.",
+    "headline": "Send trades in bulk",
+    "summary": "Generate offers from your inventory and find matching owners.",
     "features": [
-      ["Downgrade", "Find several smaller items for one of yours."],
-      ["Upgrade", "Trade several items for one worth more."],
-      ["Review", "Edit either side and see who’s overpaying."],
-      ["Send", "Filter recipients and set an offer limit."]
+      [
+        "Send",
+        "Once prepared, `Start send` immediately submits real offers."
+      ],
+      [
+        "Downgrade",
+        "Trade one item for several."
+      ],
+      [
+        "Upgrade",
+        "Find one item worth more than each offered item."
+      ],
+      [
+        "Review",
+        "Check outgoing offers. [Protect copies](docs-trade-bot.html#part-3) in Inventory."
+      ]
     ],
-    "feature": "review",
-    "shots": [
-      ["owned-copies", "Keep a favorite copy", "Exclude a copy from this session before you prepare trades."],
-      ["prepared-matches", "Find matching owners", "Use [Prepare](docs-trade-bot.html#part-4) to match offers with owners. Follow progress in [Discord](docs-trade-bot.html#part-7)."]
-    ]
+    "feature": "trades-inventory"
   },
   {
     "id": "rolimons",
     "name": "Limdex Market",
     "repo": "limdex-market",
     "platform": "Windows",
-    "job": "Plan ads and get Discord alerts",
-    "download": "Draft trade ads and get Discord alerts for items you want.",
-    "headline": "Plan ads and track trade offers",
-    "summary": "Build your own ads for Rolimon’s and RoUtility. Get [Discord alerts](docs-rolimons.html#part-6) when someone offers an item you want.",
+    "job": "Post trade ads automatically",
+    "download": "Post trade ads automatically on Rolimon’s and RoUtility.",
+    "headline": "Post trade ads automatically",
+    "summary": "Repeat ads on Rolimon’s, RoUtility or both.",
     "features": [
-      ["Ad Poster", "Save drafts and choose the order they run in."],
-      ["Trade Alerts", "Match offers and requests by item and value."],
-      ["Adurite Deals", "The free listing scraper finds the lowest price that fits your filters."],
-      ["Discord Sender", "Send messages and files to a channel once or on a schedule."]
+      [
+        "Ad Poster",
+        "`Start poster` repeats ads on both sites by default."
+      ],
+      [
+        "Trade Alerts",
+        "Get Discord alerts for matching ads from other users."
+      ],
+      [
+        "Adurite Deals",
+        "Watch selected listings for price matches."
+      ],
+      [
+        "Discord Sender",
+        "Send messages and files on a schedule."
+      ]
     ],
-    "feature": "ad-poster",
-    "shots": [
-      ["scraper", "Check Adurite prices", "Choose payment methods and a price limit. Get matching listings in Discord. No extension required."],
-      ["trade-alerts", "Skip ads that ask for too much", "Set `Max extra value` to 50% to cap extras at 4,000 for Silverthorn Antlers (8,000)."]
-    ]
+    "feature": "ad-poster"
   },
   {
     "id": "catalog",
     "name": "Limdex Catalog",
     "repo": "limdex-catalog",
     "platform": "Desktop Chrome",
-    "job": "Filter Rolimon’s and export item IDs",
-    "download": "The GitHub companion filters Rolimon’s, exports IDs and optionally connects to Market.",
-    "headline": "Filter the Rolimon’s catalog",
-    "summary": "Filter by price, copies, sellers and owners. Copy matching IDs or download them as a text file.",
+    "job": "Add filters to Rolimon’s",
+    "download": "Add filters to Rolimon’s. Copy IDs for Trades or stage them for Market with the Windows helper.",
+    "headline": "Add filters to Rolimon’s",
+    "summary": "Sellers, owners, total copies, hoarded percentage and upmark percentage.",
     "features": [
-      ["Custom Filters", "Set a minimum seller count or a maximum upmark."],
-      ["Drop Detection", "Hide items priced below a value tier."],
-      ["Deals", "The Chrome companion filters listings by setup or ID."],
-      ["Catalog Limiteds", "The companion checks a player’s inventory against your list."]
+      [
+        "Copy IDs for Trades",
+        "Paste into Upgrade or Downgrade."
+      ],
+      [
+        "Stage for Market",
+        "Load IDs in Adurite Deals with the Windows helper."
+      ],
+      [
+        "Drop Detection",
+        "Hide items at risk of a value drop."
+      ],
+      [
+        "Deals & profiles",
+        "Reuse your [Custom Filters](docs-catalog.html#part-2) across Rolimon’s."
+      ]
     ],
-    "feature": "filters",
-    "shots": [
-      ["popup", "Export the matches", "Choose a separator and use `Copy` or `Download`. Only the GitHub companion shows `Stage` to [send items to Market](docs-catalog.html#part-3) on Windows."],
-      ["drop-settings", "Filter out price drops", "Catalog checks the lowest price and recent average price against the next lower value tier. Set a tolerance for each range and choose items to keep."]
-    ]
+    "feature": "filters"
   }
 ]

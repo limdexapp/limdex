@@ -39,18 +39,22 @@ export function reviewPage(key, build, challenge) {
   const product = escape(build.product);
   const tab = key.startsWith("market-") ? "rolimons" : "trade-bot";
   const back = "/downloads.html" + (build.arch === "x86" ? "?arch=x86" : "") + "#" + tab;
-  const path = "/windows/" + key;
+  const base = "/windows/" + key;
+  const setup = build.filename.endsWith(".exe");
+  const path = base + (setup ? "/setup" : "");
   const size = (build.size / 1000000).toFixed(1);
   return page(build.product + " for Windows", `<h1>${product}</h1>
-<p class="package-meta">Windows ${build.arch} · v${escape(build.version)} · ${size}&nbsp;MB ZIP · Unsigned</p>
+<p class="package-meta">Windows ${build.arch} · v${escape(build.version)} · ${size}&nbsp;MB ${setup ? "Setup EXE" : "ZIP"} · Unsigned</p>
+${setup ? `<p>Run setup to install the app and any missing Microsoft runtimes. <a href="${base}">Prefer a manual ZIP?</a></p>`
+    : build.setup ? `<p><a href="${base}/setup">Use Windows setup instead</a></p>` : ""}
 <h2>Terms for Microsoft components in Python</h2>
 ${build.agreement.split("\n\n").map(text => "<p>" + escape(text) + "</p>").join("")}
 <details><summary>Full Windows conditions</summary><div class="conditions">${escape(build.conditions)}</div></details>
-<details><summary>Verify this ZIP</summary>
+<details><summary>Verify this ${setup ? "installer" : "ZIP"}</summary>
 <p>${escape(build.filename)}</p><p>SHA-256</p><code class="digest">${build.sha256}</code>
-<p>Source commit</p><code class="digest">${build.commit}</code>
-<p><a href="/docs-install.html${build.arch === "x86" ? "?arch=x86" : ""}#part-1">How to check your download</a></p></details>
-<a class="notices" href="${path}/notices">Licenses and notices (ZIP)</a>
+<p>App source commit</p><code class="digest">${build.commit}</code>
+<p><a href="/docs-install.html?product=${tab}${build.arch === "x86" ? "&amp;arch=x86" : ""}#part-1">How to check your download</a></p></details>
+<a class="notices" href="${base}/notices">Licenses and notices (ZIP)</a>
 <p class="age"><a href="/docs-terms.html">Limdex Terms of Use</a> · Ages 13+<br>
 If you’re 13–17, a parent or guardian must review and accept with you.${tab === "rolimons" ? "<br>Adurite requires age 18 or older." : ""}</p>
 <form method="post" action="${path}" autocomplete="off">

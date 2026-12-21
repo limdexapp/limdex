@@ -3,6 +3,7 @@ import argparse
 from hashlib import sha256
 from importlib.util import module_from_spec, spec_from_file_location
 import json
+import re
 from pathlib import Path
 import subprocess
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
@@ -75,15 +76,18 @@ def main():
                   "docs/attribution.md",
                   "tools/package_site.py", "tools/sync_brand.py", "tools/check_browser.py").decode().strip("\0").split("\0")
     source = {name: git("show", f"{commit}:{name}") for name in tracked}
-    static = {}
-    for file in (SITE / "dist").rglob("*"):
-        if file.is_file():
-            name = file.relative_to(SITE / "dist").as_posix()
-            if name not in top and not (name.startswith("assets/") and "site/" + name in source):
-                raise ValueError(f"Unexpected file: {name}")
-            static[name] = file.read_bytes()
-    if not top <= static.keys() or "assets/OFL.txt" not in static:
-        raise ValueError("Incomplete static build")
+    static = {file.relative_to(SITE / "dist").as_posix(): file.read_bytes()
+              for file in (SITE / "dist").rglob("*") if file.is_file()}
+    # Derive the exact asset set from generated pages, not from the wider source archive.
+    pages = "\n".join(data.decode("utf8") for name, data in static.items() if name.endswith(".html"))
+    assets = {"assets/" + name for name in re.findall(
+        r'(?:href|src|srcset|data-light-href)="(?:\.\./\.\./)?assets/([a-z0-9.-]+)"', pages)}
+    expected = top | assets | {"assets/OFL.txt"}
+    if set(static) != expected:
+        raise ValueError(f"Static file set mismatch: missing {sorted(expected - set(static))}; extra {sorted(set(static) - expected)}")
+    for asset in assets | {"assets/OFL.txt"}:
+        if "site/" + asset not in source or static[asset] != source["site/" + asset]:
+            raise ValueError(f"Static asset differs from tracked source: {asset}")
     verify_notices(source, static, site.attribution_text)
     if catalog:
         expected = json.loads(source["site/releases.json"])["limdex-catalog"]["sha256"]

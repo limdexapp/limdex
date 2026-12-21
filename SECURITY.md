@@ -10,7 +10,7 @@ The static guides use local files for images, search and examples. The site may 
 
 The static site runs without credentials or a backend. A static host still controls which scripts and files visitors receive. Use [the hosting checklist](site/README.md#static-hosting) to verify HTTPS, response headers and downloads. The Windows architecture selection uses a URL parameter. No form submits guide searches or local settings.
 
-Application startup can contact providers. A dry run does not guarantee network isolation. Check each component’s security policy before using live data. Local settings, logs, backups and optional native helpers can expose sessions. Catalog stages IDs and filters. Credential Sync can copy browser sessions to unencrypted desktop files.
+Application startup can contact providers. A dry run does not guarantee network isolation. Check each component’s security policy before using live data. Local settings, logs, backups and optional native helpers can expose sessions. Catalog stages IDs and filters. Credential Sync 1.2.2 and both desktop apps at 0.2.2 protect saved sessions with Windows current-user DPAPI. Older files and backups can be unencrypted. Software running under the same account can still read saved sessions.
 
 The optional [Windows download service](delivery/README.md) requires a new agreement for each download. A temporary first-party cookie binds the form to the browser. Receipts omit browser identifiers. Report unexpected direct Windows links, receipt exposure, reused forms or mismatched package hashes privately. Exclude cookies, request values and acceptance records from reports. If delivery is compromised, switch it off and rotate the signing secret.
 

@@ -121,6 +121,22 @@ class TestStaging(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "new output"):
             prepare.prepare(self.review, self.out)
 
+    def test_migrated_repository_keeps_the_verified_binary_revision(self):
+        releases, files = sample()
+        ref = releases["limdex-trades"]
+        ref["windows_commit"] = ref["commit"]
+        ref["commit"] = "b" * 40
+        self.write(releases, files)
+        result = prepare.prepare(self.review, self.out)
+        for arch in ("x64", "x86"):
+            self.assertEqual(result["builds"]["trades-" + arch]["commit"], ref["windows_commit"])
+
+    def test_wrong_binary_revision_fails_even_if_public_source_matches(self):
+        releases, files = sample()
+        releases["limdex-trades"]["windows_commit"] = "e" * 40
+        self.write(releases, files)
+        self.rejected("release metadata")
+
     def test_changed_files_roll_back_after_first_three_builds(self):
         self.write(*sample())
         (self.review / "release-windows/trade-bot-ecosystem-windows-x86.zip").write_bytes(b"bad")

@@ -34,7 +34,7 @@ def config(origin, database_id, bucket):
     }
 
 
-def assemble(review, out, settings, catalog_zip=None, adurite_zip=None):
+def assemble(review, out, settings, catalog_zip=None, adurite_zip=None, windows_setup=False):
     require(out.name not in ("", ".", "..") and not os.path.lexists(out),
             "Choose a new private output directory")
     parent = plain(out.parent)
@@ -44,7 +44,7 @@ def assemble(review, out, settings, catalog_zip=None, adurite_zip=None):
         manifest = prepare(review, stage)
         worker = stage / "worker"
         worker.mkdir()
-        for name in ("worker.mjs", "pages.mjs", "entry.mjs", "schema.sql"):
+        for name in ("worker.mjs", "pages.mjs", "entry.mjs", "index.mjs", "schema.sql"):
             (worker / name).write_bytes(read(ROOT / "delivery" / name))
         (worker / "wrangler.json").write_text(json.dumps(settings, indent=2) + "\n",
                                               encoding="utf8", newline="\n")
@@ -55,7 +55,10 @@ def assemble(review, out, settings, catalog_zip=None, adurite_zip=None):
         site.build(catalog_zip, adurite_zip)
         # Preserve the reviewed Windows statement and bind assent to this exact site release.
         terms = sha((site.OUTPUT / "docs-terms.html").read_bytes())
-        for item in manifest["builds"].values():
+        for key, item in manifest["builds"].items():
+            if windows_setup:
+                from windows.build_setup import build_setup
+                item["setup"] = build_setup(key, item, stage / "objects")
             item["siteTermsSha256"] = terms
             item["statement"] += " I also agree to the Limdex Terms of Use."
         (worker / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n",
@@ -70,10 +73,11 @@ if __name__ == "__main__":
         parser.add_argument("--" + name, type=Path, required=name in ("review", "out"))
     for name in ("origin", "database-id", "bucket"):
         parser.add_argument("--" + name, required=True)
+    parser.add_argument("--windows-setup", action="store_true", help="Build prerequisite installers on Windows")
     args = parser.parse_args()
     try:
         configuration = config(args.origin, args.database_id, args.bucket)
-        assemble(args.review, args.out, configuration, args.catalog_zip, args.adurite_zip)
+        assemble(args.review, args.out, configuration, args.catalog_zip, args.adurite_zip, args.windows_setup)
     except (OSError, KeyError, ValueError, TypeError, BadZipFile) as error:
         raise SystemExit(f"Assembly failed: {error}") from None
     print("Built private objects and a Worker with Windows delivery disabled. Nothing deployed.")

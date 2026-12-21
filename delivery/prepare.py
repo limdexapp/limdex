@@ -97,7 +97,8 @@ def inventory(blob, limit, prefix=""):
 def build(product, arch, release, record, agreement_md, package, packet):
     filename = f"{APPS[product]}-windows-{arch}.zip"
     label = "Limdex " + product
-    commit = release["commit"]
+    # A repository migration can change the public revision after the ZIP is built.
+    commit = release.get("windows_commit", release["commit"])
     version = release["version"]
     packet_name = f"notices/Limdex-{product}-Windows-notices.zip"
     require(re.fullmatch(r"[0-9a-f]{40}", commit) and re.fullmatch(r"\d+\.\d+\.\d+", version)

@@ -174,6 +174,7 @@ test("anonymous visitors can review the terms and notices before agreement witho
   assert.match(response.headers.get("content-security-policy"), /form-action 'self'/);
   const html = await response.text();
   assert.ok(html.includes(build.sha256) && html.includes(build.statement));
+  assert.ok(html.includes("Verify this ZIP") && html.includes("Agree and download"));
   assert.ok(html.includes("&lt;sample&gt; &amp; terms"));
   assert.ok(html.includes('href="/docs-terms.html"') && html.includes("Ages 13+"));
   assert.ok(html.includes("13–17") && html.includes("parent or guardian"));
@@ -432,4 +433,62 @@ test("the daily cleanup removes expired receipts while keeping newer ones", asyn
   assert.equal(rows().length, 2);
   await worker.scheduled({}, env);
   assert.deepEqual(rows().map(row => row.accepted_at), [start + 86400]);
+});
+
+test("download adapter retains one source disclosure alongside each gated package", async t => {
+  const { env, request } = setup(t);
+  const handlers = new Map();
+  env.ASSETS.fetch = async () => new Response("static site", {headers: {"Content-Type": "text/html"}});
+  globalThis.HTMLRewriter = class {
+    on(selector, handler) { handlers.set(selector, handler); return this; }
+    transform(response) { return response; }
+  };
+  t.after(() => { delete globalThis.HTMLRewriter; });
+  await request("/downloads.html?arch=x86");
+  for (const [app, tab] of [["market", "rolimons"], ["trades", "trade-bot"]]) {
+    const selector = [...handlers.keys()].find(key => key.startsWith("#" + tab + "[") && key.endsWith(" [data-build]"));
+    assert.ok(selector.includes("data-windows-revision="));
+    const attrs = {"data-build": "", href: "#build-" + tab};
+    let inserted = "", label = "";
+    const link = {
+      removeAttribute(name) { delete attrs[name]; return this; },
+      setAttribute(name, value) { attrs[name] = value; return this; },
+      setInnerContent(value) { label = value; return this; },
+      after(value) { inserted = value; return this; },
+    };
+    handlers.get(selector).element(link);
+    assert.equal(attrs["data-build"], undefined);
+    assert.equal(attrs["data-package"], app);
+    assert.equal(attrs.href, "/windows/" + app + "-x86");
+    assert.equal(label, "Download for Windows");
+    assert.equal((inserted.match(/ data-build /g) || []).length, 1);
+    assert.ok(inserted.includes(">Build from source</span>"));
+    assert.ok(inserted.includes('href="#build-' + tab + '"'));
+    assert.ok(inserted.includes('/windows/' + app + '-x64'));
+    assert.ok(inserted.includes('/windows/' + app + '-x86'));
+  }
+});
+
+test("setup and ZIP reviews cannot be exchanged and receipts identify the exact installer", async t => {
+  const { request, review, submit, rows, build, objects } = setup(t);
+  const url = path + "/setup";
+  await denied(await request(url), 503);
+  const data = "installer";
+  build.setup = { filename: "limdex-market-x64-setup.exe", size: data.length, sha256: hash(data), archive: build.sha256 };
+  objects.set(hash(data) + ".exe", data);
+  const zip = await review();
+  const token = await review(url);
+  await denied(await submit(zip, { url }), 403);
+  await denied(await submit(token), 403);
+  assert.equal(rows().length, 0);
+  const response = await submit(token, { url });
+  assert.equal(response.headers.get("content-type"), "application/octet-stream");
+  assert.equal(response.headers.get("content-disposition"), 'attachment; filename="' + build.setup.filename + '"');
+  assert.equal(await response.text(), data);
+  assert.equal(rows()[0].package_sha256, hash(data));
+  assert.equal(rows()[0].filename, build.setup.filename);
+  await denied(await submit(token, { url }), 409);
+  build.setup.archive = hash("wrong");
+  await denied(await request(url), 503);
+  assert.equal((await submit(zip)).status, 200);
 });

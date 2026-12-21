@@ -1,93 +1,44 @@
 {
-  "owned-copies": {
-    "caption": "Pinstripe Fedora is excluded. Silverthorn Antlers remains available.",
-    "full": [
-      1440,
-      900
-    ]
-  },
   "review": {
-    "caption": "Pinstripe Fedora for Silverthorn Antlers and Verdant Crown. You get 500 more in value.",
+    "caption": "Unsent offer in Trades. Pinstripe Fedora for Silverthorn Antlers and Verdant Crown. Value 12,000 for 12,500.",
     "full": [
-      1440,
-      900
+      1424,
+      861
     ]
   },
   "ad-poster": {
-    "caption": "Offer Silverthorn Antlers and Verdant Crown for Pinstripe Fedora.",
+    "caption": "Ad Poster · Two ads in the Rolimon’s loop. Posting stopped.",
     "full": [
-      1280,
-      860
-    ]
-  },
-  "trade-alerts": {
-    "caption": "Track requests for Silverthorn Antlers and offers of Verdant Crown.",
-    "full": [
-      1280,
-      860
-    ]
-  },
-  "deals": {
-    "caption": "Valkyrie Helm, 8-Bit Royal Crown and 8-Bit HP Bar are ready to load.",
-    "full": [
-      1280,
-      860
-    ]
-  },
-  "filters": {
-    "caption": "Up to 20% above value, at most 300 copies, at least five sellers and 100 owners.",
-    "full": [
-      716,
-      558
+      1264,
+      821
     ]
   },
   "popup": {
-    "caption": "Chrome companion · Eight IDs and optional Stage.",
+    "caption": "Chrome companion: five IDs and optional Stage.",
     "full": [
-      640,
-      696
-    ]
-  },
-  "drop-settings": {
-    "caption": "Search for an item to exclude it from drop detection.",
-    "full": [
-      640,
-      704
-    ]
-  },
-  "connections": {
-    "caption": "Market detects the Chrome companion and Adurite Helper. Credential Sync is not detected.",
-    "full": [
-      1280,
-      860
-    ]
-  },
-  "scraper": {
-    "caption": "Watch 5,000–20,000 in value at up to $3 per 1,000. PayPal or Card, public UAIDs only.",
-    "full": [
-      1280,
-      860
-    ]
-  },
-  "upgrade": {
-    "caption": "Pinstripe Fedora is excluded from upgrades. Silverthorn Antlers and Verdant Crown remain available.",
-    "full": [
-      1440,
-      900
-    ]
-  },
-  "downgrade": {
-    "caption": "Pinstripe Fedora targets of 12,500 for two items, 13,000 for three and 13,500 for four.",
-    "full": [
-      1440,
-      900
+      320,
+      348
     ]
   },
   "store-export": {
-    "caption": "Store edition · Eight matching IDs above Copy, Download and Turn off.",
+    "caption": "Store edition: five matching IDs above Copy and Download.",
     "full": [
-      640,
-      780
+      320,
+      390
+    ]
+  },
+  "market-wanted": {
+    "caption": "Wanted · 50% extra allows 12,000 total. Alerts stopped.",
+    "full": [
+      1264,
+      821
+    ]
+  },
+  "trades-inventory": {
+    "caption": "Three offers staged for bulk sending. None sent.",
+    "full": [
+      1424,
+      861
     ]
   }
 }

@@ -57,7 +57,14 @@ class TestAssembly(unittest.TestCase):
                 "statement": "I agree. I also agree to the Limdex Terms of Use.",
                 "siteTermsSha256": assemble.sha((public / "docs-terms.html").read_bytes()),
             })
-            self.assertIn("Build for Windows", (public / "downloads.html").read_text(encoding="utf8"))
+            downloads = (public / "downloads.html").read_text(encoding="utf8")
+            for product in ("trade-bot", "rolimons"):
+                section = downloads.split(f'<section id="{product}"', 1)[1].split("</section>", 1)[0]
+                self.assertIn("Show Windows build steps", section)
+                self.assertIn("data-build", section)
+                for architecture in ("x64", "x86"):
+                    self.assertIn(f'value="{architecture}"', section)
+            self.assertNotIn('data-package=', downloads)
             for file in public.rglob("*"):
                 self.assertNotIn(file.suffix, {".zip", ".exe", ".sql", ".json", ".mjs"})
             with self.assertRaises(ValueError):

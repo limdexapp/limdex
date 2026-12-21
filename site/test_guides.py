@@ -10,6 +10,16 @@ class GuideTests(unittest.TestCase):
     def setUpClass(cls):
         cls.pages = build.docs()
 
+    def test_drop_detection_example_and_controls(self):
+        page = self.pages["docs-catalog.html"]
+        self.assertIn("Three value bands set tolerances in Robux", page)
+        self.assertIn("For a 4,500 item", page)
+        self.assertIn("RAP of 3,750 and a 3,899 listing", page)
+        self.assertIn("exempts items valued above 5,000", page)
+        catalog = build.product(next(p for p in build.PRODUCTS if p["id"] == "catalog"))
+        self.assertIn('id="drop-detection"', page)
+        self.assertIn('href="docs-catalog.html#drop-detection"', catalog)
+
     def test_clone_commands_match_downloads(self):
         source = unescape(self.pages["docs-source.html"])
         for repo, folder in (("limdex-trades", "Trade Bot Ecosystem"),
@@ -39,10 +49,22 @@ class GuideTests(unittest.TestCase):
                     self.assertIn("finally", script)
                     self.assertIn("if ($LASTEXITCODE)", script)
 
+    def test_static_setup_and_examples_are_described_accurately(self):
+        start = self.pages["docs.html"]
+        self.assertIn('href="docs-trade-bot.html#part-4">Send trades in bulk</a>', start)
+        self.assertIn('href="docs-rolimons.html#part-1">post trade ads</a>', start)
+        self.assertNotIn("reorder", start.split('id="part-2"', 1)[1].split('id="part-3"', 1)[0])
+        install = self.pages["docs-install.html"]
+        section = install.split('id="part-1"', 1)[1].split('id="part-2"', 1)[0]
+        self.assertIn('href="downloads.html#build-trade-bot"', section)
+        self.assertIn('href="downloads.html#build-rolimons"', section)
+        self.assertNotIn("Agree and download", section)
+        self.assertIn('Build from source:', section)
+
     def test_windows_review_needs_only_explicit_assent(self):
         install = self.pages["docs-install.html"]
         privacy = self.pages["docs-privacy.html"]
-        self.assertIn("Agree and download", install)
+        self.assertNotIn("Agree and download", install)
         self.assertIn("15-minute cookie", privacy)
         for page in (install, privacy, self.pages["search.js"]):
             self.assertNotRegex(page, r"(?i)verify your email|email verification|hashed account ID")
@@ -52,8 +74,8 @@ class GuideTests(unittest.TestCase):
         self.assertIn("Both x64 and x86 builds were tested on 64-bit Windows (AMD64)", install)
         self.assertIn("a 32-bit Windows installation remains unverified", install)
         catalog = self.pages["docs-catalog.html"]
-        self.assertIn("Chromium 111.0.5563.33", catalog)
-        self.assertIn("Google Chrome 111 remains unverified", catalog)
+        self.assertIn("Tested with Chromium 111", catalog)
+        self.assertIn("Chrome 111 itself remains unverified", catalog)
         trades = self.pages["docs-trade-bot.html"]
         for warning in ["complete an age check", "Roblox Plus", "two free trades", "South Korea",
                         "30% fee", "50%", "Completed trades are final"]:
@@ -64,10 +86,52 @@ class GuideTests(unittest.TestCase):
             self.assertIn("56300668614548-Third-Party-Programs-and-Your-Roblox-Account", page)
         self.assertNotIn("Get Credential Sync", build.extensions())
 
+    def test_adurite_setup_and_helper_source_are_explicit(self):
+        market = self.pages["docs-rolimons.html"]
+        for part, next_part in ((3, 4), (5, 6)):
+            section = market.split(f'id="part-{part}"', 1)[1].split(f'id="part-{next_part}"', 1)[0]
+            self.assertIn("for adults only", section)
+            self.assertIn('href="docs-terms.html#part-1"', section)
+        helper = unescape(market.split('id="part-5"', 1)[1].split('id="part-6"', 1)[0])
+        self.assertNotIn("includes the Helper ZIP", helper)
+        self.assertNotIn("Get the Helper ZIP from", helper)
+        bundled = unescape(build.docs(helper=b"packaged")["docs-rolimons.html"].split('id="part-5"', 1)[1].split('id="part-6"', 1)[0])
+        self.assertIn("Get the Helper ZIP from", bundled)
+        self.assertIn("git switch --detach " + build.RELEASES["limdex-market"]["helper_commit"], helper)
+        self.assertIn("python tools/package_adurite_helper.py", helper)
+        self.assertIn("Packaging failed", helper)
+        stage = self.pages["docs-catalog.html"].split('id="part-3"', 1)[1].split('id="part-4"', 1)[0]
+        self.assertIn("for adults only", stage)
+        self.assertIn('href="docs-terms.html#part-1"', stage)
+
+    def test_store_local_testing_and_update_signing(self):
+        editions = self.pages["docs-catalog.html"].split('id="part-6"', 1)[1]
+        for text in ("not listed yet", "extract the Chrome ZIP", "chrome://extensions", "Load unpacked",
+                     "about:debugging", "This Firefox", "Load Temporary Add-on", "Firefox ZIP",
+                     "removed when Firefox restarts", "signed, published listing"):
+            self.assertIn(text, editions)
+        updates = self.pages["docs-updates.html"]
+        self.assertIn("signed release metadata identifying the source revision", updates)
+        self.assertIn("locally built executable is unsigned", updates)
+        self.assertIn("Firefox temporary add-ons must be loaded again after restart", updates)
+
+    def test_send_poster_and_blank_window_guidance(self):
+        trades = self.pages["docs-trade-bot.html"].split('id="part-4"', 1)[1].split('id="part-5"', 1)[0]
+        self.assertIn("early during preparation asks for confirmation", trades)
+        self.assertIn("without another recap", trades)
+        self.assertIn("cannot recall submitted offers", trades)
+        poster = self.pages["docs-rolimons.html"].split('id="part-1"', 1)[1].split('id="part-2"', 1)[0]
+        for text in ("every enabled list", "24 minutes", "15 minutes", "successful posts", "last 24 hours", "not a cutoff enforced by Market"):
+            self.assertIn(text, poster)
+        startup = self.pages["docs-troubleshooting.html"].split('id="part-1"', 1)[1].split('id="part-2"', 1)[0]
+        self.assertIn("window is blank", startup)
+        self.assertIn("WebView2 Evergreen", startup)
+        self.assertIn("Visual C++ v14", startup)
+
     def test_provider_safeguards(self):
         market = self.pages["docs-rolimons.html"]
         credits = self.pages["docs.html"].split('id="part-4"')[1]
-        self.assertIn('href="https://routility.io/">Data from RoUtility', credits)
+        self.assertNotRegex(credits, r"Data from\s+Ro\w+")
         self.assertIn('href="https://routility.io/terms"', market)
         self.assertIn("prohibit real-money trade ads", market)
         self.assertIn("permission to automate posting", market)
@@ -97,10 +161,60 @@ class GuideTests(unittest.TestCase):
 
     def test_store_export_example_shows_the_opt_out(self):
         export = build.IMAGES["store-export"]
-        self.assertEqual(export["full"], [640, 780])
-        self.assertIn("Turn off", export["caption"])
+        self.assertEqual(export["full"], [320, 390])
+        self.assertIn("five matching IDs", export["caption"])
         guide = self.pages["docs-catalog.html"]
-        self.assertIn('width="640" height="780" src="assets/store-export.webp"', guide)
+        self.assertIn('src="assets/store-export.webp" data-light-href="assets/store-export-light.webp"', guide)
+
+    def test_catalog_guide_uses_each_export_once(self):
+        guide = self.pages["docs-catalog.html"]
+        self.assertEqual(guide.count('src="assets/popup.webp"'), 1)
+        self.assertEqual(guide.count('src="assets/store-export.webp"'), 1)
+        self.assertIn('href="docs-catalog.html#part-2">Try the filter and export example</a>', guide)
+        self.assertIn("specific item IDs override them", guide)
+
+    def test_market_wanted_capture_matches_guide_section(self):
+        guide = self.pages["docs-rolimons.html"]
+        ad = guide.split('id="part-1"', 1)[1].split('</section>', 1)[0]
+        alerts = guide.split('id="part-2"', 1)[1].split('</section>', 1)[0]
+        self.assertNotIn('class="shot ad-poster"', ad)
+        self.assertIn('class="shot market-wanted"', alerts)
+        self.assertIn('assets/market-wanted-light.webp', alerts)
+        self.assertIn('Max extra value', alerts)
+        self.assertIn('Alerts stopped.', alerts)
+
+    def test_review_and_send_have_distinct_captures(self):
+        guide = self.pages["docs-trade-bot.html"]
+        review = guide.split('id="part-2"', 1)[1].split('id="part-3"', 1)[0]
+        inventory = guide.split('id="part-3"', 1)[1].split('id="part-4"', 1)[0]
+        self.assertIn('class="shot review"', review)
+        self.assertNotIn('class="shot trades-inventory"', inventory)
+        sending = guide.split('id="part-4"', 1)[1].split('id="part-5"', 1)[0]
+        self.assertIn('class="shot trades-inventory"', sending)
+        self.assertIn('assets/trades-inventory-light.webp', sending)
+        self.assertIn('Three offers staged for bulk sending. None sent.', sending)
+        self.assertNotIn('In the example, the X', inventory)
+
+    def test_catalog_build_commands_match_their_edition(self):
+        source = self.pages["docs-source.html"].split('id="part-3"', 1)[1].split('id="part-4"', 1)[0]
+        self.assertIn("Package Limdex Catalog", source)
+        companion, stores = source.split('class="command-label">Chrome and Firefox store test builds')
+        self.assertIn('class="command-label">Chrome companion', companion)
+        self.assertIn('python tools/package_extension.py', companion)
+        self.assertIn('python tools/package_stores.py</code>', stores)
+        self.assertIn('python tools/package_stores.py --from-source', stores)
+
+    def test_first_launch_filters_only_the_market_step(self):
+        section = self.pages["docs-install.html"].split('id="part-3"', 1)[1].split('</section>', 1)[0]
+        self.assertIn('<li data-install-product="rolimons">In Market, choose', section)
+        self.assertIn('Keep stopped', section)
+        self.assertIn('Seeing settings from an older install?', section.split('data-install-product="rolimons"', 1)[0])
+        self.assertIn('shows old settings', self.pages["docs-troubleshooting.html"])
+
+    def test_install_checksums_are_labeled(self):
+        section = self.pages["docs-install.html"].split('id="part-1"', 1)[1].split('id="part-2"', 1)[0]
+        self.assertLess(section.index('class="command-label">Trades'), section.index('trade-bot-ecosystem-windows-x64.zip'))
+        self.assertLess(section.index('class="command-label">Market'), section.index('rolimons-app-windows-x64.zip'))
 
     def test_discord_setup_matches_each_apps_controls(self):
         market = self.pages["docs-rolimons.html"]
