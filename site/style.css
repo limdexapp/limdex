@@ -65,7 +65,6 @@ nav a:is(:hover,[aria-current]),.location a:hover { color:var(--accent) }
 .actions { flex-wrap:wrap; gap:10px 26px }
 footer { border-top:1px solid var(--border); color:var(--muted); font-size:14px }
 footer .wrap > p { flex-shrink:0; max-width:100% }
-footer .footer-links { max-width:100% }
 footer .brand { color:var(--text); font-size:20px; width:fit-content; margin-bottom:4px }
 footer .wrap { padding-block:32px; gap:18px; justify-content:space-between }
 footer nav { max-width:700px; justify-content:flex-end; flex-wrap:wrap; gap:0 24px; font-weight:700 }
@@ -304,18 +303,7 @@ figure { min-width:0 }
 .download-heading .text { font-size:15px }
 #catalog.release:not([role]):target ~ .helpers { display:none }
 .helpers { margin-top:38px }
-.helpers h2 { font-size:clamp(23px,2vw,28px); margin-bottom:8px }
-.helpers > .actions { margin-bottom:12px; gap:0 22px }
-.helper { display:grid; grid-template-columns:30% minmax(0,1fr); gap:8px 4%; padding:24px 0; border-top:1px solid var(--border) }
-.helper h3 { font-size:20px; margin:0; line-height:1.35; letter-spacing:-.035em }
-.helper .package-meta { margin-top:6px }
-.helper .actions { margin-top:6px; gap:0 20px; font-size:15px }
-.helper details { margin-top:4px; font-size:15px }
-.helper summary { justify-content:flex-start; gap:8px }
-.helper .digest { margin-top:6px }
-.helper:target h3 { color:var(--accent) }
 @media (max-width:720px) {
-  .helper { grid-template-columns:minmax(0,1fr); padding:20px 0 }
   .helpers { margin-top:26px }
 }
 .release .description:has(+ .architecture) { margin-bottom:12px }
@@ -530,7 +518,6 @@ dialog::backdrop { background:color-mix(in srgb, var(--sunken) 76%, transparent)
   .bar .button .icon { display:none }
   .image { border-radius:10px }
   footer nav { display:grid; grid-template-columns:auto auto; gap:0 26px }
-  footer .community { display:flex; gap:0 16px }
   .viewer-bar strong { font-size:13px; line-height:1.2 }
   #close { flex:none }
   .viewer-bar { min-width:220px }
@@ -608,17 +595,17 @@ dialog::backdrop { background:color-mix(in srgb, var(--sunken) 76%, transparent)
 .feature-lead .product-name span { font-size:14px }
 .feature-lead .actions { gap:4px 24px }
 .feature-lead .button { padding-inline:18px }
-.workflow,.related,.extension-choice,.support-links { border-top:1px solid var(--border) }
+.workflow,.related,.extension-choice { border-top:1px solid var(--border) }
 .worked-example { padding-block:clamp(26px,3.4vw,52px) }
 .workflow dd { color:var(--muted); margin:12px 0 0; line-height:1.65 }
 .workflow { margin:0; padding-block:clamp(30px,4vw,58px); display:grid; gap:clamp(28px,4vw,64px); grid-template-columns:repeat(3,minmax(0,1fr)) }
 .workflow dt { font-weight:800; font-size:21px; line-height:1.3; letter-spacing:-.035em }
 .workflow dd { margin-top:8px }
 .workflow code,.step code { font:inherit; font-weight:750; color:var(--text) }
-.related,.support-links { display:flex; align-items:center; flex-wrap:wrap; gap:0 24px; font-weight:720; font-size:15px }
-.related,.support-links { padding-top:20px }
-.related a,.support-links a { min-height:44px; display:inline-flex; align-items:center; text-decoration:none; color:var(--accent) }
-.related a:hover,.support-links a:hover { text-decoration:underline }
+.related { display:flex; align-items:center; flex-wrap:wrap; gap:0 24px; font-weight:720; font-size:15px }
+.related { padding-top:20px }
+.related a { min-height:44px; display:inline-flex; align-items:center; text-decoration:none; color:var(--accent) }
+.related a:hover { text-decoration:underline }
 .product-features dt a { display:inline-flex; align-items:center; gap:8px; text-decoration:none; min-height:44px; margin-block:-10px }
 .product-features dt a:hover { text-decoration:underline }
 .product-features .icon { width:16px; height:16px }
@@ -636,7 +623,7 @@ dialog::backdrop { background:color-mix(in srgb, var(--sunken) 76%, transparent)
   .workflow dd { margin-top:6px }
 }
 @media(max-width:600px) {
-  .related,.support-links { column-gap:16px }
+  .related { column-gap:16px }
   .related strong { width:100% }
   .feature-lead .actions { gap:6px 16px; margin-top:20px }
   .feature-lead .button { padding-inline:13px }
@@ -1134,13 +1121,13 @@ body:has(.flight,.chapter) .wrap { width:min(var(--measure),92%) }
 
 [data-install-next-product][hidden], [data-install-generic][hidden], [data-install-product][hidden] { display:none; }
 
-/* The home wave follows the pointer. Inner pages use a quiet, static crop. */
+/* Inner pages crop the same pointer highlight to the opening section. */
 .wave-banner {
   position:absolute; inset:var(--bar) 0 auto; height:clamp(430px,52vw,770px);
-  opacity:.72; mask-image:linear-gradient(to bottom,var(--text) 55%,transparent);
+  opacity:.95; mask-image:linear-gradient(to bottom,var(--text) 55%,transparent);
 }
 .wave-banner svg:first-child { mask-image:linear-gradient(95deg,transparent 10%,var(--text) 68%) }
-.wave-banner:has(+ .downloads) { height:320px; opacity:.4 }
+.wave-banner:has(+ .downloads) { height:400px }
 .chapter .chapter-extension { display:flex; justify-content:start; margin-top:10px }
 
 /* Catalog is the everyday choice. Keep the manual installs together below it. */
@@ -1170,24 +1157,27 @@ body:has(.flight,.chapter) .wrap { width:min(var(--measure),92%) }
 }
 .extension-options>h2 { margin-bottom:22px }
 .extension-choice {
-  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.72fr) minmax(210px,auto);
-  gap:0 clamp(20px,3vw,48px); padding-block:30px; align-items:start;
+  display:grid; grid-template-columns:44px minmax(0,1fr) auto;
+  gap:0 18px; padding:24px 0; align-items:center;
 }
-.extension-choice>div:first-child { display:flex; gap:14px; align-items:center }
-.extension-choice>div:first-child .icon { width:26px; height:26px; color:var(--accent); stroke-width:1.65 }
-.extension-choice h3 { margin:0; font-size:clamp(19px,1.7vw,24px); line-height:1.25; letter-spacing:-.035em }
+.extension-choice>.icon {
+  align-self:start; width:44px; height:44px; padding:10px; border-radius:12px;
+  color:var(--accent); background:color-mix(in srgb,var(--accent) 10%,transparent); stroke-width:1.8;
+}
+.extension-choice h3 { margin:0; font-size:21px; line-height:1.35; letter-spacing:-.03em }
 .extension-choice:target h3 { color:var(--accent) }
-.extension-choice>div:nth-child(2) { font-size:15px; color:var(--muted) }
-.extension-choice p { margin-bottom:7px; font-size:16px; color:var(--text) }
-.extension-choice>div:nth-child(3) { justify-self:end }
-.extension-choice details { grid-column:2/-1; font-size:15px }
-.extension-choice summary,.install-guide>summary,.zip-check>summary {
-  min-height:44px; justify-content:flex-start; gap:8px; color:var(--accent); font-size:15px;
+.extension-choice p { margin:4px 0 0; font-size:16px; color:var(--muted) }
+.extension-choice .availability {
+  display:inline-block; vertical-align:middle; margin-left:6px; color:var(--muted);
+  font-size:13px; font-weight:650; letter-spacing:0; border:1px solid var(--border); border-radius:6px; padding:3px 7px;
 }
-.extension-choice summary:hover,.install-guide>summary:hover,.zip-check>summary:hover { text-decoration:underline }
-.extension-choice .install-guide { margin-top:8px }
+.extension-choice>.install-guide { grid-column:2/-1; font-size:15px; margin:4px 0 -8px }
+.extension-choice summary {
+  width:fit-content; min-height:44px; justify-content:flex-start; gap:8px; color:var(--accent); font-size:15px;
+}
+.extension-choice summary:hover { text-decoration:underline }
 .steps { padding:clamp(14px,2vw,24px); background:var(--panel); border-radius:12px; max-width:800px }
-.steps>p { color:var(--muted); margin-bottom:16px }
+.steps>p { margin-top:18px; font-size:15px }
 .steps ol { padding-left:1.5em }
 .steps li+li { margin-top:14px }
 .steps li::marker { color:var(--accent); font-weight:800 }
@@ -1199,19 +1189,18 @@ body:has(.flight,.chapter) .wrap { width:min(var(--measure),92%) }
 .helpers > summary small { display:block; margin:6px 0 0; color:var(--muted); font-size:15px; font-weight:550; letter-spacing:0 }
 .helpers > summary { padding-block:16px }
 .helpers[open] > summary small { display:none }
-.helper .zip-install { margin:6px 0 }
-@media(max-width:1000px) {
-  .extension-choice { grid-template-columns:minmax(0,1fr) minmax(0,1.65fr) }
-  .extension-choice>div:nth-child(3) { grid-column:2; justify-self:start; margin-top:14px }
-}
 @media(max-width:860px) {
-  .catalog-spotlight,.extension-choice { grid-template-columns:minmax(0,1fr); gap:16px }
-  .catalog-spotlight { gap:24px }
+  .catalog-spotlight { grid-template-columns:minmax(0,1fr); gap:24px }
   .catalog-spotlight p { max-width:none }
-  .extension-choice>div:nth-child(3),.extension-choice details { grid-column:1; margin:0 }
-  .extension-choice { padding-block:24px; gap:12px }
-  .extension-choice .zip-check { margin-top:-12px }
-  .extension-choice p { margin-bottom:4px }
+}
+@media(max-width:680px) {
+  .extension-choice { grid-template-columns:36px minmax(0,1fr); gap:0 12px; padding:20px 0 }
+  .extension-choice>.icon { width:36px; height:36px; padding:8px }
+  .extension-choice h3 { font-size:19px }
+  .extension-choice p { font-size:15px }
+  .extension-choice>a { grid-column:2; margin-top:8px }
+  .extension-choice>.install-guide { grid-column:1/-1 }
+  .extension-choice>.install-guide>summary { margin-left:48px }
 }
 @media(max-width:520px) {
   .catalog-spotlight .actions { align-items:start; flex-direction:column; gap:0; margin-top:18px }
@@ -1229,8 +1218,19 @@ body:has(.flight,.chapter) .wrap { width:min(var(--measure),92%) }
 .catalog-choices .install-meta { margin-top:16px; font-size:14px; color:var(--muted); line-height:2 }
 .install-meta a { color:inherit }
 .install-meta a:hover { color:var(--accent) }
-.extension-choice small { display:block; color:var(--muted); font-size:13px; margin-top:6px; text-align:center }
 .helpers:has([data-catalog-link][hidden]) .catalog-helper { display:none }
-@media(max-width:860px) {
-  .extension-choice small { text-align:left }
+
+.socials { display:flex; align-items:center; gap:2px; padding-left:14px; position:relative }
+.socials::before { content:""; position:absolute; left:0; height:22px; border-left:1px solid var(--border) }
+.bar nav .socials a { width:42px; min-height:44px; padding:0; justify-content:center; border-radius:9px }
+.socials svg { fill:currentColor }
+.bar nav .socials a:hover { color:var(--accent); background:var(--card) }
+@media(min-width:761px) and (max-width:980px) {
+  .socials { gap:0; padding-left:8px }
+  .bar nav .socials a { width:36px }
+}
+@media(max-width:760px) {
+  .socials { padding:8px 0 0; gap:8px; border-top:1px solid var(--border) }
+  .socials::before { display:none }
+  .bar nav .socials a { width:44px }
 }

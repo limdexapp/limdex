@@ -167,6 +167,24 @@ def product_slug(key):
     return FEATURE_FOLDERS.get(key, key)
 
 
+# Simple Icons 13.21.0, rendered locally so the header makes no external requests.
+SOCIAL_PATHS = {
+    "discord": "M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z",
+    "youtube": "M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z",
+    "x": "M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z",
+    "github": "M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12",
+}
+
+
+def social_links():
+    links = []
+    for label, url in {**COMMUNITY, "GitHub": GITHUB + "limdex"}.items():
+        links.append(f'<a href="{url}" aria-label="{label}" title="{label}">'
+                     f'<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">'
+                     f'<path d="{SOCIAL_PATHS[label.lower()]}"/></svg></a>')
+    return '<span class="socials">' + "".join(links) + '</span>'
+
+
 def page(name, title, description, body, *, docs=False, parent=None):
     # The agreement digest includes the navigation and must match released installers.
     slug = str if name == "docs-terms" else product_slug
@@ -188,11 +206,10 @@ def page(name, title, description, body, *, docs=False, parent=None):
     product_id = parent or name.removeprefix("docs-")
     destination = "downloads.html" + (f"#{slug(product_id)}" if product_id in REPOSITORIES else "")
     index = '<script src="search.js" defer></script>' if docs else ""
-    community = ""
+    # Retain the exact signed-off Windows agreement, including its navigation.
+    external = f'<a href="{GITHUB}limdex">GitHub {icon("out")}</a>' if name == "docs-terms" else social_links()
     preview = ""
     if not docs:
-        links_html = "".join(f'<a href="{url}">{label} {icon("out")}</a>' for label, url in COMMUNITY.items())
-        community = f'<nav class="community" aria-label="Limdex on social media">{links_html}</nav>'
         path = feature_path(name).removesuffix("index.html") if parent else ("" if name == "index" else product_slug(name))
         preview = f"""
 <link rel="canonical" href="https://limdex.app/{escape(path)}">
@@ -231,7 +248,7 @@ def page(name, title, description, body, *, docs=False, parent=None):
 <nav id="navigation" aria-label="Main">
 <details class="products-menu"><summary>Products {icon("down")}</summary>
 <div class="flyout">{''.join(nav[:4])}</div></details>{nav[4]}
-<a href="{GITHUB}limdex">GitHub {icon("out")}</a></nav>
+{external}</nav>
 <button id="theme" aria-label="Switch color theme">{icon('moon')}{icon('sun')}</button>
 <div class="quick-setup"><a class="button" href="{destination}"{active}>Get Limdex {icon("down")}</a>
 <div class="flyout" id="setup-panel" hidden>{setup}</div></div>
@@ -239,13 +256,13 @@ def page(name, title, description, body, *, docs=False, parent=None):
 <main id="main" tabindex="-1">{body}</main>
 <footer><div class="wrap">
 <p><a class="brand" href="index.html" translate="no"><img src="assets/mark.svg" width="24" height="24" alt="">Limdex</a>Independent tools for Roblox traders aged 13+.<br>Unaffiliated with Roblox or Rolimon’s.</p>
-{'<div class="footer-links">' if community else ''}<nav aria-label="Support and source"><a href="docs-privacy-policy.html">Privacy</a>
+<nav aria-label="Support and source"><a href="docs-privacy-policy.html">Privacy</a>
 <a href="docs-terms.html">Terms</a>
 <a href="docs-troubleshooting.html">Troubleshooting</a>
 <a href="mailto:support@limdex.app">Support</a>
 <a href="docs.html#part-4">Licenses</a>
 <a href="docs-source.html">Source &amp; builds</a>
-<a href="{GITHUB}limdex">GitHub {icon('out')}</a></nav>{community}{'</div>' if community else ''}</div></footer>
+<a href="{GITHUB}limdex">GitHub {icon('out')}</a></nav></div></footer>
 <dialog id="viewer" aria-label="Product screenshot">
 <div class="viewer-bar"><strong id="view-label"></strong><span class="viewer-cue" hidden>Pan to explore</span>
 <button id="close" aria-label="Close screenshot" autofocus>{icon('close')}</button></div>
@@ -372,14 +389,12 @@ def walkthrough(entry, primary=False):
     </figure>"""
 
 
-def waves(*, interactive=False):
+def waves(*, banner=True):
     # One field of fine curves, reused for the pointer reveal.
     paths = "".join(f'<path d="M-120 {430+i*13} C430 {990-i*8} 850 {-180+i*7} 1650 {170+i*20} S2030 {460-i*6} 2330 {350+i*13}"/>' for i in range(36))
-    light = ('<svg viewBox="0 0 2000 960" preserveAspectRatio="none" class="wave-light"><use href="#waves"/></svg>'
-             if interactive else "")
-    return f"""<div class="wave-field{'' if interactive else ' wave-banner'}" aria-hidden="true">
+    return f"""<div class="wave-field{' wave-banner' if banner else ''}" aria-hidden="true">
       <svg viewBox="0 0 2000 960" preserveAspectRatio="none"><g id="waves">{paths}</g></svg>
-      {light}
+      <svg viewBox="0 0 2000 960" preserveAspectRatio="none" class="wave-light"><use href="#waves"/></svg>
     </div>"""
 
 
@@ -412,7 +427,7 @@ def home():
           <span>Get {short}<small>{platform}</small></span>{icon("arrow")}</a>""")
     legacy = '<noscript><p><a id="by-value" href="trades.html#by-value">Value comparison</a> <a id="by-rap" href="trades.html#by-rap">Recent average price comparison</a></p></noscript>'
     return page("index", "Roblox Trading Tools", "Generate and send trades in bulk, post trade ads automatically, or add filters to Rolimon’s.", f"""
-    {waves(interactive=True)}<div class="wrap flight" id="tools">
+    {waves(banner=False)}<div class="wrap flight" id="tools">
       <div class="flight-index"><h1>Roblox trading tools</h1><p>Free and open source.</p>
         <nav aria-label="Explore products">{"".join(jumps)}</nav>
         <a class="scroll-cue" href="#show-rolimons">{icon("down")} Scroll to explore</a>
@@ -456,7 +471,7 @@ def feature_page(slug):
     alerts = slug == "trade-alerts"
     poster = slug == "ad-poster"
     return page(slug, f'{f["title"]} · {product}', f["description"], f"""
-    <div class="wrap feature-page{' feature-alerts' if alerts else ''}">
+    {waves()}<div class="wrap feature-page{' feature-alerts' if alerts else ''}">
     <div class="feature-lead">
       <div class="intro">
         <h1>{escape(f["title"])}</h1><p>{inline(f["description"])}</p>
@@ -500,39 +515,43 @@ def store_versions():
 
 
 def install_guide():
-    key = "adurite"
-    title = "Adurite Helper"
-    before = ('The helper can read listings on the Adurite homepage. Always check the seller and price yourself. '
-              '<a href="docs-terms.html#part-1">Review eligibility and terms</a>')
-    finish = ('In Market, open <strong>Settings → Extensions</strong>. Allow a minute for '
-              '<strong>Connected</strong>, then open a new deal alert in the same Chrome profile.')
-    return f"""<details class="install-guide" id="setup-{key}">
-      <summary>How to install {title} {icon("down")}</summary>
+    return f"""<details class="install-guide" id="setup-adurite">
+      <summary>How to install {icon("down")}</summary>
       <div class="steps">
-        <p>{before}</p>
         <ol>
-          <li><strong>Extract the ZIP.</strong> Verify the file first. Choose <strong>Extract all</strong> and keep the folder in place.</li>
-          <li><strong>Open Chrome’s extensions page.</strong> Paste this address into a new Chrome tab.
+          <li>Right-click <strong>adurite-helper.zip</strong> and choose <strong>Extract all</strong>. Keep the folder.</li>
+          <li>Copy this address into a new Chrome tab.
           {command("chrome://extensions")}</li>
-          <li><strong>Turn on Developer mode.</strong> Choose <strong>Load unpacked</strong> and select the extracted folder
-          that contains <code>manifest.json</code>.
+          <li>Turn on <strong>Developer mode</strong>. Click <strong>Load unpacked</strong> and pick the extracted folder.
           <img src="assets/chrome-extensions.webp" alt="Developer mode is at the top right. Load unpacked is below on the left."
             width="1640" height="228" loading="lazy"></li>
-          <li>{finish}</li>
+          <li>Open a new Market alert in the same Chrome profile. Check the seller and price before buying.</li>
         </ol>
+        <p><a href="docs.html#market-connections">Check connection</a> · <a href="docs-rolimons.html#part-5">Helper guide</a> · <a href="docs-terms.html#part-1">Terms</a></p>
+        {zip_check()}
       </div>
     </details>"""
 
 
-def extension_download():
-    return (f'<a class="button zip-install" data-guide="setup-adurite" download href="downloads/adurite-helper.zip">'
-            f'{icon("download")} Get Adurite Helper</a>')
+def extension_choices(helper):
+    action = (f'<a class="button zip-install" data-guide="setup-adurite" download href="downloads/adurite-helper.zip" '
+              f'aria-label="Download ZIP for Adurite Helper">{icon("download")} Download ZIP</a>'
+              if helper is not None else '<a class="text" href="docs-rolimons.html#part-5">Adurite Helper setup</a>')
+    return f"""<section id="adurite-helper" class="extension-choice">
+      {icon("alert")}
+      <div><h3>Adurite Helper</h3><p>Highlights the deal from your Market alert on Adurite.</p></div>
+      {action}
+      {install_guide() if helper is not None else ""}
+    </section>
+    <section id="credential-sync" class="extension-choice">
+      {icon("lock")}
+      <div><h3>Credential Sync <span class="availability">Source only</span></h3>
+        <p>Shares Chrome sign-ins with Trades and Market. Off by default.</p></div>
+      <a class="text" href="docs-privacy.html#part-2">About sync {icon("arrow")}</a>
+    </section>"""
 
 
 def extensions(helper=None):
-    helper_action = (extension_download() if helper is not None else
-                     '<a class="text" href="docs-rolimons.html#part-5">Adurite Helper setup</a>')
-    helper_details = '<a href="docs-rolimons.html#part-5">How matching works</a>' if helper is not None else ""
     return page("extensions", "Browser extensions",
                 "Filter Roblox limiteds, export item IDs or highlight listings from Market alerts.", f"""
     {waves()}<div class="wrap extension-hub">
@@ -549,22 +568,8 @@ def extensions(helper=None):
       </section>
       <section class="extension-options" aria-labelledby="extras">
         <h2 id="extras">Optional extensions</h2>
-        <section id="adurite-helper" class="extension-choice">
-          <div>{icon("alert")}<h3>Adurite Helper</h3></div>
-          <div><p>Highlight the matching listing and price from a <a href="{feature_path('adurite-deals')}">Market alert</a>. The helper never places an order.</p>
-            {helper_details}</div>
-          <div>{helper_action}{'<small>Manual Chrome setup</small>' if helper is not None else ''}</div>
-          {install_guide() + zip_check() if helper is not None else ""}
-        </section>
-        <section id="credential-sync" class="extension-choice">
-          <div>{icon("lock")}<h3>Credential Sync</h3></div>
-          <div><p>Share selected Chrome sessions with Trades and Market. Leave sync off until you review access. Older backups may be unencrypted.</p></div>
-          <div><a class="text" href="docs-privacy.html#part-2">Review permissions {icon("arrow")}</a></div>
-        </section>
+        {extension_choices(helper)}
       </section>
-      <div class="support-links"><a href="docs.html#market-connections">Check connections in Market</a>
-        <a href="docs-privacy.html#part-1">What extensions share</a>
-        <a href="docs-privacy.html#part-4">Remove an extension</a></div>
     </div>""")
 
 
@@ -698,31 +703,16 @@ def zip_check():
 
 
 def optional_extensions(helper):
-    available = helper is not None
-    download = extension_download() if available else ""
-    guide = install_guide() + zip_check() if available else ""
     return f"""<details class="helpers" open>
-    <summary id="extensions-heading"><span>Optional browser extensions
+    <summary id="extensions-heading"><span id="extensions">Optional browser extensions
       <small>Limdex Catalog · Adurite Helper · Credential Sync</small></span>{icon("down")}</summary>
-    <p id="extensions">Only install what you need. <a href="docs-privacy.html#part-1">What extensions share</a></p>
-    <div class="actions"><a class="text" href="extensions.html">Browse extensions</a>
-    <a class="text" href="docs.html#market-connections">Check connections in Market</a></div>
-    <div class="helper catalog-helper">
-      <div><h3>Limdex Catalog</h3><p class="package-meta">{PLATFORM}</p></div>
-      <div><p>Filter limiteds on Rolimon’s and copy matching IDs for Trades.</p>
-      <div class="actions"><a class="text" href="#catalog" data-catalog-link>Get Catalog {icon("arrow")}</a>{connection_link()}</div></div>
-    </div>
-    <div id="adurite-helper" class="helper">
-      <div><h3>Adurite Helper</h3><p class="package-meta">For Market</p></div>
-      <div><p>Highlight the item and price from a deal alert.</p>
-      <div class="actions">{download}<a class="text" href="docs-rolimons.html#part-5">Adurite Helper setup</a>
-      </div>{guide}</div>
-    </div>
-    <div id="credential-sync" class="helper">
-      <div><h3>Credential Sync</h3><p class="package-meta">For Trades and Market</p></div>
-      <div><p>Shares selected Chrome sessions with your Windows apps. Keep sync off unless you understand the permissions. Older backups may be unencrypted.</p>
-      <div class="actions"><a class="text" href="docs-privacy.html#part-2">Review permissions</a></div></div>
-    </div></details>"""
+    <section class="extension-choice catalog-helper">
+      {icon("catalog")}
+      <div><h3>Limdex Catalog</h3><p>Filter limiteds on Rolimon’s and copy item IDs for Trades.{connection_link()}</p></div>
+      <a class="text" href="#catalog" data-catalog-link>Get Catalog {icon("arrow")}</a>
+    </section>
+    {extension_choices(helper)}
+    </details>"""
 
 
 def windows_build(repo, target):
@@ -978,7 +968,7 @@ def docs(helper=None):
     setup = market["sections"][4]
     if helper is not None:
         setup["steps"][0] = ("Get the Helper ZIP from [Downloads](downloads.html#adurite-helper). "
-                             "Check the file using Verify the ZIP, then extract it into a folder you can keep.")
+                             "Open How to install for the Chrome steps and optional ZIP check.")
     else:
         setup["steps"][0] = "Use the [Helper source instructions](docs-source.html#part-6) to prepare and extract the ZIP."
     lookup = {g["id"]: g for g in guides}

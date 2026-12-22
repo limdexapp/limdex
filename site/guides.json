@@ -434,7 +434,7 @@
       {
         "title": "Understand Credential Sync",
         "paragraphs": [
-          "[Credential Sync](downloads.html#credential-sync) is optional and separate from the Windows ZIPs. It asks for cookie access, storage and native messaging. Services and automatic sync start off.",
+          "[Credential Sync](downloads.html#credential-sync) is optional and separate from the Windows ZIPs. There is no standalone Credential Sync ZIP. It asks for cookie access, storage and native messaging. Services and automatic sync start off.",
           "Saving preferences grants access to the selected services but does not copy sessions. Choose `Sync now` or explicitly enable `Sync automatically` to transfer them.",
           "Update both apps and the helper together. Sync can update both source and installed app folders. If you use a different folder, leave sync off. Older files and backups may be unencrypted. Restore protected files under the original Windows profile or reconnect on a new profile.",
           "`Connected` means Market detected the extension. Detection grants no site access and does not confirm where data is saved."

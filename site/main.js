@@ -214,8 +214,8 @@ function legacyOffer() {
 legacyOffer();
 window.addEventListener("hashchange", legacyOffer);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-if (select(".flight")) {
-  const field = select(".wave-field");
+const field = select(".wave-field");
+if (field?.querySelector(".wave-light")) {
   const light = field.querySelector(".wave-light");
   const fine = matchMedia("(hover:hover) and (pointer:fine) and (min-width:861px)");
   let frame, x, y, targetX, targetY;
@@ -235,6 +235,10 @@ if (select(".flight")) {
   main.addEventListener("pointermove", event => {
     if (!fine.matches || reduced.matches || event.pointerType !== "mouse") return;
     const rect = field.getBoundingClientRect();
+    if (event.clientY < rect.top || event.clientY > rect.bottom) {
+      if (light.classList.contains("lit")) dim();
+      return;
+    }
     targetX = event.clientX - rect.left;
     targetY = event.clientY - rect.top;
     if (!light.classList.contains("lit")) {
@@ -248,6 +252,10 @@ if (select(".flight")) {
   reduced.addEventListener("change", dim);
   fine.addEventListener("change", dim);
 
+  if (field.classList.contains("wave-banner")) window.addEventListener("scroll", dim, {passive:true});
+}
+
+if (select(".flight")) {
   // Measure the untransformed sections, then paint only the app windows.
   // Fragment jumps, keyboard traversal and wheel/touch scrolling stay native.
   const scenes = all(".scene");

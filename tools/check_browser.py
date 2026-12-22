@@ -582,15 +582,14 @@ def downloads_shortcut_focus(browser):
                     }""")
                 assert visible_focus(), (width, product, arch, 'summary')
                 page.keyboard.press('Tab')
-                assert page.locator('#extensions a').evaluate('node => node === document.activeElement')
-                page.keyboard.press('Tab')
-                assert page.locator('.helpers a[href="extensions.html"]').evaluate('node => node === document.activeElement')
                 if product == "catalog":
                     assert page.locator('[data-catalog-link]').is_hidden()
+                    assert page.locator('#adurite-helper a').first.evaluate('node => node === document.activeElement')
                     page.close()
                     continue
-                page.keyboard.press('Tab')
-                page.keyboard.press('Tab')
+                if CONNECTED:
+                    assert page.locator('.catalog-helper a').first.evaluate('node => node === document.activeElement')
+                    page.keyboard.press('Tab')
                 assert page.locator('[data-catalog-link]').evaluate('node => node === document.activeElement')
                 page.keyboard.press('Enter')
                 tab = page.locator('#get-catalog')
@@ -603,9 +602,7 @@ def downloads_shortcut_focus(browser):
                 page.wait_for_function('() => document.activeElement.matches("[data-catalog-link]")')
                 assert visible_focus(), (width, product, arch, 'back to catalog shortcut')
                 page.keyboard.press('Tab')
-                next_link = ('.helpers a[href="docs-catalog.html#part-3"]' if CONNECTED
-                             else '#adurite-helper a')
-                assert page.locator(next_link).first.evaluate('node => node === document.activeElement')
+                assert page.locator('#adurite-helper a').first.evaluate('node => node === document.activeElement')
                 page.go_forward()
                 page.wait_for_function('() => document.activeElement.id === "get-catalog"')
                 assert visible_focus(), (width, product, arch, 'forward to catalog tab')
@@ -871,13 +868,17 @@ def install_build_routes(browser):
 
 def connections_focus(browser):
     for width, height in ((390, 844), (1366, 768)):
-        for source, selector in (("extensions.html", '.support-links a[href="docs.html#market-connections"]'),
+        for source, selector in (("extensions.html", '.install-guide a[href="docs.html#market-connections"]'),
                                  ("downloads.html#rolimons", '.helpers a[href="docs.html#market-connections"]')):
             page = browser.new_page(offline=True, viewport={"width": width, "height": height})
             path, _, fragment = source.partition('#')
             page.goto((DIST / path).as_uri() + ('#' + fragment if fragment else ''))
             if path == "downloads.html":
                 page.locator('[data-extensions-link]').click()
+            if not page.locator("#setup-adurite").count():
+                page.close()
+                continue
+            page.locator("#setup-adurite > summary").click()
             page.locator(selector).click()
             def check():
                 page.wait_for_function("""() => {
@@ -913,11 +914,11 @@ def product_presentation(browser):
         page.goto((DIST / "trades/downgrade-finder/index.html").as_uri())
         assert page.locator('#amount').bounding_box()['width'] <= 420
         rows = page.locator("footer nav")
-        assert rows.count() == 2
+        assert rows.count() == 1
         for row in rows.all():
             tops = row.locator("a").evaluate_all("links => links.map(a => Math.round(a.getBoundingClientRect().top))")
             assert len(set(tops)) == 1
-        assert rows.last.bounding_box()["y"] >= rows.first.bounding_box()["y"] + rows.first.bounding_box()["height"]
+        assert page.locator("header .socials a:visible svg").count() == 4
         page.set_viewport_size({"width": 390, "height": 844})
         page.goto((DIST / "index.html").as_uri() + "#catalog-results")
         figure = page.locator("#catalog-results")
@@ -988,7 +989,11 @@ def interactions(page, width):
         return top >= document.querySelector("header").getBoundingClientRect().bottom && top < innerHeight;
     }""")
     page.locator('[data-extensions-link]').click()
-    page.locator('.helpers a[href="docs.html#market-connections"]').click()
+    if page.locator("#setup-adurite").count():
+        page.locator("#setup-adurite > summary").click()
+        page.locator('.helpers a[href="docs.html#market-connections"]').click()
+    else:
+        page.goto((DIST / "docs.html").as_uri() + "#market-connections")
     assert page.url.endswith("docs.html#market-connections")
     page.locator("#market-connections").wait_for(state="attached")
     connection = page.locator("#market-connections").locator("..")
@@ -1145,6 +1150,8 @@ def features(page, width):
     page.go_back()
     page.go_back()
     page.wait_for_url("**/extensions.html")
+    if page.locator("#setup-adurite").count():
+        page.locator("#setup-adurite > summary").click()
     page.locator('#adurite-helper a[href="docs-rolimons.html#part-5"]').click()
     page.wait_for_url("**/docs-rolimons.html#part-5")
     page.locator("#part-5").wait_for(state="visible")

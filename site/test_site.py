@@ -151,12 +151,18 @@ class SiteTests(unittest.TestCase):
         self.assertNotIn("Build for Chrome", downloads)
         self.assertNotIn("Developer mode", downloads)
 
-    def test_social_links_on_product_pages_only(self):
+    def test_header_icons_and_wave_reveal(self):
         self.assertEqual(build.COMMUNITY["Discord"], "https://discord.gg/fBh9XFJJyP")
-        for url in build.COMMUNITY.values():
-            for page in ("index.html", "downloads.html", "catalog.html"):
-                self.assertIn(f'href="{url}"', self.pages[page].html)
-            self.assertNotIn(url, self.pages["docs-terms.html"].html)
+        for name, page in self.pages.items():
+            header = page.html.split("<header>", 1)[1].split("</header>", 1)[0]
+            if name == "docs-terms.html":
+                self.assertNotIn("socials", header)
+                continue
+            for label, url in {**build.COMMUNITY, "GitHub": build.GITHUB + "limdex"}.items():
+                self.assertIn(f'href="{url}" aria-label="{label}" title="{label}"><svg', header)
+            if not name.startswith("docs") and name != "catalog-privacy.html":
+                self.assertEqual(page.html.count('class="wave-light"'), 1)
+                self.assertIn('<use href="#waves"/>', page.html)
 
     def test_share_cards_have_a_public_url_and_packaged_image(self):
         image = (self.dist / "assets" / build.SHARE_IMAGE).read_bytes()
@@ -165,7 +171,7 @@ class SiteTests(unittest.TestCase):
         for name, page in self.pages.items():
             if name.startswith("docs") or name == "catalog-privacy.html":
                 self.assertNotIn('property="og:', page.html)
-                self.assertNotIn("discord.gg/", page.html)
+                self.assertNotIn("discord.gg/", page.html.split("<main", 1)[1])
                 continue
             path = build.product_slug(name.removesuffix("index.html").removesuffix(".html"))
             self.assertIn(f'rel="canonical" href="https://limdex.app/{path}"', page.html)
@@ -173,7 +179,7 @@ class SiteTests(unittest.TestCase):
             self.assertIn(f'property="og:image" content="https://limdex.app/assets/{build.SHARE_IMAGE}"', page.html)
             self.assertIn('name="twitter:card" content="summary_large_image"', page.html)
             self.assertEqual(page.html.count('href="https://discord.gg/'), 1)
-            self.assertIn(f'href="{build.COMMUNITY["Discord"]}">Discord', page.html)
+            self.assertIn(f'href="{build.COMMUNITY["Discord"]}" aria-label="Discord"', page.html)
 
     def test_policy_destinations_only_allow_exact_matches(self):
         for path in build.POLICY_LINKS | build.NOTICES:
@@ -334,6 +340,11 @@ class SiteTests(unittest.TestCase):
                     doc = Document(dist / page)
                     self.assertEqual([link.path for link in doc.links if link.path.endswith(".zip")], [target])
                     self.assertIn(digest, doc.html)
+                    self.assertIn("Download ZIP", doc.html)
+                    self.assertIn('href="docs.html#market-connections"', doc.html)
+                    guide = doc.html.split('id="setup-adurite">', 1)[1].split("</details>", 1)[0]
+                    self.assertIn('class="zip-check"', guide)
+                    self.assertIn("Source only", doc.html)
                     self.assertIn(build.CHROME_STORE, doc.html)
                 self.assertEqual((dist / target).read_bytes(), fixture)
                 package.write_bytes(b"tampered")
@@ -497,11 +508,11 @@ class SiteTests(unittest.TestCase):
             self.assertIn(anchor, self.pages["downloads.html"].ids)
         self.assertNotIn("Extension source", html)
         self.assertIn('<details class="helpers" open>', html)
-        self.assertIn("unencrypted", html)
+        self.assertIn("unencrypted", self.pages["docs-privacy.html"].html)
         helpers = html.split('<details class="helpers"', 1)[1].split("</details>", 1)[0]
-        self.assertEqual(re.findall(r"<h3>([^<]+)</h3>", helpers), ["Limdex Catalog", "Adurite Helper", "Credential Sync"])
+        self.assertEqual(re.findall(r"<h3>([^<]+?) ?(?:<span[^>]*>Source only</span>)?</h3>", helpers), ["Limdex Catalog", "Adurite Helper", "Credential Sync"])
         self.assertEqual('href="docs-catalog.html#part-3"' in helpers, bool(build.CONNECTED_BROWSERS))
-        for path in ("docs.html#market-connections", "#catalog",
+        for path in ("#catalog",
                      "docs-privacy.html#part-2", "docs-rolimons.html#part-5"):
             self.assertIn(f'href="{path}"', helpers)
         for page in self.pages.values():
@@ -726,7 +737,8 @@ class SiteTests(unittest.TestCase):
         self.assertNotIn("Extension source", page.html)
         for path in ("docs-privacy.html#part-2", "docs-rolimons.html#part-5", "docs-catalog.html#part-1"):
             self.assertIn(f'href="{path}"', page.html)
-        for warning in ("unencrypted", "Optional extensions", "never places an order"):
+        self.assertIn("never places an order", self.pages["docs-rolimons.html"].html)
+        for warning in ("Source only", "Optional extensions", "Off by default"):
             self.assertIn(warning, page.html)
 
     def test_inline_text_escapes_markup_and_limits_destinations(self):

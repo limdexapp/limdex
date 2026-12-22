@@ -7,3 +7,5 @@ Manrope is distributed under the [SIL Open Font License](../site/assets/OFL.txt)
 The MIT license grants no rights to third-party artwork, item designs or trademarks.
 
 The Chrome and Firefox marks identify the corresponding browser stores. They belong to Google and Mozilla respectively. The Firefox icon comes from Mozilla’s official browser branding and was converted to lossless WebP.
+
+Discord, YouTube, X and GitHub marks are from Simple Icons 13.21.0 (CC0). Trademarks belong to their respective owners.
