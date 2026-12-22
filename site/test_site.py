@@ -785,6 +785,8 @@ class SiteTests(unittest.TestCase):
                 self.assertEqual(download.read_bytes(), data)
                 self.assertIn(f'download href="{build.CREDENTIAL_SETUP_DOWNLOAD}"', Document(dist / "downloads.html").html)
                 self.assertIn('href="downloads.html#credential-sync"', Document(guide).html)
+                self.assertIn(f'<code class="digest">{digest}</code>', Document(guide).html)
+                self.assertIn('Get-FileHash -Algorithm SHA256 .\\credential-sync-setup.zip', Document(guide).html)
                 self.assertIn('src="guides/credential-sync.vtt"', Document(guide).html)
                 self.assertIn('href="guides/credential-sync.txt"', Document(guide).html)
                 with self.assertRaisesRegex(ValueError, "with its checksum"):
@@ -800,6 +802,7 @@ class SiteTests(unittest.TestCase):
                 self.assertFalse(download.exists())
                 self.assertFalse((dist / "guides/credential-sync.mp4").exists())
                 self.assertNotIn("Watch Credential Sync guide", Document(guide).html)
+                self.assertNotIn(digest, Document(guide).html)
                 self.assertNotIn("Download Credential Sync Setup", Document(dist / "downloads.html").html)
 
     def test_inline_text_escapes_markup_and_limits_destinations(self):

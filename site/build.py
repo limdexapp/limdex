@@ -712,9 +712,8 @@ def shortcut_list(product):
     return '<dl class="shortcuts">' + "".join(rows) + "</dl>"
 
 
-def zip_check():
-    name = "adurite-helper.zip"
-    digest = RELEASES["limdex-market"]["helper_sha256"]
+def zip_check(name="adurite-helper.zip", digest=None):
+    digest = digest or RELEASES["limdex-market"]["helper_sha256"]
     checksum = command(rf"(Get-FileHash -Algorithm SHA256 .\{name}).Hash")
     return f"""<details class="zip-check"><summary>Verify the ZIP {icon("down")}</summary>
       <p>Run this in PowerShell in your download folder before extracting the ZIP.</p>
@@ -991,7 +990,7 @@ def guide_video(stem, metadata, title):
         </figcaption></figure>"""
 
 
-def docs(helper=None, videos=None, *, credential_setup=False):
+def docs(helper=None, videos=None, *, credential_setup_sha256=None):
     videos = videos or {}
     guides = deepcopy(GUIDES)
     catalog = next(guide for guide in guides if guide["id"] == "catalog")
@@ -1014,10 +1013,10 @@ def docs(helper=None, videos=None, *, credential_setup=False):
     else:
         adurite["sections"][0]["checksum"] = True
     credential = next(guide for guide in guides if guide["id"] == "credential-sync")
-    if credential_setup:
+    if credential_setup_sha256:
         credential["sections"][0]["steps"][0] = (
-            "Get [Credential Sync Setup from Downloads](downloads.html#credential-sync). "
-            "In File Explorer, choose Extract All, then open the bundled setup wizard."
+            "Get [Credential Sync Setup 1.6.0 from Downloads](downloads.html#credential-sync). "
+            "In File Explorer, choose Extract All, then open `Limdex Setup.exe` from the extracted folder."
         )
     if "credential-sync" in videos:
         credential["sections"][0]["paragraphs"].append(
@@ -1042,9 +1041,12 @@ def docs(helper=None, videos=None, *, credential_setup=False):
                        if "updated" in section else "")
             stem = section.get("video")
             player = guide_video(stem, videos[stem], title) if stem in videos else ""
+            content = render(section)
+            if guide["id"] == "credential-sync" and anchor == "credential-sync-setup" and credential_setup_sha256:
+                content += zip_check(Path(CREDENTIAL_SETUP_DOWNLOAD).name, credential_setup_sha256)
             toc.append(f'<a href="#{anchor}">{title}</a>')
             sections.append(f"""<section><h2 id="{anchor}" tabindex="-1"{explicit_target}>
-                <a href="#{anchor}">{title} {icon('link')}</a></h2>{updated}{player}{render(section)}</section>""")
+                <a href="#{anchor}">{title} {icon('link')}</a></h2>{updated}{player}{content}</section>""")
             words = []
             for key, value in section.items():
                 if key == "shortcuts":
@@ -1153,7 +1155,8 @@ def build(adurite_zip=None, guides_dir=None, catalog_setup_zip=None, catalog_set
         if credential_setup_zip is None or not credential_setup_sha256:
             raise ValueError("Supply the reviewed Credential Sync Setup ZIP with its checksum")
         credential_setup = credential_setup_zip.read_bytes()
-        if hashlib.sha256(credential_setup).hexdigest() != credential_setup_sha256.lower():
+        credential_setup_sha256 = credential_setup_sha256.lower()
+        if hashlib.sha256(credential_setup).hexdigest() != credential_setup_sha256:
             raise ValueError("Credential Sync Setup ZIP checksum differs from the reviewed artifact")
         with ZipFile(BytesIO(credential_setup)) as archive:
             if not any(not entry.is_dir() for entry in archive.infolist()):
@@ -1161,7 +1164,7 @@ def build(adurite_zip=None, guides_dir=None, catalog_setup_zip=None, catalog_set
     include_credential_setup = credential_setup is not None
     files = {"index.html": home(), "downloads.html": downloads(helper, catalog_setup, videos,
                                                                  credential_setup=include_credential_setup),
-             "_headers": HEADERS, **docs(helper, videos, credential_setup=include_credential_setup)}
+             "_headers": HEADERS, **docs(helper, videos, credential_setup_sha256=credential_setup_sha256)}
     files["extensions.html"] = extensions(helper, videos)
     notice = ROOT.parent / "docs" / "attribution.md"
     files["ATTRIBUTION.txt"] = attribution_text(notice.read_text(encoding="utf8"))

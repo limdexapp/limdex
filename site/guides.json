@@ -450,14 +450,14 @@
         "title": "Connect Chrome to Limdex",
         "anchor": "credential-sync-setup",
         "paragraphs": [
-          "Open each Limdex app you want to use at least once so it can create its settings. Use the Chrome profile where you sign in to the services you want to connect."
+          "Use desktop Chrome on Windows x64. Open each Limdex app you want to use at least once so it can create its settings. If you already use Credential Sync, see [Update or roll back](docs-credential-sync.html#credential-sync-upgrade)."
         ],
         "steps": [
-          "If you already have the standalone Credential Sync ZIP, choose Extract All in File Explorer and open the bundled setup wizard. In version 1.5.0 it is named Limdex Setup.exe.",
-          "Open `chrome://extensions` in Chrome. Turn on Developer mode, choose Load unpacked and select the extracted folder that contains the extension manifest. Review the site access Chrome shows.",
-          "In the wizard, confirm the Chrome extension and the folder for each app you use. Choose Browse if the wizard cannot find a folder. Leave an unused app blank. Choose Finish setup and keep the extracted extension folder in place."
+          "If you already have Credential Sync Setup 1.6.0, choose Extract All in File Explorer and open `Limdex Setup.exe` from the extracted folder.",
+          "In the wizard, choose Open Chrome extensions. In the Chrome profile you use to sign in, turn on Developer mode, choose Load unpacked and select the extracted folder. Review the site access Chrome shows, then return to the wizard and choose Check Chrome.",
+          "Confirm the folder for each app you use. Choose Browse to select a different folder, or select the app’s data folder if setup finds several settings files. Leave an unused app blank. Choose Finish setup and keep the extracted folder in place."
         ],
-        "note": "Chrome site access and sync are separate. Choose a service in the extension when you are ready to sync. [Review permissions](docs-privacy.html#part-2)."
+        "note": "Chrome site access and sync are separate. Services start off on a fresh install. Setup, browser startup and connection checks leave that choice to you. [Review permissions](docs-privacy.html#part-2)."
       },
       {
         "title": "Choose what to sync",
@@ -465,8 +465,10 @@
         "video": "credential-sync",
         "paragraphs": [
           "Roblox and Rolimon’s connect to Market and Trades. RoUtility and Adurite connect to Market. Market uses Rolimon’s verification, while Trades can use both the sign-in and verification.",
-          "Start with one service in the Credential Sync popup. A one-time sync updates the saved sign-in once. Automatic sync keeps it updated while enabled. In version 1.5.0, select a service, save preferences and choose Sync now.",
-          "A browser connection alone confirms detection. Check the last successful update separately, and open the intended app’s account settings if you need to check which account it uses. In Trades, [Roblox authenticator help](docs-trade-bot.html#roblox-verification) is separate."
+          "Open Credential Sync in Chrome. Under Setup and connection, choose Check connection to confirm which apps the helper can find. In the app, Detected means Chrome sent a recent signal. Check the service’s result for a successful sync.",
+          "For your first service, choose Sync once to update its saved sign-in without turning on automatic updates. To sync now and when that sign-in changes, expand Details and choose Start sync. Details shows the last successful sync and the result for each app.",
+          "If an app’s existing sign-in differs, expand Details and choose Review saved sign-in for that app. Check the destination before choosing Replace saved sign-in. Version 1.5.0 can leave saved values that need this review.",
+          "In Market and Trades account settings, the eye shows a newly entered value for that field before you save. Select it again to hide the value. It also hides after 15 seconds or when Settings closes. Saved credentials stay masked in these app builds. See [Roblox authenticator help](docs-trade-bot.html#roblox-verification) for the Trades 2FA setting."
         ]
       },
       {
@@ -474,17 +476,29 @@
         "anchor": "credential-sync-repair",
         "bullets": [
           "If the app shows Waiting for Chrome, open the profile where Credential Sync is installed. Check that the extension is enabled at `chrome://extensions` and allow about a minute for detection.",
-          "If the app has moved or the popup cannot reach it, open the bundled wizard and check the app folder and extension. Use the wizard from the same extracted folder that Chrome loaded.",
-          "If only one service fails, check your sign-in for that service in the same Chrome profile. Use the popup’s result for that service. If the problem persists, [share a sanitized example](docs-privacy.html#part-3)."
+          "If the popup cannot find the helper, open Limdex Setup from the same folder Chrome loaded. Choose Review setup to check the registration, helper and app locations. Follow the findings before changing setup. To share them, preview the report and select Copy diagnostics.",
+          "If a selected app moved, choose Browse next to that app and select its new location. Choose Review setup, then Review app path repair. Check the proposed changes and confirm. To restore a previous location, choose Review undo and check the changes before confirming. This repair covers the app location. Use Check connection in the popup to recheck it.",
+          "If only one service fails, check its sign-in and Chrome site access in the same profile, then choose Retry for that service. If the problem persists, [share a sanitized example](docs-privacy.html#part-3)."
         ]
       },
       {
         "title": "Stop sync or remove the connection",
         "anchor": "credential-sync-removal",
         "steps": [
-          "Turn off automatic sync for the service you want to stop. If your popup shows Sync automatically and Save preferences, turn off Sync automatically, uncheck the service and save.",
-          "The apps may still use previously saved sign-ins. Review the relevant fields in each app’s account settings if you also want to remove saved access. Turning off sync leaves the browser sign-in in place.",
-          "To remove Credential Sync, disable or remove it at `chrome://extensions` and follow the local helper removal instructions that came with your package. [Review saved data and provider access](docs-privacy.html#part-4)."
+          "Choose Stop sync to end automatic updates for a service. Chrome stays signed in and the apps may still use their saved sign-ins. In 1.5.0, turn off Sync automatically, uncheck the service and save preferences.",
+          "To clear a synced copy in 1.6.0, choose Clear saved credentials on the service row. Check the provider and destination apps, then choose Clear selected or cancel. Confirming pauses updates to the selected destinations and clears the values Credential Sync can verify it saved.",
+          "Check the result for each app. Choose Retry clear for a failed destination if offered. If ownership can’t be verified, review the saved sign-in in that app’s Settings. Use Allow sync to Market or Allow sync to Trades when you want that destination to receive updates again.",
+          "To uninstall, remove Credential Sync at `chrome://extensions`, then run `uninstall_host.bat` from the extracted folder to remove its local connection. Uninstalling leaves saved sign-ins in the apps. [Review saved data and provider access](docs-privacy.html#part-4)."
+        ]
+      },
+      {
+        "title": "Update or roll back",
+        "anchor": "credential-sync-upgrade",
+        "steps": [
+          "Close Chrome and Limdex Setup. Keep the previous ZIP and a private copy of the generated setup files `native_host_config.json` and `unified_cred_sync.json`.",
+          "Extract the new ZIP into a temporary folder. Copy its release files over the existing unpacked extension folder, keeping that folder, its generated setup files and `credential-sync-fences.json` in place.",
+          "Open Chrome, find Credential Sync at `chrome://extensions` and select Reload. Open its popup, choose Check connection and review each service. Version 1.5.0 manual choices stay manual. Active automatic choices resume when the provider sign-in changes. Reloading and checking the connection leave saved sign-ins alone.",
+          "If the update fails, close Chrome, restore the previous package files in the same folder and reload the extension. Restore backed-up setup files only if their paths changed and need restoring. Keep your current browser preferences and app settings so stopped connections and cleared values stay that way."
         ]
       }
     ]
@@ -604,7 +618,7 @@
         "title": "Check extensions and recover",
         "paragraphs": [
           "Chrome updates Catalog automatically. If switching from an unpacked copy, save important IDs and disable that copy first. Reload the catalog and [test an export](docs-catalog.html#part-2).",
-          "Use Market 0.2.5 or later to [connect Catalog 1.4](docs-catalog.html#part-3). [Automatic detection](docs.html#part-3) is separate for Adurite Helper and Credential Sync.",
+          "Use Market 0.2.5 or later to [connect Catalog 1.4](docs-catalog.html#part-3). For the unpacked Chrome companion, follow the [Credential Sync update and rollback steps](docs-credential-sync.html#credential-sync-upgrade).",
           "To roll back, quit the app. Use the previous installation or the neighboring `Limdex-recovery-…` folder with the matching data backup. Check for trades or posts already submitted before restarting services."
         ],
         "note": "Before moving Market to a different folder, remove the connector in the old installation. Enable it again in the new one. Keep Credential Sync off until you review its permissions."
