@@ -48,10 +48,8 @@ def package(name, files, commit):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--catalog-zip", type=Path)
     parser.add_argument("--adurite-zip", type=Path)
     args = parser.parse_args()
-    catalog = args.catalog_zip
     if git("status", "--porcelain", "--untracked-files=all").strip():
         raise SystemExit("Package from a clean checkout without local changes")
     commit = git("rev-parse", "HEAD").decode().strip()
@@ -59,8 +57,8 @@ def main():
     spec = spec_from_file_location("site_build", SITE / "build.py")
     site = module_from_spec(spec)
     spec.loader.exec_module(site)
-    site.build(catalog.resolve() if catalog else None, args.adurite_zip.resolve() if args.adurite_zip else None)
-    top = {"index.html", "downloads.html", "trade-bot.html", "rolimons.html", "catalog.html",
+    site.build(args.adurite_zip.resolve() if args.adurite_zip else None)
+    top = {"index.html", "downloads.html", "trades.html", "market.html", "_redirects", "trade-bot.html", "rolimons.html", "catalog.html",
            "docs.html", "style.css", "theme.js", "main.js", "search.js", "LICENSE.txt", "ATTRIBUTION.txt", "_headers"}
     guides = json.loads((SITE / "guides.json").read_text(encoding="utf8"))
     top.update(site.document(guide) for guide in guides)
@@ -68,13 +66,11 @@ def main():
     features = json.loads((SITE / "features.json").read_text(encoding="utf8"))
     folders = {"rolimons": "market", "trade-bot": "trades"}
     top.update(f'{folders[f["product"]]}/{slug}/index.html' for slug, f in features.items())
-    if catalog:
-        top.add("downloads/rolimons-extension.zip")
     if args.adurite_zip:
         top.add("downloads/adurite-helper.zip")
     tracked = git("ls-tree", "-r", "--name-only", "-z", commit, "--", "LICENSE", "site", "delivery",
                   "docs/attribution.md",
-                  "tools/package_site.py", "tools/sync_brand.py", "tools/check_browser.py").decode().strip("\0").split("\0")
+                  "tools/prepare_helper.py", "tools/package_site.py", "tools/sync_brand.py", "tools/check_browser.py").decode().strip("\0").split("\0")
     source = {name: git("show", f"{commit}:{name}") for name in tracked}
     static = {file.relative_to(SITE / "dist").as_posix(): file.read_bytes()
               for file in (SITE / "dist").rglob("*") if file.is_file()}
@@ -82,6 +78,7 @@ def main():
     pages = "\n".join(data.decode("utf8") for name, data in static.items() if name.endswith(".html"))
     assets = {"assets/" + name for name in re.findall(
         r'(?:href|src|srcset|data-light-href)="(?:\.\./\.\./)?assets/([a-z0-9.-]+)"', pages)}
+    assets.update(re.findall(r'property="og:image" content="https://limdex\.app/(assets/[a-z0-9-]+\.png)"', pages))
     expected = top | assets | {"assets/OFL.txt"}
     if set(static) != expected:
         raise ValueError(f"Static file set mismatch: missing {sorted(expected - set(static))}; extra {sorted(set(static) - expected)}")
@@ -89,10 +86,6 @@ def main():
         if "site/" + asset not in source or static[asset] != source["site/" + asset]:
             raise ValueError(f"Static asset differs from tracked source: {asset}")
     verify_notices(source, static, site.attribution_text)
-    if catalog:
-        expected = json.loads(source["site/releases.json"])["limdex-catalog"]["sha256"]
-        if sha256(static["downloads/rolimons-extension.zip"]).hexdigest() != expected:
-            raise ValueError("Unexpected Catalog ZIP")
     if args.adurite_zip:
         expected = json.loads(source["site/releases.json"])["limdex-market"]["helper_sha256"]
         if sha256(static["downloads/adurite-helper.zip"]).hexdigest() != expected:

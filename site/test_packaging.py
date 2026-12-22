@@ -15,7 +15,7 @@ with patch.object(sys, "path", [str(build.ROOT.parent), *sys.path]):
 class ArchiveAssetsTests(unittest.TestCase):
     def test_archive_has_exact_expected_local_assets(self):
         expected = {
-            "assets/palette.css", "assets/mark.svg", "assets/OFL.txt",
+            "assets/palette.css", "assets/mark.svg", "assets/chrome.svg", "assets/OFL.txt", "assets/limdex-share.png",
             *{f"assets/{task}-{theme}.{ext}" for entries in build.WALKS.values()
               for task, _, _ in entries for theme in ("light", "dark") for ext in ("webm", "webp")},
             "assets/review.webp", "assets/review-light.webp",
@@ -24,6 +24,7 @@ class ArchiveAssetsTests(unittest.TestCase):
             "assets/market-wanted.webp", "assets/market-wanted-light.webp",
             "assets/popup.webp", "assets/popup-light.webp",
             "assets/store-export.webp", "assets/store-export-light.webp",
+            *(["assets/firefox.webp"] if build.FIREFOX_VERSION else []),
         }
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

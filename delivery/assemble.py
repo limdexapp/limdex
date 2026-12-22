@@ -35,7 +35,7 @@ def config(origin, database_id, bucket):
     }
 
 
-def assemble(review, out, settings, catalog_zip=None, adurite_zip=None, windows_setup=False):
+def assemble(review, out, settings, adurite_zip=None, windows_setup=False):
     require(out.name not in ("", ".", "..") and not os.path.lexists(out),
             "Choose a new private output directory")
     parent = plain(out.parent)
@@ -53,7 +53,7 @@ def assemble(review, out, settings, catalog_zip=None, adurite_zip=None, windows_
         site = module_from_spec(spec)
         spec.loader.exec_module(site)
         site.OUTPUT = worker / "public"
-        site.build(catalog_zip, adurite_zip)
+        site.build(adurite_zip)
         # Preserve the reviewed Windows statement and bind assent to this exact site release.
         terms = sha((site.OUTPUT / "docs-terms.html").read_bytes())
         for key, item in manifest["builds"].items():
@@ -78,7 +78,7 @@ def assemble(review, out, settings, catalog_zip=None, adurite_zip=None, windows_
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("review", "out", "catalog-zip", "adurite-zip"):
+    for name in ("review", "out", "adurite-zip"):
         parser.add_argument("--" + name, type=Path, required=name in ("review", "out"))
     for name in ("origin", "database-id", "bucket"):
         parser.add_argument("--" + name, required=True)
@@ -86,7 +86,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     try:
         configuration = config(args.origin, args.database_id, args.bucket)
-        assemble(args.review, args.out, configuration, args.catalog_zip, args.adurite_zip, args.windows_setup)
+        assemble(args.review, args.out, configuration, args.adurite_zip, args.windows_setup)
     except (OSError, KeyError, ValueError, TypeError, BadZipFile) as error:
         raise SystemExit(f"Assembly failed: {error}") from None
     print("Built private objects and a Worker with Windows delivery disabled. Nothing deployed.")

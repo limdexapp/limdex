@@ -14,18 +14,22 @@ file for the current user. Other programs running as that user can read it.
 The first shared connection supersedes the advanced bot settings. Older
 tokens can remain in each app’s configuration.
 
-The separate Chrome and Firefox store editions of Catalog use local storage
-and run on the catalog page. They have no native host or Market connection.
+Catalog 1.4 for Chrome filters the catalog and can reuse matches on Deals
+and player pages when enabled. The extension can ask for native messaging
+permission to contact Market 0.2.5 on Windows. The optional per-user connector
+accepts the official Chrome listing ID and runs only for a connection check
+or a user-requested export. It stages IDs and filter settings in that Market
+installation. Loading the selection is a separate action. Firefox 1.3.1
+continues to support catalog filtering and file or clipboard export.
 
-The GitHub Catalog companion, Adurite Helper and Credential Sync each use Chrome’s `alarms`
+Adurite Helper and Credential Sync each use Chrome’s `alarms`
 permission to send a local signal to Market at `127.0.0.1:5100` about once a
 minute. The signal identifies the extension without including sessions,
 browser history or item data. Market stores the time of each extension’s
 last signal in memory. Each connection expires after 135 seconds without
 a signal. The website never scans for extensions.
 
-The Catalog companion can stage exports for Adurite Deals through a Windows
-native messaging host. Adurite Helper uses a link fragment from a new
+Adurite Helper uses a link fragment from a new
 alert to locate a listing while connected. Credential Sync has its own
 native host, per-service permissions and explicit controls. Detection alone
 cannot verify a native host installation or enable sync.

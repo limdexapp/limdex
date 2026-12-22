@@ -12,9 +12,9 @@ class ProductPages(unittest.TestCase):
             key = product["id"]
             with self.subTest(key=key):
                 group = html.split(f'id="show-{key}"', 1)[1].split("</section>", 1)[0]
-                self.assertIn(f'id="pick-{key}" href="{key}.html"', group)
-                self.assertIn(f'href="downloads.html#{key}"', group)
-                self.assertIn("Chrome extension" if key == "catalog" else "Windows", group)
+                self.assertIn(f'id="pick-{key}" href="{build.product_slug(key)}.html"', group)
+                self.assertIn(f'href="downloads.html#{build.product_slug(key)}"', group)
+                self.assertIn(build.EXTENSION_LABEL if key == "catalog" else "Windows", group)
                 self.assertIn(f'href="#show-{key}"', html)
                 self.assertIn(f'Get {product["name"].split()[-1]}', group)
         self.assertNotIn("carousel", html)
@@ -27,7 +27,8 @@ class ProductPages(unittest.TestCase):
             panel = page.split('id="setup-panel"', 1)[1].split("</div>", 1)[0]
             self.assertEqual(panel.count("<a "), 3)
             for key in build.REPOSITORIES:
-                self.assertIn(f'downloads.html#{key}"', panel)
+                slug = key if "<title>Terms of Use" in page else build.product_slug(key)
+                self.assertIn(f'downloads.html#{slug}"', panel)
             self.assertIn("Chrome extension", panel)
             self.assertIn("Windows setup", panel)
 
@@ -58,25 +59,27 @@ class ProductPages(unittest.TestCase):
             self.assertIn(f'href="docs-{key}.html{fragment}"', product)
             self.assertNotIn('class="icon download"', product.split('class="intro">', 1)[1].split('</div>', 1)[0])
         catalog_guide = build.docs()["docs-catalog.html"].split('id="part-6"', 1)[1].split('</section>', 1)[0]
-        self.assertLess(catalog_guide.index('GitHub companion'), catalog_guide.index('Both store editions'))
-        self.assertLess(catalog_guide.index('Both store editions'), catalog_guide.index('store-export.webp'))
+        self.assertNotIn('GitHub companion', catalog_guide)
+        self.assertLess(catalog_guide.index('Catalog includes'), catalog_guide.index('store-export.webp'))
 
     def test_catalog_feature_links_open_relevant_guide_sections(self):
         catalog = build.product(next(p for p in build.PRODUCTS if p["id"] == "catalog"))
         self.assertIn('href="docs-catalog.html#part-2">Custom Filters', catalog)
-        self.assertIn('href="docs-catalog.html#part-7">Deals', catalog)
-        self.assertIn('href="docs-catalog.html#part-7">Deals &amp; profiles', catalog)
-        self.assertIn('href="docs-catalog.html#part-3">Stage for Market', catalog)
-        for target in ("docs-trade-bot.html#catalog-ids", "docs-catalog.html#part-3"):
-            self.assertEqual(catalog.count(f'href="{target}"'), 1)
-        self.assertIn("Windows and its optional host", build.docs()["docs-catalog.html"])
+        if build.CONNECTED_BROWSERS:
+            self.assertIn('href="docs-catalog.html#part-7">Deals &amp; profiles', catalog)
+            self.assertIn('href="docs-catalog.html#part-3">Send to Market', catalog)
+        else:
+            self.assertIn('href="docs-catalog.html#part-5">Saved setups', catalog)
+            self.assertNotIn("Send to Market", catalog)
+        self.assertEqual(catalog.count('href="docs-trade-bot.html#catalog-ids"'), 1)
+        self.assertIn("Enable the optional Catalog connector", build.docs()["docs-catalog.html"])
 
     def test_product_leads_are_short_and_name_the_product(self):
         for product in build.PRODUCTS:
             page = build.product(product)
             lead = page.split('class="intro">', 1)[1].split('</div>', 1)[0]
             self.assertIn('<h1><span class="product-label">' + product['name'], lead)
-            self.assertIn('Desktop Chrome' if product['id'] == 'catalog' else '64-bit Windows', lead)
+            self.assertIn(build.PLATFORM if product['id'] == 'catalog' else '64-bit Windows', lead)
             self.assertIn(product['headline'] + '</h1>', lead)
             self.assertLessEqual(len(product['summary'].split()), 10)
             self.assertEqual(lead.count('<p>'), 1)
@@ -132,12 +135,12 @@ class ProductPages(unittest.TestCase):
         for label in ("Sellers", "Owners", "Total copies", "Hoarded", "Upmark"):
             self.assertIn(label.lower(), product.lower())
         self.assertIn('href="docs-trade-bot.html#catalog-ids"', product)
-        self.assertIn('href="docs-catalog.html#part-3"', product)
+        self.assertEqual('href="docs-catalog.html#part-3"' in product, bool(build.CONNECTED_BROWSERS))
         self.assertIn("Copy IDs for Trades", product)
-        self.assertIn("Stage for Market", product)
-        self.assertIn("Windows helper", product)
+        self.assertEqual("Send to Market" in product, bool(build.CONNECTED_BROWSERS))
+        self.assertEqual("Market on Windows" in product, bool(build.CONNECTED_BROWSERS))
         guide = build.docs()["docs-catalog.html"]
-        for phrase in ("Min Sellers", "Min Owners", "56, then 9, then 5"):
+        for phrase in ("Min Sellers", "Min Owners", "56, then 8, then 5"):
             self.assertIn(phrase, guide)
         self.assertNotIn('<ol', evidence)
         home = build.home()
@@ -162,8 +165,8 @@ class ProductPages(unittest.TestCase):
 
     def test_legacy_fragments_identify_static_content(self):
         home = build.home()
-        self.assertIn('id="by-value" href="trade-bot.html#by-value"', home)
-        self.assertIn('id="by-rap" href="trade-bot.html#by-rap"', home)
+        self.assertIn('id="by-value" href="trades.html#by-value"', home)
+        self.assertIn('id="by-rap" href="trades.html#by-rap"', home)
         self.assertIn('id="by-value"', build.product(build.PRODUCTS[0]))
         self.assertIn('id="by-rap"', build.product(build.PRODUCTS[0]))
         for slug in build.FEATURES:
@@ -213,9 +216,12 @@ class ProductPages(unittest.TestCase):
         html = build.extensions()
         self.assertIn("Adurite Helper setup", html)
         self.assertNotIn("Get Adurite Helper", html)
-        self.assertIn("store editions are available only as local test builds", html)
-        self.assertIn("Chrome companion ZIP or build it from source", html)
-        self.assertIn("Compare editions", html)
+        self.assertIn(build.chrome_button(), html)
+        self.assertIn('href="docs-catalog.html#part-1">Setup guide', html)
+        self.assertNotIn(" download href=", html)
+        self.assertIn("export item IDs", html)
+        self.assertNotIn("Compare editions", html)
+        self.assertEqual("Connect to Market" in html, bool(build.CONNECTED_BROWSERS))
         for product in build.PRODUCTS:
             page = build.product(product)
             self.assertNotIn("See the example", page)
@@ -226,7 +232,7 @@ class ProductPages(unittest.TestCase):
         for app in ("trade-bot", "rolimons"):
             self.assertIn(f'href="docs-{app}.html#part-{4 if app == "trade-bot" else 1}"', pages[app])
         self.assertIn('href="docs-rolimons.html#part-5"', build.extensions())
-        self.assertIn('/extension">Extension source', build.extensions())
+        self.assertNotIn("Extension source", build.extensions())
         self.assertIn("Monitoring does not require Adurite Helper", build.docs()["docs-rolimons.html"])
 
     def test_market_native_draft_details_and_eligibility(self):
@@ -235,11 +241,11 @@ class ProductPages(unittest.TestCase):
         self.assertIn("market-post-light.webm", market)
         self.assertIn("Start poster", build.docs()["docs-rolimons.html"])
         feature = build.feature_page("adurite-deals")
-        self.assertIn("Adurite Deals is", feature)
-        self.assertIn('href="../../docs-terms.html#part-1"', feature)
+        self.assertNotIn("for adults only", feature)
+        self.assertIn('href="../../docs-terms.html"', feature)
         home = build.home()
         self.assertNotIn("Open these setup instructions on your computer.", home)
-        self.assertIn("Chrome extension", home)
+        self.assertIn(build.EXTENSION_LABEL, home)
         self.assertNotIn("Stage needs", home)
 
     def test_product_content_is_escaped_and_links_are_restricted(self):

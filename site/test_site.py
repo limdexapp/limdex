@@ -37,6 +37,8 @@ class Document(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == "link" and attrs.get("rel") == "canonical":
+            return  # Checked alongside the Open Graph address.
         if "id" in attrs:
             self.ids.append(attrs["id"])
         if tag == "h1":
@@ -141,8 +143,37 @@ class SiteTests(unittest.TestCase):
             self.assertEqual((self.dist / "assets" / asset).read_bytes(), (build.ROOT / "assets" / asset).read_bytes())
         for name in ("docs-catalog.html", "extensions.html", "docs-privacy-policy.html", "downloads.html"):
             self.assertIn('href="catalog-privacy.html"', self.pages[name].html)
-            self.assertNotRegex(self.pages[name].html, r'href="https://(?:chromewebstore|addons.mozilla)')
-        self.assertIn('Chrome and Firefox store editions are for local testing only.', self.pages["downloads.html"].html)
+            self.assertNotIn('href="https://addons.mozilla.org', self.pages[name].html)
+        for name in ("docs-catalog.html", "extensions.html", "downloads.html"):
+            self.assertIn(f'href="{build.CHROME_STORE}"', self.pages[name].html)
+        downloads = self.pages["downloads.html"].html
+        self.assertIn(build.store_versions(), downloads)
+        self.assertNotIn("Build for Chrome", downloads)
+        self.assertNotIn("Developer mode", downloads)
+
+    def test_social_links_on_product_pages_only(self):
+        self.assertEqual(build.COMMUNITY["Discord"], "https://discord.gg/fBh9XFJJyP")
+        for url in build.COMMUNITY.values():
+            for page in ("index.html", "downloads.html", "catalog.html"):
+                self.assertIn(f'href="{url}"', self.pages[page].html)
+            self.assertNotIn(url, self.pages["docs-terms.html"].html)
+
+    def test_share_cards_have_a_public_url_and_packaged_image(self):
+        image = (self.dist / "assets" / build.SHARE_IMAGE).read_bytes()
+        self.assertEqual(image[:8], b"\x89PNG\r\n\x1a\n")
+        self.assertEqual((int.from_bytes(image[16:20]), int.from_bytes(image[20:24])), (1200, 630))
+        for name, page in self.pages.items():
+            if name.startswith("docs") or name == "catalog-privacy.html":
+                self.assertNotIn('property="og:', page.html)
+                self.assertNotIn("discord.gg/", page.html)
+                continue
+            path = build.product_slug(name.removesuffix("index.html").removesuffix(".html"))
+            self.assertIn(f'rel="canonical" href="https://limdex.app/{path}"', page.html)
+            self.assertIn(f'property="og:url" content="https://limdex.app/{path}"', page.html)
+            self.assertIn(f'property="og:image" content="https://limdex.app/assets/{build.SHARE_IMAGE}"', page.html)
+            self.assertIn('name="twitter:card" content="summary_large_image"', page.html)
+            self.assertEqual(page.html.count('href="https://discord.gg/'), 1)
+            self.assertIn(f'href="{build.COMMUNITY["Discord"]}">Discord', page.html)
 
     def test_policy_destinations_only_allow_exact_matches(self):
         for path in build.POLICY_LINKS | build.NOTICES:
@@ -230,7 +261,9 @@ class SiteTests(unittest.TestCase):
             for link in page.links:
                 if link.scheme:
                     self.assertTrue(link.geturl().startswith(build.GITHUB) or
-                                    link.geturl() in build.POLICY_LINKS, link.geturl())
+                                    link.geturl() in build.POLICY_LINKS or
+                                    link.geturl() in build.COMMUNITY.values() or
+                                    link.geturl() in (build.CHROME_STORE, build.FIREFOX_STORE), link.geturl())
                     continue
                 file = resolve(name, link.path)
                 self.assertFalse(file.startswith(("../", "/")), (name, file))
@@ -259,52 +292,62 @@ class SiteTests(unittest.TestCase):
             self.assertRegex(release["version"], r"^\d+\.\d+\.\d+$")
             self.assertTrue(release["filename"].endswith(".zip"))
             key = product["id"]
-            self.assertIn("downloads.html#" + key, [link.geturl() for link in self.pages[key + ".html"].links])
+            self.assertIn("downloads.html#" + build.product_slug(key), [link.geturl() for link in self.pages[build.product_slug(key) + ".html"].links])
             row = self.pages["downloads.html"].html.split(f'<section id="{key}"', 1)[1].split("</section>", 1)[0]
             section = 3 if key == "catalog" else 4
             guide = "catalog" if key == "catalog" else "install"
-            self.assertIn(f'href="docs-source.html#part-{section}"', row)
+            if key != "catalog":
+                self.assertIn(f'href="docs-source.html#part-{section}"', row)
             setup = f'docs-{guide}.html' + ('' if key == 'catalog' else f'?product={key}')
             self.assertIn(f'href="{setup}"', row)
-            self.assertIn(build.GITHUB + product["repo"] + "/tree/" + release["commit"], row)
+            if key == "catalog":
+                self.assertNotIn("Companion source", row)
+                self.assertEqual(row.count(build.CHROME_STORE), 1)
+                self.assertEqual("Connect to Market" in row, bool(build.CONNECTED_BROWSERS))
+            else:
+                self.assertIn(build.GITHUB + product["repo"] + "/tree/" + release["commit"], row)
             self.assertIn(release["version"], row)
-            self.assertIn(release["filename"] + ".sha256", row)
+            if key != "catalog":
+                self.assertIn(release["filename"] + ".sha256", row)
 
     def test_retired_releases_are_not_download_targets(self):
         self.assertNotIn("download href=", self.pages["downloads.html"].html)
         for page in self.pages.values():
             for link in page.links:
                 self.assertNotRegex(link.path, r"/releases/(tag|download)/")
-                if link.scheme and link.geturl() not in build.POLICY_LINKS:
+                if link.hostname == "github.com" and link.geturl() not in build.POLICY_LINKS:
                     self.assertIn(link.path.split("/")[2], {"limdex", "limdex-market", "limdex-trades", "limdex-catalog"})
 
-    def test_packaged_site_offers_only_the_verified_catalog_zip(self):
-        record = build.RELEASES["limdex-catalog"]
-        self.assertRegex(record["sha256"], r"^[a-f0-9]{64}$")
-        fixture = extension_zip(record["commit"], record["version"], record["version"])
+    def test_packaged_site_offers_only_the_verified_helper_zip(self):
+        record = build.RELEASES["limdex-market"]
+        fixture = extension_zip(record["helper_commit"])
         digest = hashlib.sha256(fixture).hexdigest()
-        with tempfile.TemporaryDirectory() as td, patch.dict(record, sha256=digest):
+        with tempfile.TemporaryDirectory() as td, patch.dict(record, helper_sha256=digest):
             folder = Path(td)
-            package = folder / record["filename"]
+            package = folder / "adurite-helper.zip"
             package.write_bytes(fixture)
             dist = folder / "site"
             with patch.object(build, "OUTPUT", dist):
-                build.build(package)
-                doc = Document(dist / "downloads.html")
+                build.build(adurite_zip=package)
                 target = "downloads/" + package.name
-                self.assertEqual([link.path for link in doc.links if link.path.endswith(".zip")], [target])
-                self.assertIn(digest, doc.html)
-                self.assertIn("docs-catalog.html", doc.html)
+                for page in ("downloads.html", "extensions.html"):
+                    doc = Document(dist / page)
+                    self.assertEqual([link.path for link in doc.links if link.path.endswith(".zip")], [target])
+                    self.assertIn(digest, doc.html)
+                    self.assertIn(build.CHROME_STORE, doc.html)
                 self.assertEqual((dist / target).read_bytes(), fixture)
                 package.write_bytes(b"tampered")
                 with self.assertRaisesRegex(ValueError, "SHA-256"):
-                    build.build(package)
+                    build.build(adurite_zip=package)
                 self.assertEqual((dist / target).read_bytes(), fixture)
                 build.build()
                 self.assertFalse((dist / target).exists())
 
     def test_desktop_update_controls_and_recovery(self):
         updates = self.pages["docs-updates.html"].html
+        self.assertIn("manual update from 0.2.2", updates)
+        self.assertIn("may miss version 0.2.3", updates)
+        self.assertIn('href="downloads.html"', updates)
         for text in ("Check for updates", "Build update", "Restart and update", "Limdex-recovery-"):
             self.assertIn(text, updates)
         self.assertIn("12 hours", self.pages["docs-privacy.html"].html)
@@ -318,7 +361,6 @@ class SiteTests(unittest.TestCase):
     def test_reviewed_zip_digest_cannot_override_stale_extension_metadata(self):
         for repo, key, arg, filename in (
             ("limdex-market", "helper_sha256", "adurite_zip", "adurite-helper.zip"),
-            ("limdex-catalog", "sha256", "catalog_zip", "rolimons-extension.zip"),
         ):
             record = build.RELEASES[repo]
             for fixture, reason in (
@@ -335,14 +377,10 @@ class SiteTests(unittest.TestCase):
                             build.build(**{arg: archive})
                     self.assertFalse(dist.exists())
 
-    def test_matching_embedded_versions_cannot_override_downloads(self):
-        release = build.RELEASES["limdex-catalog"]
-        package = extension_zip(release["commit"], "0.0.1", "0.0.1")
-        with tempfile.TemporaryDirectory() as td, patch.dict(release, sha256=hashlib.sha256(package).hexdigest()):
-            path = Path(td) / release["filename"]
-            path.write_bytes(package)
-            with self.assertRaisesRegex(ValueError, "version differs from Downloads"):
-                build.catalog_package(path)
+    def test_manual_catalog_archives_cannot_be_published(self):
+        for name in ("rolimons-extension.zip", build.RELEASES["limdex-catalog"]["filename"]):
+            with self.assertRaisesRegex(ValueError, "Adurite Helper"):
+                build.build(adurite_zip=Path(name))
 
     def test_windows_downloads_require_the_configured_worker(self):
         page = self.pages["downloads.html"].html
@@ -367,8 +405,8 @@ class SiteTests(unittest.TestCase):
 
     def test_windows_zip_cannot_be_bundled(self):
         for project in ("limdex-market", "limdex-trades"):
-            with self.assertRaisesRegex(ValueError, "Catalog ZIP"):
-                build.catalog_package(Path(build.RELEASES[project]["filename"]))
+            with self.assertRaisesRegex(ValueError, "Adurite Helper"):
+                build.build(adurite_zip=Path(build.RELEASES[project]["filename"]))
 
     def test_output_is_replaced_and_unreferenced_assets_are_omitted(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -379,6 +417,8 @@ class SiteTests(unittest.TestCase):
                 build.build()
             self.assertFalse((output / "obsolete.html").exists())
             referenced = {resolve(name, link.path) for name, page in self.pages.items() for link in page.links}
+            referenced.update(urlsplit(url).path.lstrip("/") for page in self.pages.values()
+                              for url in re.findall(r'property="og:image" content="([^"]+)"', page.html))
             for asset in (output / "assets").iterdir():
                 if asset.name != "OFL.txt":
                     self.assertIn("assets/" + asset.name, referenced)
@@ -399,15 +439,30 @@ class SiteTests(unittest.TestCase):
             self.assertIn("Limdex", title)
             titles.add(title)
             self.assertNotRegex(page.html, r'(src|srcset)="(https?:)?//')
-        self.assertEqual(len(titles), len(self.pages))
+        self.assertEqual(len(titles), len(self.pages) - 2)
         expected = {"index", "trade-bot", "rolimons", "catalog", "downloads", "docs",
                     "docs-install", "docs-trade-bot", "docs-rolimons", "docs-catalog", "docs-shortcuts",
                     "docs-privacy", "docs-terms", "docs-privacy-policy", "docs-updates", "docs-troubleshooting", "docs-architecture", "docs-source"}
-        expected.update({"extensions", "catalog-privacy"})
+        expected.update({"extensions", "catalog-privacy", "trades", "market"})
         nested = {"market/adurite-deals/index.html", "market/ad-poster/index.html",
                   "market/trade-alerts/index.html", "trades/upgrade-finder/index.html",
                   "trades/downgrade-finder/index.html"}
         self.assertEqual(set(self.pages), {name + ".html" for name in expected} | nested)
+
+    def test_product_urls_and_legacy_bookmarks(self):
+        redirects = (self.dist / "_redirects").read_text().splitlines()
+        for old, slug in (("trade-bot", "trades"), ("rolimons", "market")):
+            current = self.pages[slug + ".html"]
+            self.assertEqual(self.pages[old + ".html"].html, current.html)
+            self.assertIn(f'rel="canonical" href="https://limdex.app/{slug}"', current.html)
+            for suffix in ("", ".html", "/"):
+                self.assertIn(f"/{old}{suffix} /{slug} 301", redirects)
+            for page, doc in self.pages.items():
+                if page != "docs-terms.html":
+                    self.assertNotIn(old + ".html", [resolve(page, link.path) for link in doc.links if link.path])
+                    self.assertNotIn(f'downloads.html#{old}"', doc.html)
+            for anchor in (slug, old):
+                self.assertIn(anchor, self.pages["downloads.html"].ids)
 
     def test_downloads_keep_the_original_product_links_and_real_actions(self):
         html = self.pages["downloads.html"].html
@@ -416,11 +471,11 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(html.count('role="tab"'), 3)
         for p in build.PRODUCTS:
             key = p["id"]
-            self.assertIn(f'id="get-{key}" role="tab" aria-controls="{key}" href="#{key}"', html)
+            self.assertIn(f'id="get-{key}" role="tab" aria-controls="{key}" href="#{build.product_slug(key)}"', html)
             section = html.split(f'<section id="{key}"', 1)[1].split("</section>", 1)[0]
             self.assertIn(f'aria-labelledby="get-{key}"', section)
             self.assertNotIn('class="shot ', section)
-            self.assertEqual(section.count("<details"), 2 if key == "catalog" else 1)
+            self.assertEqual(section.count("<details"), 0 if key == "catalog" else 1)
             self.assertNotIn("download href=", section)
             if key != "catalog":
                 self.assertIn("64-bit Windows with Git and 64-bit Python 3.12", section)
@@ -437,16 +492,16 @@ class SiteTests(unittest.TestCase):
 
     def test_extensions_section_and_revisions(self):
         html = self.pages["downloads.html"].html
-        self.assertIn("Optional Chrome extensions", html)
+        self.assertIn("Optional browser extensions", html)
         for anchor in ("extensions", "credential-sync", "adurite-helper"):
             self.assertIn(anchor, self.pages["downloads.html"].ids)
-        for repo, folder in [("limdex-trades", "extension"), ("limdex-market", "adurite-extension")]:
-            revision = build.RELEASES[repo]["helper_commit" if repo == "limdex-market" else "commit"]
-            self.assertIn(f'{build.GITHUB}{repo}/tree/{revision}/{folder}', html)
+        self.assertNotIn("Extension source", html)
+        self.assertIn('<details class="helpers" open>', html)
         self.assertIn("unencrypted", html)
         helpers = html.split('<details class="helpers"', 1)[1].split("</details>", 1)[0]
-        self.assertEqual(re.findall(r"<h3>([^<]+)</h3>", helpers), ["Catalog", "Adurite Helper", "Credential Sync"])
-        for path in ("docs.html#market-connections", "#catalog", "docs-catalog.html#part-3",
+        self.assertEqual(re.findall(r"<h3>([^<]+)</h3>", helpers), ["Limdex Catalog", "Adurite Helper", "Credential Sync"])
+        self.assertEqual('href="docs-catalog.html#part-3"' in helpers, bool(build.CONNECTED_BROWSERS))
+        for path in ("docs.html#market-connections", "#catalog",
                      "docs-privacy.html#part-2", "docs-rolimons.html#part-5"):
             self.assertIn(f'href="{path}"', helpers)
         for page in self.pages.values():
@@ -500,8 +555,10 @@ class SiteTests(unittest.TestCase):
                 doc = Document(dist / "downloads.html")
                 self.assertEqual([link.path for link in doc.links if link.path.endswith(".zip")], [target])
                 self.assertIn(digest, doc.html)
+                self.assertLess(doc.html.index(build.CHROME_STORE), doc.html.index(target))
                 self.assertEqual((dist / target).read_bytes(), fixture)
-                self.assertIn(f'/tree/{record["helper_commit"]}/adurite-extension', doc.html)
+                source = Document(dist / "docs-source.html").html
+                self.assertIn(f'git switch --detach {record["helper_commit"]}', source)
                 self.assertNotIn(f'/tree/{record["commit"]}/adurite-extension', doc.html)
                 archive.write_bytes(b"corrupt")
                 with self.assertRaisesRegex(ValueError, "SHA-256"):
@@ -532,7 +589,10 @@ class SiteTests(unittest.TestCase):
             key = p["id"]
             href = f"docs-shortcuts.html#part-{i}"
             product = downloads.split(f'<section id="{key}"', 1)[1].split("</section>", 1)[0]
-            self.assertIn(href, product)
+            if key == "catalog":
+                self.assertNotIn(href, product)
+            else:
+                self.assertIn(href, product)
             self.assertIn(href, self.pages[f"docs-{key}.html"].html)
             rows = build.shortcut_list(key)
             self.assertNotIn(rows, product)
@@ -548,8 +608,12 @@ class SiteTests(unittest.TestCase):
 
     def test_release_digests_and_integrity_commands(self):
         html = self.pages["downloads.html"].html
-        for release in build.RELEASES.values():
+        for repo, release in build.RELEASES.items():
             self.assertIn(release["commit"], html)
+            if repo == "limdex-catalog":
+                self.assertNotIn(release["filename"], html)
+                self.assertIn(build.CHROME_STORE, html)
+                continue
             self.assertIn("Get-FileHash -Algorithm SHA256 .\\" + release["filename"], html)
 
     def test_only_the_initial_preview_on_the_home_product_extension_and_feature_pages_loads_eagerly(self):
@@ -620,10 +684,10 @@ class SiteTests(unittest.TestCase):
             key = feature["product"]
             route = build.feature_path(slug)
             html = self.pages[route].html
-            self.assertIn(f'href="../../{key}.html" aria-current="true"', html)
-            self.assertIn(f'href="../../downloads.html#{key}"', html)
+            self.assertIn(f'href="../../{build.product_slug(key)}.html" aria-current="true"', html)
+            self.assertIn(f'href="../../downloads.html#{build.product_slug(key)}">Get ', html)
             self.assertIn(f'href="../../docs-{key}.html#part-{feature["guide"]}"', html)
-            self.assertIn(f'href="../../{key}.html"', html)
+            self.assertIn(f'href="../../{build.product_slug(key)}.html"', html)
             self.assertIn('class="shot ad-poster"' if slug == "ad-poster" else 'class="feature-example"', html)
             self.assertIn('id="amount"', html)
         for k, v in [("product", "../x"), ("guide", -1), ("label", "invalid")]:
@@ -632,17 +696,37 @@ class SiteTests(unittest.TestCase):
         with patch.dict(build.FEATURES, {"../outside": build.FEATURES["trade-alerts"]}), self.assertRaises(ValueError):
             build.validate_content()
 
+    def test_catalog_has_one_default_install_action(self):
+        for packaged in (None, b"verified"):
+            downloads = build.downloads(packaged)
+            front = downloads.split('<section id="catalog"', 1)[1].split('</section>', 1)[0]
+            self.assertEqual(front.count(build.CHROME_STORE), 1)
+            self.assertNotIn("download href", front)
+            self.assertEqual("Connect to Market" in front, bool(build.CONNECTED_BROWSERS))
+            hub = build.extensions(packaged)
+            for page in (hub, downloads):
+                self.assertNotIn("Catalog Companion", page)
+                self.assertNotIn("rolimons-extension.zip", page)
+                self.assertNotIn("setup-companion", page)
+                self.assertEqual(page.count('data-guide="setup-adurite"'), int(bool(packaged)))
+                self.assertEqual(page.count('id="setup-adurite"'), int(bool(packaged)))
+                self.assertEqual(page.count("assets/chrome-extensions.webp"), int(bool(packaged)))
+                self.assertNotIn("tampermonkey", page.lower())
+                self.assertNotIn("Extension source", page)
+        self.assertNotIn("tampermonkey", "".join(build.docs().values()).lower())
+        self.assertNotIn("tampermonkey", (build.ROOT / "main.js").read_text(encoding="utf8").lower())
+
     def test_extensions_are_discoverable_from_every_page(self):
         for name, doc in self.pages.items():
             self.assertIn("extensions.html", {resolve(name, link.path) for link in doc.links})
         page = self.pages["extensions.html"]
         for target in ("catalog", "adurite-helper", "credential-sync"):
             self.assertIn(target, page.ids)
-        self.assertIn('href="downloads.html#catalog"', page.html)
-        self.assertIn('/extension">Extension source', page.html)
+        self.assertIn('href="catalog.html"', page.html)
+        self.assertNotIn("Extension source", page.html)
         for path in ("docs-privacy.html#part-2", "docs-rolimons.html#part-5", "docs-catalog.html#part-1"):
             self.assertIn(f'href="{path}"', page.html)
-        for warning in ("unencrypted", "optional", "never places an order"):
+        for warning in ("unencrypted", "Optional extensions", "never places an order"):
             self.assertIn(warning, page.html)
 
     def test_inline_text_escapes_markup_and_limits_destinations(self):

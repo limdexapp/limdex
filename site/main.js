@@ -89,7 +89,7 @@ function stateWithArchitecture(target) {
 const architecture = all(".architecture");
 if (architecture.length) {
   const links = all("a[href]:not([aria-current]):not([data-build])").filter(a =>
-    /^(?:downloads|docs-install|docs-source)\.html(?:\?product=(?:trade-bot|rolimons))?(?:#(?:trade-bot|rolimons|build-trade-bot|build-rolimons|part-[14]))?$/.test(a.getAttribute("href"))
+    /^(?:downloads|docs-install|docs-source)\.html(?:\?product=(?:trade-bot|rolimons))?(?:#(?:trades|market|trade-bot|rolimons|build-trade-bot|build-rolimons|part-[14]))?$/.test(a.getAttribute("href"))
   );
   function choose(target) {
     const win32 = target === "x86";
@@ -208,7 +208,7 @@ window.addEventListener("pageshow", () => {
 function legacyOffer() {
   const hash = location.hash;
   if (select(".flight") && ["#by-value", "#by-rap"].includes(hash)) {
-    location.replace(new URL("trade-bot.html" + hash, location.href));
+    location.replace(new URL("trades.html" + hash, location.href));
   }
 }
 legacyOffer();
@@ -519,7 +519,10 @@ if (all("[data-install-next-product]").length) {
 // Downloads keeps its product fragments usable without JavaScript.
 const tabs = all('.download-tabs [role="tab"]');
 if (tabs.length) {
-  const fragment = tab => "#" + tab.getAttribute("aria-controls");
+  // Keep public fragments separate from the panel IDs used by the release Worker.
+  const fragments = new Map(tabs.map(tab => [tab.getAttribute("aria-controls"), tab.hash]));
+  const fragment = tab => fragments.get(tab.getAttribute("aria-controls"));
+  const matchesPanel = key => location.hash === fragments.get(key) || location.hash === "#" + key;
   const helpers = select("details.helpers");
   const helperLink = select("[data-extensions-link]");
   const catalogLink = select("[data-catalog-link]");
@@ -544,7 +547,7 @@ if (tabs.length) {
     else url.searchParams.delete("product");
     if (key === "catalog" || target !== "x86") url.searchParams.delete("arch");
     else url.searchParams.set("arch", "x86");
-    url.hash = helper ? "extensions" : key;
+    url.hash = helper ? "extensions" : fragments.get(key);
     return url;
   }
   function buildURL(key) {
@@ -567,6 +570,8 @@ if (tabs.length) {
     helperLink.href = productURL(key, true).href;
     catalogLink.href = productURL("catalog").href;
     catalogLink.hidden = key === "catalog";
+    // The standalone extension needs no Windows add-ons. Keep direct helper links usable.
+    helpers.hidden = key === "catalog" && !["#extensions", "#extensions-heading", "#credential-sync", "#adurite-helper"].includes(location.hash);
     for (const build of builds) {
       const open = location.hash === "#build-" + build.key && key === build.key;
       if (build.link) {
@@ -589,8 +594,7 @@ if (tabs.length) {
     }
   }
   function restore() {
-    const helperFragment = ["#extensions", "#extensions-heading", "#credential-sync", "#adurite-helper"].includes(location.hash);
-    helpers.open = typeof history.state?.limdexHelpersOpen === "boolean" ? history.state.limdexHelpersOpen : helperFragment;
+    helpers.open = history.state?.limdexHelpersOpen ?? true;
     const build = builds.find(item => location.hash === "#build-" + item.key);
     if (build) {
       show(select("#get-" + build.key));
@@ -602,8 +606,7 @@ if (tabs.length) {
       show(selected || (location.hash === "#adurite-helper" ? select("#get-rolimons") : tabs[0]));
       return;
     }
-    const hash = location.hash === "#market" ? "#rolimons" : location.hash;
-    show(tabs.find(tab => fragment(tab) === hash || "#" + tab.id === hash) || tabs[0]);
+    show(tabs.find(tab => matchesPanel(tab.getAttribute("aria-controls")) || "#" + tab.id === location.hash) || tabs[0]);
   }
   function navigate(url, tab, shortcut, shortcutKey, helperState = helpers.open) {
     const target = architectureFromURL();
@@ -664,7 +667,7 @@ if (tabs.length) {
     restoreAfterTraversal();
     const closed = history.state?.limdexFocusTransition;
     const build = builds.find(item => location.hash === "#build-" + item.key ||
-      (["close-build", "close-build-action"].includes(closed?.shortcut) && closed.shortcutKey === item.key && location.hash === "#" + item.key));
+      (["close-build", "close-build-action"].includes(closed?.shortcut) && closed.shortcutKey === item.key && matchesPanel(item.key)));
     const destination = location.href;
     const target = closed?.shortcut === "close-build-action" ? (build?.link || build?.summary) : build?.summary;
     if (target) setTimeout(() => { if (location.href === destination) focusTarget(target); }, 0);
@@ -931,6 +934,17 @@ if (viewer.showModal) {
   };
 }
 
+// A download starts a local file transfer. Chrome still requires manual setup.
+for (const link of all("a[download][data-guide]")) {
+  link.addEventListener("click", event => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    const guide = document.getElementById(link.dataset.guide);
+    guide.open = true;
+    guide.querySelector("summary").focus({preventScroll: true});
+    guide.scrollIntoView({block: "start"});
+  });
+}
+
 for (const button of all(".copy")) {
   let reset;
   button.onclick = async () => {
@@ -988,9 +1002,10 @@ if (search) {
     "docs-rolimons.html#part-1": "ad poster auto post",
     "docs-rolimons.html#part-6": "discord setup webhook bot token channel notifications",
     "docs-rolimons.html#part-7": "discord sender message attachments saved setups",
-    "docs-catalog.html#part-1": "install extension chrome setup",
+    "docs-catalog.html#part-1": "install extension chrome firefox setup",
     "docs-catalog.html#part-2": "custom filters sellers owners total copies hoarded upmark export copy download ids",
-    "docs-catalog.html#part-6": "firefox chrome companion store compare editions availability",
+    "docs-catalog.html#part-3": "stage staging send market connector connect native messaging",
+    "docs-catalog.html#part-6": "firefox chrome web store availability settings editions",
     "catalog-privacy.html#part-1": "privacy catalog store firefox chrome",
     "docs-troubleshooting.html#part-8": "support contact help",
     "docs-privacy-policy.html#part-1": "privacy policy notice",
@@ -999,7 +1014,7 @@ if (search) {
     "docs-terms.html#part-4": "artwork license notice",
     "docs-privacy.html#part-2": "credential sync cookie cookies importer permissions extension",
     "docs-rolimons.html#part-3": "adurite deals free listing scraper snipe public uaid copy item history",
-    "docs-rolimons.html#part-5": "adurite helper extension sniper tampermonkey",
+    "docs-rolimons.html#part-5": "adurite helper extension match listing price highlight",
     "docs-privacy.html#part-3": "security report",
     "docs-troubleshooting.html#part-1": "help problem error blank window black white startup launch open older install previous settings",
     "docs-troubleshooting.html#part-7": "discord not working webhook failed alerts missing notifications disconnected",

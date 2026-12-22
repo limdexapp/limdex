@@ -6,11 +6,13 @@ From the repository root, run `python site/build.py` with Python 3.12. It replac
 
 Home renders direct product and setup links alongside five named app screens in `build.py`. Selecting a screen updates its fragment with `replaceState`, preserves focus, and restores the selection on reload. Without scripting, screen choices link to the relevant guide and all screen examples remain visible. Historical home fragments continue to lead to their product or comparison. Product pages use short feature notes and native proof. Downloads extensions use a native disclosure. The Downloads page reads versions and revisions from `releases.json`.
 
-The homepage links directly to each product, setup path and guide.
+Use `/trades` and `/market` for product pages and `/downloads#trades` and `/downloads#market` for installers. The generated `_redirects` file sends old product URLs to the matching page. Keep that file at the root of the Cloudflare assets directory. Old HTML filenames remain in the ZIP for offline bookmarks and the versioned agreement. The download panels keep their original IDs for old links and the Windows delivery adapter.
 
 | Page | File inside the site ZIP |
 | --- | --- |
-| Chrome extensions | `extensions.html` |
+| Limdex Trades | `trades.html` |
+| Limdex Market | `market.html` |
+| Browser extensions | `extensions.html` |
 | Free Adurite scraper | `market/adurite-deals/index.html` |
 | Trade Alerts | `market/trade-alerts/index.html` |
 | Ad Poster | `market/ad-poster/index.html` |
@@ -21,14 +23,14 @@ Serve `index.html` as the directory index. Keep subdirectories intact. For examp
 
 ## Policies and licenses
 
-The footer links to `docs-privacy-policy.html` and `docs-terms.html`. The Chrome Web Store and Firefox Add-ons notice lives at `catalog-privacy.html`. Edit all three dated entries in `guides.json`. Keep store actions hidden until the listing URLs are verified. Keep `docs-privacy.html` for local storage, permissions and removal instructions. Links to providers and the privacy address must match the destinations in `POLICY_LINKS` in `build.py`. Keep the policy dates, age guidance and data practices aligned with each release.
+The footer links to `docs-privacy-policy.html` and `docs-terms.html`. The Chrome Web Store and Firefox Add-ons notice lives at `catalog-privacy.html`. Edit all three dated entries in `guides.json`. Show store actions only for verified listing URLs. Keep `docs-privacy.html` for local storage, permissions and removal instructions. Links to providers and the privacy address must match the destinations in `POLICY_LINKS` in `build.py`. Keep the policy dates, age guidance and data practices aligned with each release.
 
 Maintain the [license notice](../docs/attribution.md) in one place. The source ZIP includes the notice. The static ZIP includes `ATTRIBUTION.txt` with local paths to the MIT and Manrope licenses. Check the links under **Terms of Use** after packaging.
 
 ## Edit content
 
 - Use `features.json` for each feature’s slug, parent product, label, guide section and workflow notes. Keep the software previews and feature calculations in `build.py` consistent with the verified item values and matching captures. Check the rendered examples with the site unit tests and `tools/check_browser.py`.
-- Catalog guide filter counts are cumulative for the captured dataset, not live totals. Keep the three counts paired with the verified companion replay and popup.
+- Catalog guide filter counts are cumulative for the captured dataset, not live totals. Keep the three counts paired with the verified Catalog replay and popup.
 - Include the actual app controls in example screenshots. The presence of an extension in a Market screenshot shows an offline configuration. The website never detects a visitor’s extensions.
 
 - Keep route IDs stable in `products.json` and `guides.json`. Each guide names its next guide. Append sections to preserve existing `#part-N` links.
@@ -47,9 +49,10 @@ Maintain the [license notice](../docs/attribution.md) in one place. The source Z
 - The home page uses native scrolling and direct product anchors. Windows move with scroll on larger displays. Respect reduced motion. Keep setup accessible from the header, each section, the final links and the product lead.
 - Each entry in WALKS in the builder uses paired light and dark WebM recordings and lossless WebP stills. Capture the actual app with verified public inputs and offline transports. Never contact recipients or use logged-in profiles. Only the most visible walkthrough plays. When replacing a clip, check the mobile cuts in main.js against both recordings. Each cut uses a time in seconds and an optional crop in source pixels. Keep the poster when motion is reduced, data saving is active, playback is blocked or scripts are unavailable. Desktop previews in the guides retain the native-size viewer.
 - At 480px and below, selecting Review shows the native proposal card beneath the editor in place of its feature note. Both totals fit together. Only the editor opens the viewer.
-- Screenshot links retain descriptive accessible names, a zoom cursor and keyboard access, and open the same themed image. Lead with the five additional Rolimon’s filters. The homepage playground uses five verified companion results. Apply one minimum to this fixed sample at a time. Hoarded uses available copies and Upmark uses listing price relative to assigned value for these valued items. Keep counts in the guide and show how to use matching IDs in Trades (paste) and Market (Windows helper). Keep native popups and detail images out of the viewer.
-- Use the paired native captures in `assets/`. Keep app windows and extension popups at their native proportions. The Discord recording focuses on the composer. Catalog uses the original Rolimon’s catalog in both themes, with the companion popup matching the selected site theme. The viewer opens the same themed file. It fits the whole image when that is a useful enlargement and otherwise allows native-size panning. A tap opens on the chosen detail. Keyboard activation opens on the subject. The dialog title states the pictured status or example. Check a single tap on Close after a fast pan, plus drag cancellation and keyboard dismissal. Do not include standalone item artwork or raw data.
-- Keep each product’s full Git commit in `releases.json`. The optional Catalog download must match the recorded version, commit and SHA-256. To bundle it, add `--catalog-zip PATH` to `python site/build.py` or `python tools/package_site.py`. For Adurite Helper, run `python tools/package_adurite_helper.py` at the separate `helper_commit` in Market. Keep that revision and `helper_sha256` paired even when the desktop release advances. Supply `--adurite-zip PATH` separately. The site checks both package hashes independently. Credential Sync stays in the Trades source folder because its native host uses the desktop folder layout. The standard build always works without a ZIP. It offers source instructions and removes previous package files. Never add a Windows binary to the static site.
+- Screenshot links retain descriptive accessible names, a zoom cursor and keyboard access, and open the same themed image. Lead with the five additional Rolimon’s filters. The homepage playground uses five verified Catalog results. Apply one minimum to this fixed sample at a time. Hoarded uses available copies and Upmark uses listing price relative to assigned value for these valued items. Keep counts in the guide and show how to use matching IDs in Trades (paste) and Market (optional Windows connector). Keep native popups and detail images out of the viewer.
+- Use the paired native captures in `assets/`. Keep app windows and extension popups at their native proportions. The Discord recording focuses on the composer. Catalog uses the original Rolimon’s catalog in both themes, with the Catalog popup matching the selected site theme. The viewer opens the same themed file. It fits the whole image when that is a useful enlargement and otherwise allows native-size panning. A tap opens on the chosen detail. Keyboard activation opens on the subject. The dialog title states the pictured status or example. Check a single tap on Close after a fast pan, plus drag cancellation and keyboard dismissal. Do not include standalone item artwork or raw data.
+- Verify each public store listing before updating `limdex-catalog` in `releases.json`. Keep the Chrome version, filename, package hash and source revision together. Leave `firefox_version` null until the Firefox listing is public. Either browser can enable the 1.4 connection independently.
+- Keep each product’s full Git commit in `releases.json`. Catalog uses the existing Chrome Web Store listing. Never include its review ZIP in the site. For Adurite Helper, run `python tools/package_adurite_helper.py` at the pinned Market revision. From the site checkout, run `python tools/prepare_helper.py ORIGINAL_ZIP build/optional/adurite-helper.zip` and use the resulting file with `--adurite-zip`. The preparation step verifies the original digest, revises the packaged setup notes and records the change in the build metadata. It preserves the extension code. Keep the original digest, helper commit and prepared digest together when reviewing updates. Credential Sync stays in the Trades source folder because its native host uses the desktop folder layout. The standard build always works without a ZIP. It offers source instructions and removes previous package files. Never add a Windows binary to the static site.
 - Use `assets/mark.svg` and `assets/palette.css` for branding. With all checkouts side by side, run `python tools/sync_brand.py`. Repository slugs take priority over native integration folder names. The optional `--write` updates sibling copies. Add `--render` only to regenerate icons with Pillow and Playwright Chromium.
 
 ## Verify
@@ -73,3 +76,13 @@ Use the contents of the verified `limdex-site.zip` on a dedicated HTTPS origin. 
 Each HTML page also carries a restrictive Content Security Policy and sends no referrer. It allows only local scripts, styles and images, plus the embedded Manrope font. No inline scripts, inline styles or data connections are necessary. Blocking framing and MIME sniffing requires the HTTP headers. The page policy cannot protect against a compromised origin replacing the policy itself. Check package hashes against a separately trusted revision.
 
 After hosting changes, inspect actual response headers on a page, a script and both extension ZIPs. Confirm the browser can load both themes, run search, open images, copy a checksum command and download the expected extension bytes. Confirm a page cannot be framed. Test direct file use separately. No deployment is required for local review.
+
+## Extension install controls
+
+Catalog links to the published Chrome listing. Enable each browser’s install and connection guidance only after verifying its live store version. Only builds supplied with reviewed ZIPs show their download actions. Native disclosures work without JavaScript. With scripting enabled, each ZIP action also opens its own guide.
+
+The Chrome icon is from [Google Chrome](https://www.google.com/chrome/static/images/chrome-logo-m100.svg). The extension controls are a cropped screenshot from a clean Chrome profile. They illustrate navigation and do not indicate endorsement.
+
+## Store availability
+
+Use the live Chrome listing to verify the Catalog version in releases.json. Set firefox_version to the verified public desktop Firefox version only after confirming the listing works without an account. Leave it null while unavailable. The builder shows each install independently and names the browsers with Catalog 1.4 support. Verify a signed install, consent, export and the optional Windows handoff before enabling the corresponding release. Keep the Chrome source revision and ZIP checksum aligned with the published package.

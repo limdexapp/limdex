@@ -4,15 +4,14 @@
 
 ## Manual ZIP
 
-Select **Prefer a manual ZIP?** on the installer review page. Review the terms for the selected ZIP. If you agree, check the box and choose **Agree and download**. Keep **Verify this ZIP** open for the hash and source revision. If only a source build is offered, [clone the project](#source-checkouts) and build the package using its README. Catalog can use its own ZIP when available.
+Select **Prefer a manual ZIP?** on the installer review page. Review the terms for the selected ZIP. If you agree, check the box and choose **Agree and download**. Keep **Verify this ZIP** open for the hash and source revision. If only a source build is offered, [clone the project](#source-checkouts) and build the package using its README.
 
 [Verify the ZIP](../README.md#verify-and-install) first. The Windows ZIP contains loose files. Create the matching `dist` folder shown below and use **Extract All** to unpack directly into it. Keep your existing installation separate.
 
 - Open `Trade Bot Ecosystem\dist\UnifiedApp.exe` for Windows trade review.
 - Open `Rolimons Ecosystem\dist\RolimonsApp.exe` for Windows ads and alerts.
-- For the GitHub Catalog companion, extract into `Rolimons Extension`. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select the folder containing `manifest.json`. Reload the Rolimon’s catalog. Check the extension's ID preview, then choose **Copy** or **Download**.
+- Add [Catalog from the Chrome Web Store](https://chromewebstore.google.com/detail/limdex-catalog/bhdhbhoeibkjhcajcpanjknkigcnkhmd), choose **Allow filtering** and reload the catalog. Disable any old unpacked Catalog copy first. Copy and Download work without Market.
 
-The separate Chrome and Firefox store editions use the browser’s installation flow when listed. They filter and export without the Market connection. Use only one Catalog edition at a time. Never load the Chrome companion ZIP in Firefox.
 
 Keep the desktop runtime folder `_internal` beside its executable. Startup can contact providers. Start with blank settings and keep services stopped. Check **Settings** before adding account details. Back up the installation’s `data` folder privately with the app closed.
 
@@ -20,7 +19,7 @@ Keep the desktop runtime folder `_internal` beside its executable. Startup can c
 
 Build Windows apps on x64 using a separate checkout per architecture. Choose `--arch x64` for a 64-bit build or `--arch x86` for a 32-bit build in both environment setup and release preparation. Market x86 has an additional curl build step in its README. Install WebView2 Evergreen and the matching Visual C++ v14 runtime even if another architecture is already installed.
 
-With repository access, clone the components you need. The optional native helpers rely on these sibling names. For a flat ZIP from current source, create the corresponding product folder and extract Windows files under `dist` or Chrome files directly into `Rolimons Extension`.
+With repository access, clone the components you need. The optional native helpers rely on these sibling names. Catalog from the Chrome Web Store does not need a sibling folder.
 
 ```powershell
 git clone https://github.com/limdexapp/limdex-market.git "Rolimons Ecosystem"
@@ -44,7 +43,7 @@ Market’s **Add channel** lets you split alerts under **Channel assignments**. 
 
 Adurite Deals and Adurite Helper require age 18 or older. In Market, select the puzzle piece beside Settings or open **Settings → Extensions**. Choose **Set up** for any extension you want. Keep Chrome open and allow about a minute for **Connected**. If you see **Not detected**, check that the latest extension is enabled at `chrome://extensions`. Market checks for a [local signal](architecture.md) from each extension independently.
 
-- [Catalog](https://github.com/limdexapp/limdex-catalog) adds **Adurite Deals → Catalog** while connected. Install its Windows host to stage IDs and filters. The tab stays available with staged items, saved filters or loaded Catalog targets.
+- [Catalog](https://github.com/limdexapp/limdex-catalog) 1.4 can send IDs and filters to Market 0.2.5 on Windows. Enable the connector in Market, then choose **Connect to Market** in Catalog settings. Choose **Send to Market** in the preview and review the items in **Adurite Deals → Catalog** before loading. The tab stays available with staged items, saved filters or loaded Catalog targets.
 - [Adurite Helper](https://github.com/limdexapp/limdex-market/tree/main/adurite-extension) works with new Market alerts while connected. For plain Adurite links, clear **Use Adurite Helper when connected** and save.
 - [Credential Sync](https://github.com/limdexapp/limdex-trades/tree/main/extension) starts with every service off. Detection never enables syncing or grants site access. Review the Windows host and file locations before opting in. Credential Sync 1.2.2 with apps 0.2.2 or later protects stored sessions. Older files may be unencrypted.
 

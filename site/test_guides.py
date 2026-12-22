@@ -10,6 +10,17 @@ class GuideTests(unittest.TestCase):
     def setUpClass(cls):
         cls.pages = build.docs()
 
+    def test_store_privacy_matches_published_notice(self):
+        reference = (build.ROOT / "store-privacy-reference.md").read_text(encoding="utf-8")
+        reference = reference.replace("https://limdex.app/docs-terms.html#part-1", "docs-terms.html#part-1")
+        reference = reference.replace("https://limdex.app/docs-privacy.html#part-1", "docs-privacy.html#part-1")
+        guide = next(item for item in build.GUIDES if item["id"] == "catalog-privacy")
+        blocks = ["# " + guide["title"], "Effective " + guide["effective"], guide["intro"]]
+        for section in guide["sections"]:
+            blocks.append("## " + section["title"])
+            blocks.extend(section["paragraphs"])
+        self.assertEqual("\n\n".join(blocks), reference.strip())
+
     def test_drop_detection_example_and_controls(self):
         page = self.pages["docs-catalog.html"]
         self.assertIn("Three value bands set tolerances in Robux", page)
@@ -74,7 +85,7 @@ class GuideTests(unittest.TestCase):
         self.assertIn("Both x64 and x86 builds were tested on 64-bit Windows (AMD64)", install)
         self.assertIn("a 32-bit Windows installation remains unverified", install)
         catalog = self.pages["docs-catalog.html"]
-        self.assertIn("Tested with Chromium 111", catalog)
+        self.assertIn("Tested with Chromium 151", catalog)
         self.assertIn("Chrome 111 itself remains unverified", catalog)
         trades = self.pages["docs-trade-bot.html"]
         for warning in ["complete an age check", "Roblox Plus", "two free trades", "South Korea",
@@ -97,23 +108,28 @@ class GuideTests(unittest.TestCase):
         self.assertNotIn("Get the Helper ZIP from", helper)
         bundled = unescape(build.docs(helper=b"packaged")["docs-rolimons.html"].split('id="part-5"', 1)[1].split('id="part-6"', 1)[0])
         self.assertIn("Get the Helper ZIP from", bundled)
-        self.assertIn("git switch --detach " + build.RELEASES["limdex-market"]["helper_commit"], helper)
-        self.assertIn("python tools/package_adurite_helper.py", helper)
-        self.assertIn("Packaging failed", helper)
+        self.assertIn("docs-source.html#part-6", helper)
+        self.assertNotIn("git switch", bundled)
+        self.assertNotIn("build", bundled.lower())
+        source = self.pages["docs-source.html"]
+        self.assertIn("git switch --detach " + build.RELEASES["limdex-market"]["helper_commit"], source)
+        self.assertIn("python tools/package_adurite_helper.py", source)
+        self.assertIn("Packaging failed", source)
         stage = self.pages["docs-catalog.html"].split('id="part-3"', 1)[1].split('id="part-4"', 1)[0]
         self.assertIn("for adults only", stage)
         self.assertIn('href="docs-terms.html#part-1"', stage)
 
     def test_store_local_testing_and_update_signing(self):
         editions = self.pages["docs-catalog.html"].split('id="part-6"', 1)[1]
-        for text in ("not listed yet", "extract the Chrome ZIP", "chrome://extensions", "Load unpacked",
-                     "about:debugging", "This Firefox", "Load Temporary Add-on", "Firefox ZIP",
-                     "removed when Firefox restarts", "signed, published listing"):
+        for text in (build.store_versions(), "Catalog 1.4 for Firefox requires Firefox 140",
+                     "Deals, profiles and the Windows connection start off"):
             self.assertIn(text, editions)
+        self.assertNotIn("Load unpacked", editions)
+        self.assertNotIn("Developer mode", editions)
         updates = self.pages["docs-updates.html"]
         self.assertIn("signed release metadata identifying the source revision", updates)
         self.assertIn("locally built executable is unsigned", updates)
-        self.assertIn("Firefox temporary add-ons must be loaded again after restart", updates)
+        self.assertIn("Chrome updates Catalog automatically", updates)
 
     def test_send_poster_and_blank_window_guidance(self):
         trades = self.pages["docs-trade-bot.html"].split('id="part-4"', 1)[1].split('id="part-5"', 1)[0]
@@ -139,19 +155,21 @@ class GuideTests(unittest.TestCase):
 
     def test_catalog_store_consent_and_retention(self):
         guide = self.pages["docs-catalog.html"]
-        companion = guide.split('id="part-2"')[0]
+        install = guide.split('id="part-2"')[0]
         editions = guide.split('id="part-6"')[1]
         notice = self.pages["catalog-privacy.html"]
         for feature in ("1.3.1", "1.4.0", "Firefox needs Market 0.2.5", "website content and website activity", "nativeMessaging", "Send to Market", "Disconnect Market"):
             self.assertIn(feature, notice)
         for label in ("Allow filtering", "Not now", "Turn off"):
-            self.assertNotIn(label, companion)
+            if label != "Turn off":
+                self.assertIn(label, install)
             for page in (editions, notice, self.pages["search.js"]):
                 self.assertIn(label, page)
         for page in (editions, notice):
             self.assertIn("reload any open catalog tabs", page)
-            self.assertIn("reload all open catalog tabs", page)
             self.assertIn("incognito windows", page)
+        self.assertIn("reload open Rolimon’s tabs", editions)
+        self.assertIn("reload all open catalog tabs, Deals and player profiles", notice)
         self.assertIn('href="catalog-privacy.html#part-3"', editions)
         self.assertIn('href="docs-catalog.html#part-6"', self.pages["docs-troubleshooting.html"])
         for text in ("no catalog data or other settings", "leaves saved data in place",
@@ -161,10 +179,10 @@ class GuideTests(unittest.TestCase):
                      "site storage for the Drop Detection switch", "Prerelease builds", "clear site data"):
             self.assertIn(text, notice)
 
-    def test_store_export_example_shows_the_opt_out(self):
+    def test_settings_example_shows_the_opt_out(self):
         export = build.IMAGES["store-export"]
-        self.assertEqual(export["full"], [320, 390])
-        self.assertIn("five matching IDs", export["caption"])
+        self.assertEqual(export["full"], [320, 280])
+        self.assertIn("Turn off filtering", export["caption"])
         guide = self.pages["docs-catalog.html"]
         self.assertIn('src="assets/store-export.webp" data-light-href="assets/store-export-light.webp"', guide)
 
@@ -173,7 +191,7 @@ class GuideTests(unittest.TestCase):
         self.assertEqual(guide.count('src="assets/popup.webp"'), 1)
         self.assertEqual(guide.count('src="assets/store-export.webp"'), 1)
         self.assertIn('href="docs-catalog.html#part-2">Try the filter and export example</a>', guide)
-        self.assertIn("specific item IDs override them", guide)
+        self.assertIn("Specific item IDs override them", guide)
 
     def test_market_wanted_capture_matches_guide_section(self):
         guide = self.pages["docs-rolimons.html"]
@@ -200,9 +218,8 @@ class GuideTests(unittest.TestCase):
     def test_catalog_build_commands_match_their_edition(self):
         source = self.pages["docs-source.html"].split('id="part-3"', 1)[1].split('id="part-4"', 1)[0]
         self.assertIn("Package Limdex Catalog", source)
-        companion, stores = source.split('class="command-label">Chrome and Firefox store test builds')
-        self.assertIn('class="command-label">Chrome companion', companion)
-        self.assertIn('python tools/package_extension.py', companion)
+        self.assertNotIn("package_extension.py", source)
+        stores = source.split('class="command-label">Chrome and Firefox store test builds')[1]
         self.assertIn('python tools/package_stores.py</code>', stores)
         self.assertIn('python tools/package_stores.py --from-source', stores)
 

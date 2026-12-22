@@ -64,6 +64,8 @@ nav a:is(:hover,[aria-current]),.location a:hover { color:var(--accent) }
 .text:hover { text-decoration:underline }
 .actions { flex-wrap:wrap; gap:10px 26px }
 footer { border-top:1px solid var(--border); color:var(--muted); font-size:14px }
+footer .wrap > p { flex-shrink:0; max-width:100% }
+footer .footer-links { max-width:100% }
 footer .brand { color:var(--text); font-size:20px; width:fit-content; margin-bottom:4px }
 footer .wrap { padding-block:32px; gap:18px; justify-content:space-between }
 footer nav { max-width:700px; justify-content:flex-end; flex-wrap:wrap; gap:0 24px; font-weight:700 }
@@ -266,18 +268,27 @@ figure { min-width:0 }
 .download-tabs [role="tab"]:hover { background:none; color:var(--accent) }
 .download-tabs [role="tab"][aria-selected="true"] { background:none; box-shadow:none; border-color:var(--accent) }
 /* Match the initial panel before deferred scripts run. The links also work offline without JS. */
-.downloads:not(:has(.release:target, .build-panel:target)) .release:not([role]):not(:first-of-type),
+.downloads:not(:has(.release:target, .release-overview:target, .build-panel:target)) .release:not([role]):not(:first-of-type),
 .downloads:has(.release:target) .release:not([role]):not(:target),
+.downloads:has(.release-overview:target) .release:not([role]):not(:has(.release-overview:target)),
 .downloads:has(.build-panel:target) .release:not([role]):not(:has(.build-panel:target)) { display:none }
-.release { scroll-margin-top:160px }
+.release,.release-overview { scroll-margin-top:160px }
 .release-overview {
   display:grid; grid-template-columns:minmax(0,1fr) 42%; align-items:center;
   gap:var(--space); padding-block:34px
 }
 .release-overview figure { width:100%; max-width:380px; justify-self:center }
 .release .editions { color:var(--muted); font-size:15px; margin:-8px 0 20px }
-.release .editions span { display:flex; flex-wrap:wrap; gap:0 20px }
-.release .editions a { padding-block:4px }
+.catalog-choices { padding:30px 0 12px }
+.edition {
+  display:grid; grid-template-columns:1fr 264px; align-items:center;
+  gap:20px; padding-block:22px
+}
+.edition h3 { margin:0; line-height:1.35; font-size:21px; letter-spacing:-.02em }
+.edition small { margin-left:4px; display:inline-block; font-size:14px; font-weight:550; letter-spacing:0; color:var(--muted) }
+.edition p { margin-top:6px; color:var(--muted); max-width:62ch }
+.edition .button { width:100% }
+.catalog-choices .actions { gap:0 24px }
 .release h2 { font-size:clamp(30px,3vw,40px); letter-spacing:-.04em }
 .release .description { margin:14px 0 24px; font-size:18px; color:var(--muted); max-width:38ch }
 .architecture {
@@ -291,6 +302,7 @@ figure { min-width:0 }
 .architecture input { margin:0; width:18px; height:24px; accent-color:var(--accent); cursor:pointer }
 .download-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 20px }
 .download-heading .text { font-size:15px }
+#catalog.release:not([role]):target ~ .helpers { display:none }
 .helpers { margin-top:38px }
 .helpers h2 { font-size:clamp(23px,2vw,28px); margin-bottom:8px }
 .helpers > .actions { margin-bottom:12px; gap:0 22px }
@@ -488,6 +500,9 @@ dialog::backdrop { background:color-mix(in srgb, var(--sunken) 76%, transparent)
   .bar nav a[aria-current] { box-shadow:none; background:var(--card); border-radius:8px }
   .product { padding-top:34px }
   .product h1 { font-size:clamp(34px,8vw,42px) }
+  .catalog-choices { padding-top:22px }
+  .edition { grid-template-columns:minmax(0,1fr); gap:14px; padding-block:18px }
+  .edition .button { max-width:340px }
   .release-overview { gap:24px; grid-template-columns:minmax(0,1fr) 40% }
   .release .actions { gap:4px 14px }
   .release .button { padding-inline:14px }
@@ -507,6 +522,7 @@ dialog::backdrop { background:color-mix(in srgb, var(--sunken) 76%, transparent)
   .download-tabs [role="tab"] .icon { display:block; width:18px; height:18px }
   .release-overview { grid-template-columns:minmax(0,1fr); padding-block:25px; gap:20px }
   .release .actions { justify-content:space-between }
+  .catalog-choices .actions { display:grid; grid-template-columns:auto auto; gap:0 12px }
   .release .button { font-size:15px; min-height:46px }
   .release .package-meta { margin-top:9px; font-size:13px }
   .release summary { font-size:15px; min-height:52px }
@@ -514,6 +530,7 @@ dialog::backdrop { background:color-mix(in srgb, var(--sunken) 76%, transparent)
   .bar .button .icon { display:none }
   .image { border-radius:10px }
   footer nav { display:grid; grid-template-columns:auto auto; gap:0 26px }
+  footer .community { display:flex; gap:0 16px }
   .viewer-bar strong { font-size:13px; line-height:1.2 }
   #close { flex:none }
   .viewer-bar { min-width:220px }
@@ -605,13 +622,6 @@ dialog::backdrop { background:color-mix(in srgb, var(--sunken) 76%, transparent)
 .product-features dt a { display:inline-flex; align-items:center; gap:8px; text-decoration:none; min-height:44px; margin-block:-10px }
 .product-features dt a:hover { text-decoration:underline }
 .product-features .icon { width:16px; height:16px }
-.extension-choice { display:grid; grid-template-columns:minmax(0, .58fr) minmax(0,1.42fr); gap:12px 5%; padding-block:32px }
-.extension-choice>div:last-child { max-width:68ch }
-.extension-choice h2 { font-size:clamp(22px,2.1vw,30px) }
-.extension-choice:target h2 { color:var(--accent) }
-.extension-choice .actions { margin-top:18px; gap:6px 22px }
-.extension-choice .package-meta { margin-top:8px }
-.extension-choice .button { min-height:44px; padding-inline:15px }
 @media(min-width:761px) and (max-width:980px) {
   .bar,.bar nav { gap:12px }
   .bar nav { font-size:14px; margin-right:0 }
@@ -624,7 +634,6 @@ dialog::backdrop { background:color-mix(in srgb, var(--sunken) 76%, transparent)
   .feature-lead h1 { font-size:clamp(34px,6vw,44px) }
   .worked-example { gap:16px }
   .workflow dd { margin-top:6px }
-  .extension-choice { grid-template-columns:minmax(0,1fr); padding-block:26px }
 }
 @media(max-width:600px) {
   .related,.support-links { column-gap:16px }
@@ -635,7 +644,6 @@ dialog::backdrop { background:color-mix(in srgb, var(--sunken) 76%, transparent)
   .feature-lead .product-name { margin-top:18px }
   .feature-lead .product-name + .actions { margin-top:10px }
   .feature-lead .product-name span { margin:0; padding-left:10px }
-  .extension-choice .actions { column-gap:16px }
   .product-features dt a { margin-bottom:-6px }
 }
 @media(scripting:none) {
@@ -1126,9 +1134,103 @@ body:has(.flight,.chapter) .wrap { width:min(var(--measure),92%) }
 
 [data-install-next-product][hidden], [data-install-generic][hidden], [data-install-product][hidden] { display:none; }
 
-@media(min-width:901px) {
-  .extension-hub .feature-lead { grid-template-columns:minmax(0,1fr); }
-  .extension-hub .intro { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:0 40px; }
-  .extension-hub .intro h1 { grid-column:1/-1; }
-  .extension-hub .intro .actions { margin:0; }
+/* The home wave follows the pointer. Inner pages use a quiet, static crop. */
+.wave-banner {
+  position:absolute; inset:var(--bar) 0 auto; height:clamp(430px,52vw,770px);
+  opacity:.72; mask-image:linear-gradient(to bottom,var(--text) 55%,transparent);
+}
+.wave-banner svg:first-child { mask-image:linear-gradient(95deg,transparent 10%,var(--text) 68%) }
+.wave-banner:has(+ .downloads) { height:320px; opacity:.4 }
+.chapter .chapter-extension { display:flex; justify-content:start; margin-top:10px }
+
+/* Catalog is the everyday choice. Keep the manual installs together below it. */
+.extension-hub h1 { font-size:clamp(34px,4vw,56px) }
+.catalog-spotlight {
+  display:grid; grid-template-columns:minmax(0,.83fr) minmax(0,1.17fr);
+  align-items:center; gap:5%; padding-block:clamp(30px,3vw,50px) clamp(50px,6vw,84px);
+}
+.catalog-spotlight p { max-width:43ch; margin-top:14px; font-size:clamp(16px,1.34vw,19px); color:var(--muted) }
+.catalog-spotlight .walk { border-radius:14px; box-shadow:0 0 0 1px var(--border),0 15px 55px -25px color-mix(in srgb,var(--sunken) 44%,transparent) }
+.catalog-spotlight .actions { margin-top:25px; gap:8px 20px }
+.catalog-spotlight .install-meta,.catalog-spotlight .policy { font-size:14px }
+.catalog-spotlight .policy { display:inline-block; margin-top:4px }
+.chrome-install,.firefox-install,.zip-install { display:inline-flex; align-items:center; min-height:48px; gap:10px; line-height:1.3 }
+.chrome-install img { flex:none; border-radius:50%; background:var(--on-fill); box-shadow:0 0 0 2px var(--on-fill) }
+.store-buttons { display:flex; flex-wrap:wrap; gap:10px; align-items:center }
+.edition .store-buttons { display:grid; grid-template-columns:minmax(0,1fr) }
+.store-buttons .button { flex:1 0 auto; justify-content:center }
+.firefox-install { padding-inline:20px 22px; min-height:50px; font-size:16px }
+.firefox-install img { flex:none }
+.chrome-install { padding-inline:20px 22px; min-height:50px; font-size:16px }
+.zip-install { padding-inline:16px; background:var(--card); border:1px solid var(--control-line); color:var(--text) }
+.zip-install:hover { background:var(--card-hover); color:var(--accent); border-color:var(--accent) }
+@media(prefers-reduced-motion:no-preference) {
+  .chrome-install,.firefox-install,.zip-install { transition:background-color .16s,border-color .16s,transform .16s var(--ease) }
+  .chrome-install:active,.firefox-install:active,.zip-install:active { transform:scale(.975) }
+}
+.extension-options>h2 { margin-bottom:22px }
+.extension-choice {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.72fr) minmax(210px,auto);
+  gap:0 clamp(20px,3vw,48px); padding-block:30px; align-items:start;
+}
+.extension-choice>div:first-child { display:flex; gap:14px; align-items:center }
+.extension-choice>div:first-child .icon { width:26px; height:26px; color:var(--accent); stroke-width:1.65 }
+.extension-choice h3 { margin:0; font-size:clamp(19px,1.7vw,24px); line-height:1.25; letter-spacing:-.035em }
+.extension-choice:target h3 { color:var(--accent) }
+.extension-choice>div:nth-child(2) { font-size:15px; color:var(--muted) }
+.extension-choice p { margin-bottom:7px; font-size:16px; color:var(--text) }
+.extension-choice>div:nth-child(3) { justify-self:end }
+.extension-choice details { grid-column:2/-1; font-size:15px }
+.extension-choice summary,.install-guide>summary,.zip-check>summary {
+  min-height:44px; justify-content:flex-start; gap:8px; color:var(--accent); font-size:15px;
+}
+.extension-choice summary:hover,.install-guide>summary:hover,.zip-check>summary:hover { text-decoration:underline }
+.extension-choice .install-guide { margin-top:8px }
+.steps { padding:clamp(14px,2vw,24px); background:var(--panel); border-radius:12px; max-width:800px }
+.steps>p { color:var(--muted); margin-bottom:16px }
+.steps ol { padding-left:1.5em }
+.steps li+li { margin-top:14px }
+.steps li::marker { color:var(--accent); font-weight:800 }
+.steps img { display:block; width:100%; height:auto; margin:14px 0; border-radius:6px }
+.steps .command { align-items:center; flex-direction:row; padding:6px 10px; flex-wrap:wrap; background:var(--bg); margin:10px 0 }
+.steps .command pre { flex:1 1 auto; font-size:14px }
+.install-guide,.zip-check { scroll-margin-top:10px }
+.zip-check .digest { display:block; font-size:14px; overflow-wrap:anywhere }
+.helpers > summary small { display:block; margin:6px 0 0; color:var(--muted); font-size:15px; font-weight:550; letter-spacing:0 }
+.helpers > summary { padding-block:16px }
+.helpers[open] > summary small { display:none }
+.helper .zip-install { margin:6px 0 }
+@media(max-width:1000px) {
+  .extension-choice { grid-template-columns:minmax(0,1fr) minmax(0,1.65fr) }
+  .extension-choice>div:nth-child(3) { grid-column:2; justify-self:start; margin-top:14px }
+}
+@media(max-width:860px) {
+  .catalog-spotlight,.extension-choice { grid-template-columns:minmax(0,1fr); gap:16px }
+  .catalog-spotlight { gap:24px }
+  .catalog-spotlight p { max-width:none }
+  .extension-choice>div:nth-child(3),.extension-choice details { grid-column:1; margin:0 }
+  .extension-choice { padding-block:24px; gap:12px }
+  .extension-choice .zip-check { margin-top:-12px }
+  .extension-choice p { margin-bottom:4px }
+}
+@media(max-width:520px) {
+  .catalog-spotlight .actions { align-items:start; flex-direction:column; gap:0; margin-top:18px }
+  .catalog-spotlight .chrome-install { width:100% }
+  .steps .command { padding:8px }
+  .steps .command pre { font-size:13px }
+}
+@media(scripting:none) {
+  .steps .copy { display:none }
+}
+
+.catalog-choices { padding:clamp(28px,4vw,52px) 0 32px }
+.catalog-choices .edition { padding-block:0 }
+.catalog-choices .edition p { margin-top:12px; font-size:17px }
+.catalog-choices .install-meta { margin-top:16px; font-size:14px; color:var(--muted); line-height:2 }
+.install-meta a { color:inherit }
+.install-meta a:hover { color:var(--accent) }
+.extension-choice small { display:block; color:var(--muted); font-size:13px; margin-top:6px; text-align:center }
+.helpers:has([data-catalog-link][hidden]) .catalog-helper { display:none }
+@media(max-width:860px) {
+  .extension-choice small { text-align:left }
 }

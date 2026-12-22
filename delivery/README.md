@@ -30,7 +30,7 @@ These checks use synthetic data. They need no cloud resources, signing secrets o
 
 Start with an independently trusted private release review. It must contain its original `SHA256SUMS.txt`, the four ZIPs under `release-windows` and the verified `agreements/{x64,x86}/final` folders with the agreement kit, expanded notices and verification report. Keep the source revisions in [releases.json](../site/releases.json) in sync. For migrated repositories, use the public revision for commit and the exact revision in the reviewed archive for windows_commit. Remove this override for new builds from the public revision. A checksum supplied alongside an untrusted archive cannot authenticate the publisher.
 
-Use an existing private parent directory outside all repositories and the review. Choose a new output folder. The example targets `https://limdex.app` and uses sample storage values. Use `https://downloads.example.invalid` for isolated tests. Replace the D1 ID and R2 bucket with real private resources only when preparing an approved deployment. To include the optional Chrome downloads, add `--catalog-zip PATH` and `--adurite-zip PATH` with the reviewed extension files.
+Use an existing private parent directory outside all repositories and the review. Choose a new output folder. The example targets `https://limdex.app` and uses sample storage values. Use `https://downloads.example.invalid` for isolated tests. Replace the D1 ID and R2 bucket with real private resources only when preparing an approved deployment. To include Adurite Helper, add `--adurite-zip PATH` with the reviewed ZIP.
 
 ```powershell
 python delivery/assemble.py --review $Review --out $Output `
@@ -38,7 +38,7 @@ python delivery/assemble.py --review $Review --out $Output `
   --database-id 11111111-1111-4111-9111-111111111111 --bucket sample-private
 ```
 
-On Windows, add `--windows-setup` to compile four per-user setup EXEs with the .NET Framework compiler. The production site uses `index.mjs` as its entry point and includes the Catalog companion. A ZIP-only build uses the original review URL. The setup review adds `/setup` to that URL and links back to the manual ZIP. The two forms cannot be exchanged. Keep the exact built EXEs and their manifest together since a fresh compile changes the hashes.
+On Windows, add `--windows-setup` to compile four per-user setup EXEs with the .NET Framework compiler. The production site uses `index.mjs` as its entry point and directs Catalog installs to the Chrome Web Store. A ZIP-only build uses the original review URL. The setup review adds `/setup` to that URL and links back to the manual ZIP. The two forms cannot be exchanged. Keep the exact built EXEs and their manifest together since a fresh compile changes the hashes.
 
 Setup checks both WebView2 registry scopes and the matching VC v14 installation. It downloads missing components over HTTPS, checks the Authenticode signature and Microsoft publisher and invokes the vendor installers interactively. Setup never launches the desktop app without a click. Compile `windows\TestSetup.cs` as a separate console executable with the .NET Framework compiler and pass each setup path and expected app filename. The harness uses a temporary folder and simulated runtime installers. Add `--check-microsoft` to also fetch and verify Microsoft packages without running them.
 

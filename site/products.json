@@ -63,7 +63,7 @@
     "repo": "limdex-catalog",
     "platform": "Desktop Chrome",
     "job": "Add filters to Rolimon’s",
-    "download": "Add filters to Rolimon’s. Copy IDs for Trades or stage them for Market with the Windows helper.",
+    "download": "Add filters to Rolimon’s. Copy IDs for Trades or save them as a text file.",
     "headline": "Add filters to Rolimon’s",
     "summary": "Sellers, owners, total copies, hoarded percentage and upmark percentage.",
     "features": [
@@ -72,8 +72,8 @@
         "Paste into Upgrade or Downgrade."
       ],
       [
-        "Stage for Market",
-        "Load IDs in Adurite Deals with the Windows helper."
+        "Send to Market",
+        "Connect to Market on Windows to review matching items in Adurite Deals."
       ],
       [
         "Drop Detection",
@@ -81,7 +81,7 @@
       ],
       [
         "Deals & profiles",
-        "Reuse your [Custom Filters](docs-catalog.html#part-2) across Rolimon’s."
+        "Reuse your [Custom Filters](docs-catalog.html#part-2) on Deals and player profiles."
       ]
     ],
     "feature": "filters"

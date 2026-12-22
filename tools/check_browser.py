@@ -13,6 +13,9 @@ from urllib.parse import parse_qs, urlparse
 from playwright.sync_api import sync_playwright
 
 DIST = Path(__file__).resolve().parents[1] / "site" / "dist"
+CATALOG = json.loads((DIST.parent / "releases.json").read_text(encoding="utf8"))["limdex-catalog"]
+CONNECTED = any(version and tuple(map(int, version.split("."))) >= (1, 4, 0)
+                for version in (CATALOG["version"], CATALOG["firefox_version"]))
 TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]
 
 
@@ -291,6 +294,27 @@ def primary_workflow_search(browser):
         assert page.locator('#results a').first.get_attribute('href').endswith(target), query
     page.close()
 
+SLUG = {"rolimons": "market", "trade-bot": "trades", "catalog": "catalog"}
+
+
+def product_bookmarks(browser):
+    """New and previously shared links open the same panel, even without JS."""
+    for scripting in (True, False):
+        page = browser.new_page(offline=True, java_script_enabled=scripting)
+        for key in ("trade-bot", "rolimons"):
+            for fragment in (key, SLUG[key]):
+                page.goto((DIST / "downloads.html").as_uri() + "?arch=x86#" + fragment)
+                panel = page.locator(".release:visible")
+                assert panel.count() == 1 and panel.get_attribute("id") == key, page.url
+                if scripting:
+                    assert panel.locator('input[value="x86"]').is_checked()
+                page.locator("#get-catalog").click()
+                page.locator("#get-" + key).click()
+                assert urlparse(page.url).fragment == SLUG[key]
+                assert panel.get_attribute("id") == key
+        page.close()
+
+
 def mobile_home(browser):
     for width in (320, 390, 1366):
         for scripting in (True, False):
@@ -301,18 +325,18 @@ def mobile_home(browser):
                     page.goto(base + "#" + prefix + "-" + key)
                     assert page.locator("#" + prefix + "-" + key).is_visible()
                     assert page.locator("#show-" + key).is_visible()
-                assert page.locator("#pick-" + key).get_attribute("href") == key + ".html"
-                assert page.locator("#show-" + key + " .button").get_attribute("href") == "downloads.html#" + key
+                assert page.locator("#pick-" + key).get_attribute("href") == SLUG[key] + ".html"
+                assert page.locator("#show-" + key + " .button").get_attribute("href") == "downloads.html#" + SLUG[key]
             page.goto(base + "#catalog-results")
             assert page.locator("#catalog-results").is_visible()
             if not scripting:
                 assert page.locator(".scene:visible").count() == 3
                 for choice in page.locator(".jump").all(): assert choice.get_attribute("href").startswith("#show-")
                 for fragment in ("by-value", "by-rap"):
-                    assert page.locator("#" + fragment).get_attribute("href") == "trade-bot.html#" + fragment
+                    assert page.locator("#" + fragment).get_attribute("href") == "trades.html#" + fragment
             else:
                 for fragment in ("by-value", "by-rap"):
-                    page.goto(base + "#" + fragment); page.wait_for_url("**/trade-bot.html#" + fragment)
+                    page.goto(base + "#" + fragment); page.wait_for_url("**/trades.html#" + fragment)
             page.close()
 
 
@@ -484,7 +508,7 @@ def downloads_helper_history(browser):
                     page.goto((DIST / "downloads.html").as_uri() + ("?arch=x86" if arch == "x86" else "") + "#rolimons")
                     helpers = page.locator("details.helpers")
                     summary = helpers.locator("summary").first
-                    if initial_open:
+                    if not initial_open:
                         summary.click()
                     def check(product, opened, build=False):
                         page.wait_for_function("""([product, opened, arch, build]) =>
@@ -506,8 +530,11 @@ def downloads_helper_history(browser):
                     page.go_back(); check("rolimons", initial_open)
                     page.go_forward(); check("rolimons", True)
                     page.go_forward(); check("catalog", True)
-                    # Exercise a closed entry through tab and build transitions too.
-                    summary.click(); check("catalog", False)
+                    # Catalog hides the Windows helpers. Collapse them on Market first.
+                    assert helpers.is_hidden()
+                    page.locator('#get-rolimons').click(); check("rolimons", True)
+                    summary.click(); check("rolimons", False)
+                    page.locator('#get-catalog').click(); check("catalog", False)
                     page.reload(); check("catalog", False)
                     page.locator('#get-rolimons').click(); check("rolimons", False)
                     page.locator('#rolimons [data-build]').click(); check("rolimons", False, True)
@@ -576,12 +603,14 @@ def downloads_shortcut_focus(browser):
                 page.wait_for_function('() => document.activeElement.matches("[data-catalog-link]")')
                 assert visible_focus(), (width, product, arch, 'back to catalog shortcut')
                 page.keyboard.press('Tab')
-                assert page.locator('.helpers a[href="docs-catalog.html#part-3"]').evaluate('node => node === document.activeElement')
+                next_link = ('.helpers a[href="docs-catalog.html#part-3"]' if CONNECTED
+                             else '#adurite-helper a')
+                assert page.locator(next_link).first.evaluate('node => node === document.activeElement')
                 page.go_forward()
                 page.wait_for_function('() => document.activeElement.id === "get-catalog"')
                 assert visible_focus(), (width, product, arch, 'forward to catalog tab')
                 page.keyboard.press('Tab')
-                assert page.locator('#catalog .editions a').first.evaluate('node => node === document.activeElement')
+                assert page.locator('#catalog a[href^="https://chromewebstore.google.com/"]').evaluate('node => node === document.activeElement')
                 page.locator('#get-rolimons').click()
                 assert page.locator('#rolimons input[value="' + arch + '"]').is_checked()
                 page.go_back()
@@ -596,7 +625,7 @@ def downloads_shortcut_focus(browser):
             page = browser.new_page(offline=True, viewport={"width": width, "height": height})
             page.goto((DIST / "downloads.html").as_uri() + "?arch=x86#rolimons")
             helpers = page.locator("details.helpers")
-            if initially_open: helpers.locator("summary").click()
+            if not initially_open: helpers.locator("summary").first.click()
             page.locator("[data-extensions-link]").click()
             page.go_back(); page.wait_for_timeout(100)
             assert (helpers.get_attribute("open") is not None) == initially_open
@@ -699,13 +728,17 @@ def downloads_build_steps(browser):
         if link.count():
             assert link.get_attribute('aria-expanded') == str(opened).lower()
             assert link.get_attribute('aria-controls') == details.get_attribute('id')
-            assert ('Hide Windows build steps' if opened else 'Show Windows build steps') in link.inner_text()
+            if panel.locator('[data-package]').count():
+                expected = 'Hide build steps' if opened else 'Build from source'
+            else:
+                expected = 'Hide Windows build steps' if opened else 'Show Windows build steps'
+            assert expected in link.inner_text(), (page.url, expected, link.inner_text())
         if opened:
             command = panel.locator('.build-script code').first.text_content()
             assert '--arch ' + arch in command, (page.url, command)
             if key == 'rolimons':
                 assert ('build_curl_x86.py' in command) == (arch == 'x86')
-        assert urlparse(page.url).fragment == (('build-' if opened else '') + key), page.url
+        assert urlparse(page.url).fragment in (('build-' + key,) if opened else (key, SLUG[key])), page.url
         assert parse_qs(urlparse(page.url).query).get('arch') == (['x86'] if arch == 'x86' else None)
 
     def focused_visible(page, locator):
@@ -838,7 +871,7 @@ def install_build_routes(browser):
 
 def connections_focus(browser):
     for width, height in ((390, 844), (1366, 768)):
-        for source, selector in (("extensions.html", '.intro a[href="docs.html#market-connections"]'),
+        for source, selector in (("extensions.html", '.support-links a[href="docs.html#market-connections"]'),
                                  ("downloads.html#rolimons", '.helpers a[href="docs.html#market-connections"]')):
             page = browser.new_page(offline=True, viewport={"width": width, "height": height})
             path, _, fragment = source.partition('#')
@@ -862,11 +895,11 @@ def product_presentation(browser):
     for theme in ("light", "dark"):
         page = browser.new_page(color_scheme=theme, viewport={"width": 390, "height": 844})
         for product in ("trade-bot", "rolimons", "catalog"):
-            page.goto((DIST / (product + ".html")).as_uri())
+            page.goto((DIST / (SLUG[product] + ".html")).as_uri())
             assert page.locator(".product-features dt").count() == 4
             assert page.locator(".opening h1").is_visible()
             assert page.locator(".opening .button").bounding_box()["y"] < 500
-            assert page.locator(".opening .button").get_attribute("href") == "downloads.html#" + product
+            assert page.locator(".opening .button").get_attribute("href") == "downloads.html#" + SLUG[product]
             page.set_viewport_size({"width":1366,"height":900})
             assert page.locator(".opening .walk").bounding_box()["width"] >= 800
             page.set_viewport_size({"width":390,"height":844})
@@ -879,7 +912,12 @@ def product_presentation(browser):
         page.set_viewport_size({"width": 1366, "height": 768})
         page.goto((DIST / "trades/downgrade-finder/index.html").as_uri())
         assert page.locator('#amount').bounding_box()['width'] <= 420
-        assert len(set(page.locator('footer nav a').evaluate_all('nodes => nodes.map(node => Math.round(node.getBoundingClientRect().top))'))) == 1
+        rows = page.locator("footer nav")
+        assert rows.count() == 2
+        for row in rows.all():
+            tops = row.locator("a").evaluate_all("links => links.map(a => Math.round(a.getBoundingClientRect().top))")
+            assert len(set(tops)) == 1
+        assert rows.last.bounding_box()["y"] >= rows.first.bounding_box()["y"] + rows.first.bounding_box()["height"]
         page.set_viewport_size({"width": 390, "height": 844})
         page.goto((DIST / "index.html").as_uri() + "#catalog-results")
         figure = page.locator("#catalog-results")
@@ -898,7 +936,7 @@ def product_presentation(browser):
         assert image.evaluate('image => image.naturalWidth === 1264 && image.naturalHeight === 821')
         page.locator('#close').click()
         for product in ("trade-bot", "rolimons", "catalog"):
-            page.goto((DIST / (product + ".html")).as_uri())
+            page.goto((DIST / (SLUG[product] + ".html")).as_uri())
             assert page.locator('.product .intro .actions a').count() == 2
             assert page.evaluate("""() => {
               const text = getComputedStyle(document.body).color;
@@ -949,6 +987,7 @@ def interactions(page, width):
         const top = h.getBoundingClientRect().top;
         return top >= document.querySelector("header").getBoundingClientRect().bottom && top < innerHeight;
     }""")
+    page.locator('[data-extensions-link]').click()
     page.locator('.helpers a[href="docs.html#market-connections"]').click()
     assert page.url.endswith("docs.html#market-connections")
     page.locator("#market-connections").wait_for(state="attached")
@@ -957,11 +996,11 @@ def interactions(page, width):
     assert "not detected" in connection.inner_text()
     visit("downloads")
     page.locator("#get-trade-bot").press("Space")
-    assert page.url.endswith("#trade-bot")
+    assert page.url.endswith("#trades")
     for key, target in [("End", "catalog"), ("ArrowRight", "trade-bot"), ("ArrowLeft", "catalog"),
                         ("Home", "trade-bot"), ("ArrowRight", "rolimons")]:
         page.locator('[role=tab][aria-selected=true]').press(key)
-        assert page.url.endswith("#" + target)
+        assert page.url.endswith("#" + SLUG[target])
         assert page.locator('[role=tab]:focus').get_attribute("aria-controls") == target
         assert page.get_by_role("tabpanel").get_attribute("id") == target
     page.reload()
@@ -971,7 +1010,7 @@ def interactions(page, width):
     assert page.get_by_role("tabpanel").get_attribute("id") == "rolimons"
     market = page.locator("#rolimons")
     market.get_by_role("radio", name="32-bit (x86)").check()
-    assert page.url.endswith("?arch=x86#rolimons")
+    assert page.url.endswith("?arch=x86#market")
     page.reload()
     assert market.get_by_role("radio", name="32-bit (x86)").is_checked()
     assert "WOW64" not in market.inner_text()
@@ -1013,7 +1052,11 @@ def interactions(page, width):
         page.goto((DIST / "downloads.html").as_uri() + "#" + key)
         panel = page.get_by_role("tabpanel")
         assert panel.get_attribute("id") == key
-        panel.locator('.shortcuts-link').click()
+        if key == "catalog":
+            panel.locator('a[href="docs-catalog.html"]').click()
+            page.locator('article a[href="docs-shortcuts.html#part-3"]').first.click()
+        else:
+            panel.locator('.shortcuts-link').click()
         assert page.url.endswith(f"docs-shortcuts.html#part-{i}")
     visit("docs")
     search = page.get_by_role("searchbox")
@@ -1026,7 +1069,7 @@ def interactions(page, width):
         search.fill(query)
         assert page.locator("#results a").first.get_attribute("href") == "docs.html#part-3", query
     for query, destination in [("cookie importer", "privacy.html#part-2"),
-                               ("Adurite sniper", "rolimons.html#part-5"),
+                               ("Adurite highlight", "rolimons.html#part-5"),
                                ("upgrade finder", "trade-bot.html#part-1"),
                                ("downgrade finder", "trade-bot.html#part-1"),
                                ("free scraper", "rolimons.html#part-3")]:
@@ -1077,12 +1120,12 @@ def features(page, width):
     ]:
         for slug in slugs:
             path = f"{folder}/{slug}/index.html"
-            page.goto((DIST / (product + ".html")).as_uri())
+            page.goto((DIST / (SLUG[product] + ".html")).as_uri())
             page.locator(f'.product-features a[href="{path}"]').press("Enter")
             page.wait_for_url((DIST / path).as_uri())
-            assert page.locator("#navigation [aria-current]").get_attribute("href") == f"../../{product}.html"
+            assert page.locator("#navigation [aria-current]").get_attribute("href") == f"../../{folder}.html"
             assert page.locator(".workflow").is_visible()
-            assert page.locator(f'.product-name a[href="../../{product}.html"]').is_visible()
+            assert page.locator(f'.product-name a[href="../../{folder}.html"]').is_visible()
             assert page.locator("#amount").is_visible()
             page.locator(".feature-lead .button").click()
             assert page.get_by_role("tabpanel").get_attribute("id") == product
@@ -1092,20 +1135,22 @@ def features(page, width):
         page.locator("#mobile").click()
     page.locator(".products-menu summary").click()
     page.locator('#navigation a[href$="extensions.html"]').click()
-    page.locator("#catalog .button").click()
+    store = "https://chromewebstore.google.com/detail/limdex-catalog/bhdhbhoeibkjhcajcpanjknkigcnkhmd"
+    assert page.locator("#catalog .chrome-install").get_attribute("href") == store
+    page.locator('#catalog a[href="catalog.html"]').click()
+    page.wait_for_url("**/catalog.html")
+    page.locator('.opening a[href="downloads.html#catalog"]').click()
     page.wait_for_url("**/downloads.html#catalog")
-    page.locator("#catalog").wait_for(state="visible")
+    assert page.locator("#catalog .button").first.get_attribute("href") == store
+    page.go_back()
     page.go_back()
     page.wait_for_url("**/extensions.html")
-    page.locator("#adurite-helper .button").click()
+    page.locator('#adurite-helper a[href="docs-rolimons.html#part-5"]').click()
     page.wait_for_url("**/docs-rolimons.html#part-5")
     page.locator("#part-5").wait_for(state="visible")
     page.go_back()
     page.wait_for_url("**/extensions.html")
-    release = json.loads((Path(__file__).resolve().parents[1] / "site" / "releases.json").read_text(encoding="utf8"))
-    commit = release["limdex-trades"]["commit"]
-    source = page.locator("#credential-sync .button")
-    assert source.get_attribute("href") == f"https://github.com/limdexapp/limdex-trades/tree/{commit}/extension"
+    assert not page.locator('#credential-sync a[download]').count()
     page.locator('#credential-sync a[href="docs-privacy.html#part-2"]').click()
     page.wait_for_url("**/docs-privacy.html#part-2")
     page.locator('#part-2').wait_for(state="visible")
@@ -1195,9 +1240,9 @@ def tour_and_setup(browser, axe):
             if axe and key == "catalog":
                 assert not accessibility(page, axe)
             trigger.tap()
-            page.locator(f'#setup-panel a[href$="#{key}"]').tap()
+            page.locator(f'#setup-panel a[href$="#{SLUG[key]}"]').tap()
             assert page.get_by_role("tabpanel").get_attribute("id") == key
-            page.goto((DIST / (key + ".html")).as_uri())
+            page.goto((DIST / (SLUG[key] + ".html")).as_uri())
             for walk in page.locator(".walk").all():
                 print("Playback", width, key, walk.get_attribute("data-dark-src"), flush=True)
                 walk.evaluate("el => el.scrollIntoView({block:'center'})")
@@ -1274,7 +1319,7 @@ def edge_regressions(browser):
         if not scripting:
             paragraphs = page.locator("#rolimons p")
             note = paragraphs.filter(has_text="Unmarked steps apply to both.").bounding_box()
-            caveat = paragraphs.filter(has_text="Build the 32-bit app on 64-bit Windows.").bounding_box()
+            caveat = paragraphs.filter(has_text="Use the 32-bit app on 64-bit Windows.").bounding_box()
             assert caveat["y"] - (note["y"] + note["height"]) >= 8
         context.close()
     context = browser.new_context(offline=True, viewport={"width": 390, "height": 844})
@@ -1326,6 +1371,7 @@ def main():
         preview_history(browser)
         primary_workflow_search(browser)
         mobile_home(browser)
+        product_bookmarks(browser)
         mobile_preview_target_size(browser, axe)
         downloads_history(browser)
         downloads_helper_history(browser)
@@ -1338,19 +1384,25 @@ def main():
         page = browser.new_page(offline=True, java_script_enabled=False)
         page.set_viewport_size({"width": 320, "height": 700})
         page.goto((DIST / "index.html").as_uri())
-        assert page.locator("#by-value").get_attribute("href") == "trade-bot.html#by-value"
-        assert page.locator("#by-rap").get_attribute("href") == "trade-bot.html#by-rap"
+        assert page.locator("#by-value").get_attribute("href") == "trades.html#by-value"
+        assert page.locator("#by-rap").get_attribute("href") == "trades.html#by-rap"
         assert page.locator(".scene:visible").count() == 3
         page.goto((DIST / "index.html").as_uri() + "#show-rolimons")
-        page.locator('#show-rolimons a[href="rolimons.html"]').click()
-        assert page.url.endswith("rolimons.html")
+        page.locator('#show-rolimons a[href="market.html"]').click()
+        assert page.url.endswith("market.html")
         page.locator('#navigation a[href="docs.html"]').click()
         assert page.locator("#guides").is_visible()
         page.goto((DIST / "downloads.html").as_uri())
         for key in ("catalog", "rolimons", "trade-bot"):
             page.locator("#get-" + key).click()
             assert page.locator("#" + key).is_visible()
-            assert page.locator("#" + key + " .actions .button:visible").count() == 1
+            if key == "catalog":
+                assert page.locator("#catalog .edition .button:visible").count() == 1 + bool(CATALOG["firefox_version"])
+                assert page.locator(".helpers").is_hidden()
+                assert page.locator("#catalog [download]").count() == 0
+                assert page.locator('#catalog a[href="docs-catalog.html#part-3"]').is_visible() == CONNECTED
+            else:
+                assert page.locator("#" + key + " .actions .button:visible").count() == 1
         for key in ("rolimons", "trade-bot"):
             page.locator("#get-" + key).click()
             release = page.locator("#" + key)

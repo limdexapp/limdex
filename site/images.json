@@ -14,17 +14,17 @@
     ]
   },
   "popup": {
-    "caption": "Chrome companion: five IDs and optional Stage.",
+    "caption": "Five matching IDs ready to copy or download.",
     "full": [
       320,
       348
     ]
   },
   "store-export": {
-    "caption": "Store edition: five matching IDs above Copy and Download.",
+    "caption": "Catalog settings with Drop Detection, match reuse, Connect to Market and Turn off filtering.",
     "full": [
       320,
-      390
+      280
     ]
   },
   "market-wanted": {

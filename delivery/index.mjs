@@ -8,16 +8,16 @@ export default {
          (request.method === "GET" && ["/downloads", "/downloads.html"].includes(url.pathname)))) {
       return windows.fetch(request, env);
     }
-    const catalog = url.pathname === "/downloads/rolimons-extension.zip";
+    const helper = url.pathname === "/downloads/adurite-helper.zip";
     const restricted = /^\/(windows|downloads\/|objects\/)/i.test(url.pathname) || /\.(zip|exe|xpi|crx)$/i.test(url.pathname);
     if (url.origin !== "https://limdex.app" || !["HEAD","GET"].includes(request.method) ||
-        (restricted && !catalog))
+        (restricted && !helper))
       return new Response("Not found", {status:404,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
     const res = await env.ASSETS.fetch(request);
     const headers = new Headers(res.headers);
-    if (catalog && res.ok) {
+    if (helper && res.ok) {
       headers.set("Content-Type","application/zip");
-      headers.set("Content-Disposition",'attachment; filename="rolimons-extension.zip"');
+      headers.set("Content-Disposition",'attachment; filename="adurite-helper.zip"');
     }
     headers.set("Cache-Control","no-cache, no-transform");
     headers.set("X-Content-Type-Options","nosniff");
