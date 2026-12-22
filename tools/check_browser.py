@@ -1152,18 +1152,21 @@ def features(page, width):
     page.wait_for_url("**/extensions.html")
     if page.locator("#setup-adurite").count():
         page.locator("#setup-adurite > summary").click()
-    page.locator('#adurite-helper a[href="docs-rolimons.html#part-5"]').click()
-    page.wait_for_url("**/docs-rolimons.html#part-5")
-    page.locator("#part-5").wait_for(state="visible")
+    page.locator('#adurite-helper a[href="docs-adurite.html#adurite-helper-guide"]').click()
+    page.wait_for_url("**/docs-adurite.html#adurite-helper-guide")
+    page.locator("#adurite-helper-guide").wait_for(state="visible")
     page.go_back()
     page.wait_for_url("**/extensions.html")
     assert not page.locator('#credential-sync a[download]').count()
-    page.locator('#credential-sync a[href="docs-privacy.html#part-2"]').click()
+    page.locator('#credential-sync a[href="docs-credential-sync.html#credential-sync-setup"]').click()
+    page.wait_for_url("**/docs-credential-sync.html#credential-sync-setup")
+    page.wait_for_function("() => document.activeElement.id === 'credential-sync-setup'")
+    page.locator('article a[href="docs-privacy.html#part-2"]').click()
     page.wait_for_url("**/docs-privacy.html#part-2")
     page.locator('#part-2').wait_for(state="visible")
-    page.locator('article a[href="downloads.html#credential-sync"]').click()
+    page.goto((DIST / "downloads.html").as_uri() + "#credential-sync")
     page.wait_for_url("**/downloads.html#credential-sync")
-    page.locator('#credential-sync').wait_for(state="visible")
+    page.wait_for_function("() => document.activeElement.id === 'credential-sync'")
 
 
 def viewer_pointer_target(browser):

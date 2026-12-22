@@ -21,7 +21,7 @@
       {
         "title": "Optional extensions",
         "paragraphs": [
-          "[Compare optional extensions](extensions.html)."
+          "[Compare optional extensions](extensions.html) or open [Credential Sync Setup](docs-credential-sync.html#credential-sync-setup)."
         ],
         "details": {
           "summary": "Check Market connections",
@@ -440,6 +440,56 @@
     ]
   },
   {
+    "id": "credential-sync",
+    "group": "Workflows",
+    "title": "Credential Sync Setup",
+    "intro": "Connect desktop Chrome on Windows to Market, Trades or both.",
+    "next": "privacy",
+    "sections": [
+      {
+        "title": "Connect Chrome to Limdex",
+        "anchor": "credential-sync-setup",
+        "paragraphs": [
+          "Open each Limdex app you want to use at least once so it can create its settings. Use the Chrome profile where you sign in to the services you want to connect."
+        ],
+        "steps": [
+          "If you already have the standalone Credential Sync ZIP, choose Extract All in File Explorer and open the bundled setup wizard. In version 1.5.0 it is named Limdex Setup.exe.",
+          "Open `chrome://extensions` in Chrome. Turn on Developer mode, choose Load unpacked and select the extracted folder that contains the extension manifest. Review the site access Chrome shows.",
+          "In the wizard, confirm the Chrome extension and the folder for each app you use. Choose Browse if the wizard cannot find a folder. Leave an unused app blank. Choose Finish setup and keep the extracted extension folder in place."
+        ],
+        "note": "Chrome site access and sync are separate. Choose a service in the extension when you are ready to sync. [Review permissions](docs-privacy.html#part-2)."
+      },
+      {
+        "title": "Choose what to sync",
+        "anchor": "credential-sync-guide",
+        "video": "credential-sync",
+        "paragraphs": [
+          "Roblox and Rolimon’s connect to Market and Trades. RoUtility and Adurite connect to Market. Market uses Rolimon’s verification, while Trades can use both the sign-in and verification.",
+          "Start with one service in the Credential Sync popup. A one-time sync updates the saved sign-in once. Automatic sync keeps it updated while enabled. In version 1.5.0, select a service, save preferences and choose Sync now.",
+          "A browser connection alone confirms detection. Check the last successful update separately, and open the intended app’s account settings if you need to check which account it uses. In Trades, [Roblox authenticator help](docs-trade-bot.html#roblox-verification) is separate."
+        ]
+      },
+      {
+        "title": "Troubleshoot the connection",
+        "anchor": "credential-sync-repair",
+        "bullets": [
+          "If the app shows Waiting for Chrome, open the profile where Credential Sync is installed. Check that the extension is enabled at `chrome://extensions` and allow about a minute for detection.",
+          "If the app has moved or the popup cannot reach it, open the bundled wizard and check the app folder and extension. Use the wizard from the same extracted folder that Chrome loaded.",
+          "If only one service fails, check your sign-in for that service in the same Chrome profile. Use the popup’s result for that service. If the problem persists, [share a sanitized example](docs-privacy.html#part-3)."
+        ]
+      },
+      {
+        "title": "Stop sync or remove the connection",
+        "anchor": "credential-sync-removal",
+        "steps": [
+          "Turn off automatic sync for the service you want to stop. If your popup shows Sync automatically and Save preferences, turn off Sync automatically, uncheck the service and save.",
+          "The apps may still use previously saved sign-ins. Review the relevant fields in each app’s account settings if you also want to remove saved access. Turning off sync leaves the browser sign-in in place.",
+          "To remove Credential Sync, disable or remove it at `chrome://extensions` and follow the local helper removal instructions that came with your package. [Review saved data and provider access](docs-privacy.html#part-4)."
+        ]
+      }
+    ]
+  },
+  {
     "id": "shortcuts",
     "group": "Workflows",
     "title": "Keyboard shortcuts",
@@ -497,9 +547,9 @@
       {
         "title": "Understand Credential Sync",
         "paragraphs": [
-          "Credential Sync is an optional Windows integration for Chrome, with source information on the [Extensions page](extensions.html#credential-sync). Chrome site access and an active sync are separate. Services and automatic sync start off.",
+          "[Credential Sync Setup](docs-credential-sync.html#credential-sync-setup) connects desktop Chrome and the Limdex apps on your PC. Chrome site access and an active sync are separate. On a fresh install, services and automatic sync start off.",
           "[Roblox advises keeping session cookies and verification codes private](https://en.help.roblox.com/hc/en-us/articles/56300668614548-Third-Party-Programs-and-Your-Roblox-Account). Limdex’s website does not ask for or receive passwords, cookies, setup keys or temporary codes.",
-          "To review existing access, use Chrome’s extension controls and the app’s credential settings. You can also [revoke access and uninstall](docs-privacy.html#part-4)."
+          "To review existing access, use Chrome’s extension controls and the app’s credential settings. See [stop sync and remove the connection](docs-credential-sync.html#credential-sync-removal)."
         ]
       },
       {
@@ -514,7 +564,7 @@
         "title": "Revoke access and uninstall",
         "steps": [
           "For Discord alerts, choose `Manage` → `Disconnect` to forget the channel in both apps on this PC. Remove its webhook in the server’s integration settings to revoke access. Check for older webhooks if you connected more than once.",
-          "Turn off `Sync automatically`, uncheck services and choose `Save preferences`. Check Chrome’s site access. These changes stop future transfers and leave existing files intact.",
+          "For Credential Sync, [stop sync or remove the connection](docs-credential-sync.html#credential-sync-removal). Check Chrome’s site access and review the credentials still saved in the apps.",
           "For Catalog, disconnect in the extension’s Settings and choose Remove helper in [Catalog Setup](docs-catalog.html#catalog-repair). The [Catalog privacy notice](catalog-privacy.html#part-3) covers earlier builds.",
           "Remove the relevant extension in Chrome’s chrome://extensions or Firefox’s about:addons. Use the corresponding local helper’s removal instructions.",
           "Quit the apps. Revoke old sessions at the provider and remove saved credentials from every installation and backup. Remember Market’s separate RoUtility session file.",
@@ -628,6 +678,7 @@
       {
         "title": "Get help safely",
         "paragraphs": [
+          "For Chrome detection, a moved app or a failed sync, [check the Credential Sync connection](docs-credential-sync.html#credential-sync-repair).",
           "Email [support@limdex.app](mailto:support@limdex.app) with the product, edition, version, operating system and a short example. Leave out accounts, item lists, keys, cookies, logs and screenshots containing private details. [Report security issues privately](docs-privacy.html#part-3)."
         ]
       }
@@ -850,7 +901,7 @@
         "title": "Apps and extensions",
         "paragraphs": [
           "Trades and Market can contact Roblox, Rolimon’s, RoUtility and Adurite for account, item and listing data. Configured alerts send information to Discord. Windows update checks contact GitHub. These requests go from your device to the relevant provider.",
-          "Credential Sync is optional and off by default. It saves selected Chrome sessions under your Windows account using Windows encryption. Limdex’s website does not receive these cookies. Review [what each tool stores and shares](docs-privacy.html#part-1) and [how to revoke access](docs-privacy.html#part-4).",
+          "Credential Sync is optional and off on a fresh install. It saves selected Chrome sessions under your Windows account using Windows encryption. Limdex’s website does not receive these cookies. Review [Credential Sync permissions](docs-privacy.html#part-2) and [how to revoke access](docs-privacy.html#part-4).",
           "The [Catalog privacy notice](catalog-privacy.html) explains local item exports and the optional Windows connection to Market and Trades. Adurite Helper uses a browser-only connection signal. See [extension permissions](docs-privacy.html#part-1)."
         ]
       },

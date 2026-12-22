@@ -52,6 +52,8 @@ def main():
     parser.add_argument("--guides-dir", type=Path)
     parser.add_argument("--catalog-setup-zip", type=Path)
     parser.add_argument("--catalog-setup-sha256")
+    parser.add_argument("--credential-setup-zip", type=Path)
+    parser.add_argument("--credential-setup-sha256")
     args = parser.parse_args()
     if git("status", "--porcelain", "--untracked-files=all").strip():
         raise SystemExit("Package from a clean checkout without local changes")
@@ -60,7 +62,8 @@ def main():
     spec = spec_from_file_location("site_build", SITE / "build.py")
     site = module_from_spec(spec)
     spec.loader.exec_module(site)
-    site.build(args.adurite_zip, args.guides_dir, args.catalog_setup_zip, args.catalog_setup_sha256)
+    site.build(args.adurite_zip, args.guides_dir, args.catalog_setup_zip, args.catalog_setup_sha256,
+               credential_setup_zip=args.credential_setup_zip, credential_setup_sha256=args.credential_setup_sha256)
     top = {"index.html", "downloads.html", "trades.html", "market.html", "_redirects", "trade-bot.html", "rolimons.html", "catalog.html",
            "docs.html", "style.css", "theme.js", "main.js", "search.js", "LICENSE.txt", "ATTRIBUTION.txt", "_headers"}
     guides = json.loads((SITE / "guides.json").read_text(encoding="utf8"))
@@ -73,6 +76,8 @@ def main():
         top.add("downloads/adurite-helper.zip")
     if args.catalog_setup_zip:
         top.add("downloads/catalog-setup.zip")
+    if args.credential_setup_zip:
+        top.add(site.CREDENTIAL_SETUP_DOWNLOAD)
     for stem in site.reviewed_videos(args.guides_dir):
         top.update(f"guides/{stem}.{ext}" for ext in ("mp4", "vtt", "txt", "jpg"))
     tracked = git("ls-tree", "-r", "--name-only", "-z", commit, "--", "LICENSE", "site", "delivery",

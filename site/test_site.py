@@ -365,7 +365,8 @@ class SiteTests(unittest.TestCase):
 
     def test_optional_integrations_explain_folder_requirements(self):
         privacy = self.pages["docs-privacy.html"].html
-        for text in ("Windows integration for Chrome", "active sync are separate", "Services and automatic sync start off"):
+        for text in ('href="docs-credential-sync.html#credential-sync-setup"', "active sync are separate",
+                     "On a fresh install, services and automatic sync start off"):
             self.assertIn(text, privacy)
         self.assertIn("Requires Trades, Market and Catalog", self.pages["docs-source.html"].html)
 
@@ -455,7 +456,7 @@ class SiteTests(unittest.TestCase):
         expected = {"index", "trade-bot", "rolimons", "catalog", "downloads", "docs",
                     "docs-install", "docs-trade-bot", "docs-rolimons", "docs-catalog", "docs-shortcuts",
                     "docs-privacy", "docs-terms", "docs-adurite", "docs-privacy-policy", "docs-updates", "docs-troubleshooting", "docs-architecture", "docs-source"}
-        expected.update({"extensions", "catalog-privacy", "trades", "market"})
+        expected.update({"extensions", "catalog-privacy", "trades", "market", "docs-credential-sync"})
         nested = {"market/adurite-deals/index.html", "market/ad-poster/index.html",
                   "market/trade-alerts/index.html", "trades/upgrade-finder/index.html",
                   "trades/downgrade-finder/index.html"}
@@ -513,8 +514,7 @@ class SiteTests(unittest.TestCase):
         helpers = html.split('<details class="helpers"', 1)[1].split("</details>", 1)[0]
         self.assertEqual(re.findall(r"<h3(?: [^>]*)?>([^<]+)</h3>", helpers), ["Limdex Catalog", "Adurite Helper", "Credential Sync"])
         self.assertEqual('href="docs-catalog.html#part-3"' in helpers, bool(build.CONNECTED_BROWSERS))
-        for path in ("#catalog",
-                     "docs-privacy.html#part-2", "docs-adurite.html#adurite-helper-guide"):
+        for path in ("#catalog", "docs-credential-sync.html#credential-sync-setup", "docs-adurite.html#adurite-helper-guide"):
             self.assertIn(f'href="{path}"', helpers)
         for page in self.pages.values():
             self.assertNotRegex(page.html, r"(?i)wow64|native 32-bit windows|\]\(downloads\.html")
@@ -734,7 +734,8 @@ class SiteTests(unittest.TestCase):
             self.assertIn(target, page.ids)
         self.assertIn('href="catalog.html"', page.html)
         self.assertNotIn("Extension source", page.html)
-        for path in ("docs-privacy.html#part-2", "docs-adurite.html#adurite-helper-guide"):
+        for path in ("docs-credential-sync.html#credential-sync-setup", "docs-credential-sync.html#credential-sync-repair",
+                     "docs-adurite.html#adurite-helper-guide"):
             self.assertIn(f'href="{path}"', page.html)
         self.assertIn("never places an order", self.pages["docs-adurite.html"].html)
         self.assertEqual(page.html.count("data-fragment-focus"), 3)
@@ -763,6 +764,43 @@ class SiteTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "Incomplete reviewed guide"):
                     build.build(guides_dir=root)
                 self.assertTrue((dist / "guides/catalog-import.vtt").is_file())
+
+    def test_credential_setup_download_and_recording_require_reviewed_inputs(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            archive = root / "reviewed-credential-setup.zip"
+            with ZipFile(archive, "w") as package:
+                package.writestr("README.txt", "Synthetic setup archive for site tests.")
+            data = archive.read_bytes()
+            digest = hashlib.sha256(data).hexdigest()
+            recording = {"credential-sync": {"updated": "December 22, 2026", "version": "Synthetic site fixture"}}
+            (root / "site-videos.json").write_text(json.dumps(recording), encoding="utf8")
+            for ext in ("mp4", "vtt", "txt", "jpg"):
+                (root / f"credential-sync.{ext}").write_bytes(ext.encode())
+            dist = root / "site"
+            with patch.object(build, "OUTPUT", dist):
+                build.build(guides_dir=root, credential_setup_zip=archive, credential_setup_sha256=digest)
+                download = dist / build.CREDENTIAL_SETUP_DOWNLOAD
+                guide = dist / "docs-credential-sync.html"
+                self.assertEqual(download.read_bytes(), data)
+                self.assertIn(f'download href="{build.CREDENTIAL_SETUP_DOWNLOAD}"', Document(dist / "downloads.html").html)
+                self.assertIn('href="downloads.html#credential-sync"', Document(guide).html)
+                self.assertIn('src="guides/credential-sync.vtt"', Document(guide).html)
+                self.assertIn('href="guides/credential-sync.txt"', Document(guide).html)
+                with self.assertRaisesRegex(ValueError, "with its checksum"):
+                    build.build(credential_setup_zip=archive)
+                with self.assertRaisesRegex(ValueError, "Credential Sync Setup ZIP checksum"):
+                    build.build(credential_setup_zip=archive, credential_setup_sha256="0" * 64)
+                self.assertEqual(download.read_bytes(), data)
+                (root / "credential-sync.vtt").unlink()
+                with self.assertRaisesRegex(ValueError, "Incomplete reviewed guide: credential-sync"):
+                    build.build(guides_dir=root)
+                self.assertTrue((dist / "guides/credential-sync.vtt").is_file())
+                build.build()
+                self.assertFalse(download.exists())
+                self.assertFalse((dist / "guides/credential-sync.mp4").exists())
+                self.assertNotIn("Watch Credential Sync guide", Document(guide).html)
+                self.assertNotIn("Download Credential Sync Setup", Document(dist / "downloads.html").html)
 
     def test_inline_text_escapes_markup_and_limits_destinations(self):
         self.assertEqual(build.inline("<b>&"), "&lt;b&gt;&amp;")

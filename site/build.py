@@ -532,7 +532,8 @@ def install_guide():
     </details>"""
 
 
-GUIDE_VIDEOS = ("roblox-verification", "catalog-import", "adurite-helper")
+GUIDE_VIDEOS = ("roblox-verification", "catalog-import", "adurite-helper", "credential-sync")
+CREDENTIAL_SETUP_DOWNLOAD = "downloads/credential-sync-setup.zip"
 
 
 def guide_action(path, stem, videos):
@@ -540,10 +541,9 @@ def guide_action(path, stem, videos):
     return f'<a class="text" href="{path}#{stem if stem != "adurite-helper" else "adurite-helper-guide"}">{label}</a>'
 
 
-def extension_choices(helper, *, heading="h3", videos=None):
+def extension_choices(helper, *, heading="h3", videos=None, credential_setup=False):
     hub = heading == "h2"
-    actions = (guide_action("docs-adurite.html", "adurite-helper", videos or {})
-               if hub else guide_action("docs-adurite.html", "adurite-helper", videos or {}))
+    actions = guide_action("docs-adurite.html", "adurite-helper", videos or {})
     if hub:
         actions += '<a class="text" href="docs-adurite.html#adurite-troubleshooting">Troubleshoot</a>'
 
@@ -553,6 +553,8 @@ def extension_choices(helper, *, heading="h3", videos=None):
     action = (f'<a class="button zip-install"{disclosure} download href="downloads/adurite-helper.zip" '
               f'aria-label="Download ZIP for Adurite Helper">{icon("download")} Download ZIP</a>'
               if helper is not None else '')
+    credential_download = (f'<a class="button" download href="{CREDENTIAL_SETUP_DOWNLOAD}">Download Credential Sync Setup</a>'
+                           if credential_setup and not hub else '')
     return f"""<section id="adurite-helper" class="extension-choice"{target("adurite-helper")}>
       {icon("alert")}
       <div><{heading} id="adurite-helper-heading">Adurite Helper</{heading}>
@@ -560,11 +562,14 @@ def extension_choices(helper, *, heading="h3", videos=None):
       <div class="extension-actions">{action}{actions}</div>
       {install_guide() if helper is not None and not hub else ""}
     </section>
-    <section id="credential-sync" class="extension-choice"{target("credential-sync")}>
+    <section id="credential-sync" class="extension-choice" tabindex="-1" data-fragment-focus aria-labelledby="credential-sync-heading">
       {icon("lock")}
       <div><{heading} id="credential-sync-heading">Credential Sync</{heading}>
-        <p>Optional Chrome sign-in integration for Trades and Market.</p></div>
-      <a class="text" href="docs-privacy.html#part-2">About sync {icon("arrow")}</a>
+        <p>Use your Chrome sign-ins in Market and Trades on Windows.</p></div>
+      <div class="extension-actions">{credential_download}
+        <a class="text" href="docs-credential-sync.html#credential-sync-setup">Credential Sync Setup</a>
+        {'<a class="text" href="docs-credential-sync.html#credential-sync-repair">Troubleshoot</a>' if hub else ''}
+      </div>
     </section>"""
 
 
@@ -718,7 +723,7 @@ def zip_check():
       <code class="digest">{digest}</code></details>"""
 
 
-def optional_extensions(helper, videos=None):
+def optional_extensions(helper, videos=None, *, credential_setup=False):
     return f"""<details class="helpers" open>
     <summary id="extensions-heading"><span id="extensions">Optional browser extensions
       <small>Limdex Catalog · Adurite Helper · Credential Sync</small></span>{icon("down")}</summary>
@@ -727,7 +732,7 @@ def optional_extensions(helper, videos=None):
       <div><h3>Limdex Catalog</h3><p>Filter limiteds on Rolimon’s and copy item IDs for Trades.{connection_link()}</p></div>
       <a class="text" href="#catalog" data-catalog-link>Get Catalog {icon("arrow")}</a>
     </section>
-    {extension_choices(helper, videos=videos)}
+    {extension_choices(helper, videos=videos, credential_setup=credential_setup)}
     </details>"""
 
 
@@ -760,7 +765,7 @@ def windows_build(repo, target):
     return "\n".join(lines)
 
 
-def downloads(helper=None, catalog_setup=None, videos=None):
+def downloads(helper=None, catalog_setup=None, videos=None, *, credential_setup=False):
     tabs, rows = [], []
     guide = next(g for g in GUIDES if g["id"] == "shortcuts")
     reference = {s["shortcuts"]: f"{document(guide)}#part-{i}"
@@ -856,7 +861,7 @@ def downloads(helper=None, catalog_setup=None, videos=None):
     <a class="text" href="#extensions" data-extensions-link>Optional extensions {icon("down")}</a></div>
     <p class="phone-handoff download-handoff">Open this page on your computer for setup.</p>
     <div class="download-tabs" role="tablist" aria-label="Choose a product">{''.join(tabs)}</div>
-    {''.join(rows)}{optional_extensions(helper, videos)}</div>""")
+    {''.join(rows)}{optional_extensions(helper, videos, credential_setup=credential_setup)}</div>""")
 
 
 TOKENS = re.compile(r"`([^`]+)`|\[([^\]]+)\]\(([^)]+)\)")
@@ -986,7 +991,7 @@ def guide_video(stem, metadata, title):
         </figcaption></figure>"""
 
 
-def docs(helper=None, videos=None):
+def docs(helper=None, videos=None, *, credential_setup=False):
     videos = videos or {}
     guides = deepcopy(GUIDES)
     catalog = next(guide for guide in guides if guide["id"] == "catalog")
@@ -1008,6 +1013,16 @@ def docs(helper=None, videos=None):
         )
     else:
         adurite["sections"][0]["checksum"] = True
+    credential = next(guide for guide in guides if guide["id"] == "credential-sync")
+    if credential_setup:
+        credential["sections"][0]["steps"][0] = (
+            "Get [Credential Sync Setup from Downloads](downloads.html#credential-sync). "
+            "In File Explorer, choose Extract All, then open the bundled setup wizard."
+        )
+    if "credential-sync" in videos:
+        credential["sections"][0]["paragraphs"].append(
+            "[Watch Credential Sync guide](docs-credential-sync.html#credential-sync-guide)."
+        )
     lookup = {g["id"]: g for g in guides}
     pages, index = {}, []
     for guide in guides:
@@ -1116,7 +1131,8 @@ def reviewed_videos(folder):
     return manifest
 
 
-def build(adurite_zip=None, guides_dir=None, catalog_setup_zip=None, catalog_setup_sha256=None):
+def build(adurite_zip=None, guides_dir=None, catalog_setup_zip=None, catalog_setup_sha256=None, *,
+          credential_setup_zip=None, credential_setup_sha256=None):
     validate_content()
     helper = None
     if adurite_zip is not None:
@@ -1132,8 +1148,20 @@ def build(adurite_zip=None, guides_dir=None, catalog_setup_zip=None, catalog_set
         catalog_setup = catalog_setup_zip.read_bytes()
         if not catalog_setup_sha256 or hashlib.sha256(catalog_setup).hexdigest() != catalog_setup_sha256.lower():
             raise ValueError("Catalog Setup ZIP checksum differs from the reviewed artifact")
-    files = {"index.html": home(), "downloads.html": downloads(helper, catalog_setup, videos),
-             "_headers": HEADERS, **docs(helper, videos)}
+    credential_setup = None
+    if credential_setup_zip is not None or credential_setup_sha256 is not None:
+        if credential_setup_zip is None or not credential_setup_sha256:
+            raise ValueError("Supply the reviewed Credential Sync Setup ZIP with its checksum")
+        credential_setup = credential_setup_zip.read_bytes()
+        if hashlib.sha256(credential_setup).hexdigest() != credential_setup_sha256.lower():
+            raise ValueError("Credential Sync Setup ZIP checksum differs from the reviewed artifact")
+        with ZipFile(BytesIO(credential_setup)) as archive:
+            if not any(not entry.is_dir() for entry in archive.infolist()):
+                raise ValueError("Credential Sync Setup ZIP is empty")
+    include_credential_setup = credential_setup is not None
+    files = {"index.html": home(), "downloads.html": downloads(helper, catalog_setup, videos,
+                                                                 credential_setup=include_credential_setup),
+             "_headers": HEADERS, **docs(helper, videos, credential_setup=include_credential_setup)}
     files["extensions.html"] = extensions(helper, videos)
     notice = ROOT.parent / "docs" / "attribution.md"
     files["ATTRIBUTION.txt"] = attribution_text(notice.read_text(encoding="utf8"))
@@ -1163,12 +1191,14 @@ def build(adurite_zip=None, guides_dir=None, catalog_setup_zip=None, catalog_set
     with TemporaryDirectory(dir=OUTPUT.parent) as temp:
         stage = Path(temp) / "site"
         (stage / "assets").mkdir(parents=True)
-        if helper is not None or catalog_setup is not None:
+        if helper is not None or catalog_setup is not None or include_credential_setup:
             (stage / "downloads").mkdir()
         if helper is not None:
             (stage / "downloads/adurite-helper.zip").write_bytes(helper)
         if catalog_setup is not None:
             (stage / "downloads/catalog-setup.zip").write_bytes(catalog_setup)
+        if include_credential_setup:
+            (stage / CREDENTIAL_SETUP_DOWNLOAD).write_bytes(credential_setup)
         if videos:
             (stage / "guides").mkdir()
             for stem in videos:
@@ -1197,5 +1227,8 @@ if __name__ == "__main__":
     parser.add_argument("--guides-dir", type=Path, help="Reviewed videos and site-videos.json")
     parser.add_argument("--catalog-setup-zip", type=Path, help="Reviewed Catalog Setup package")
     parser.add_argument("--catalog-setup-sha256", help="Recorded SHA-256 of the reviewed Catalog Setup package")
+    parser.add_argument("--credential-setup-zip", type=Path, help="Reviewed Credential Sync Setup package")
+    parser.add_argument("--credential-setup-sha256", help="Recorded SHA-256 of the reviewed Credential Sync Setup package")
     args = parser.parse_args()
-    build(args.adurite_zip, args.guides_dir, args.catalog_setup_zip, args.catalog_setup_sha256)
+    build(args.adurite_zip, args.guides_dir, args.catalog_setup_zip, args.catalog_setup_sha256,
+          credential_setup_zip=args.credential_setup_zip, credential_setup_sha256=args.credential_setup_sha256)

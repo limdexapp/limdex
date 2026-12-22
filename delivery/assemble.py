@@ -36,7 +36,8 @@ def config(origin, database_id, bucket):
 
 
 def assemble(review, out, settings, adurite_zip=None, windows_setup=False, *,
-             guides_dir=None, catalog_setup_zip=None, catalog_setup_sha256=None):
+             guides_dir=None, catalog_setup_zip=None, catalog_setup_sha256=None,
+             credential_setup_zip=None, credential_setup_sha256=None):
     require(out.name not in ("", ".", "..") and not os.path.lexists(out),
             "Choose a new private output directory")
     parent = plain(out.parent)
@@ -54,7 +55,8 @@ def assemble(review, out, settings, adurite_zip=None, windows_setup=False, *,
         site = module_from_spec(spec)
         spec.loader.exec_module(site)
         site.OUTPUT = worker / "public"
-        site.build(adurite_zip, guides_dir, catalog_setup_zip, catalog_setup_sha256)
+        site.build(adurite_zip, guides_dir, catalog_setup_zip, catalog_setup_sha256,
+                   credential_setup_zip=credential_setup_zip, credential_setup_sha256=credential_setup_sha256)
         # Preserve the reviewed Windows statement and bind assent to this exact site release.
         terms = sha((site.OUTPUT / "docs-terms.html").read_bytes())
         for key, item in manifest["builds"].items():
@@ -79,18 +81,20 @@ def assemble(review, out, settings, adurite_zip=None, windows_setup=False, *,
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("review", "out", "adurite-zip", "guides-dir", "catalog-setup-zip"):
+    for name in ("review", "out", "adurite-zip", "guides-dir", "catalog-setup-zip", "credential-setup-zip"):
         parser.add_argument("--" + name, type=Path, required=name in ("review", "out"))
     for name in ("origin", "database-id", "bucket"):
         parser.add_argument("--" + name, required=True)
     parser.add_argument("--catalog-setup-sha256")
+    parser.add_argument("--credential-setup-sha256")
     parser.add_argument("--windows-setup", action="store_true", help="Build prerequisite installers on Windows")
     args = parser.parse_args()
     try:
         configuration = config(args.origin, args.database_id, args.bucket)
         assemble(args.review, args.out, configuration, args.adurite_zip, args.windows_setup,
                  guides_dir=args.guides_dir, catalog_setup_zip=args.catalog_setup_zip,
-                 catalog_setup_sha256=args.catalog_setup_sha256)
+                 catalog_setup_sha256=args.catalog_setup_sha256, credential_setup_zip=args.credential_setup_zip,
+                 credential_setup_sha256=args.credential_setup_sha256)
     except (OSError, KeyError, ValueError, TypeError, BadZipFile) as error:
         raise SystemExit(f"Assembly failed: {error}") from None
     print("Built private objects and a Worker with Windows delivery disabled. Nothing deployed.")
