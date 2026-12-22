@@ -1,8 +1,8 @@
 # Limdex Catalog privacy notice
 
-Effective December 21, 2026
+Effective December 22, 2026
 
-This notice covers Limdex Catalog 1.4.0 and 1.3.1 for Chrome and Firefox. The Limdex maintainer in North Carolina, USA, provides it free for people aged 13 and older.
+This notice covers Limdex Catalog 1.3.1, 1.4.0 and the 1.4.1 release candidate. The Limdex maintainer in North Carolina, USA, provides it free for people aged 13 and older.
 
 ## What the extension reads
 
@@ -22,15 +22,19 @@ The extension uses Rolimon’s site storage for the Drop Detection switch, other
 
 Copy writes the preview to your clipboard. Download saves it as a text file. These actions happen only when you choose them. Your operating system and other software may sync clipboard contents or files according to your settings.
 
-Catalog 1.4 on Windows offers an optional local connection to Limdex Market. Firefox needs Market 0.2.5 or later. Chrome needs Market 0.2.4 or later. Choosing `Connect to Market` requests the `nativeMessaging` permission so your browser can start a local connector and check its version. This check sends no item IDs or filters. Firefox also requests optional consent for website content and website activity. These categories cover the IDs and filters you choose to send to the local app. Filtering, Copy and Download work without the connection.
+Filtering, Copy and Download work without Catalog Setup. Compatible Catalog 1.4 builds can request `nativeMessaging` to check the optional Windows connection to Limdex. Firefox may also request optional website content and website activity consent. The connection check sends no item IDs or filters.
 
-Only `Send to Market` shares matching item IDs and filter settings with Market on this computer. These can include numeric limits, filter switches, hidden IDs and enabled Drop Detection rules and exclusions. Review them in Market before loading. Sending does not start monitoring or place orders. Version 1.3.1 has no desktop connection or filtering on Deals and profiles.
+Export to Limdex saves one local snapshot for the connected apps. It can include item IDs, filter settings and the export time. Market and Trades only apply the snapshot when you confirm the import in the app. A later successful export replaces the snapshot.
+
+In the earlier 1.4.0 edition, Send to Market shares your selected IDs and filter settings with the connected copy of Market on this PC. Choose Disconnect Market to revoke access.
 
 ## Sharing and retention
 
 The store editions send no catalog data to the maintainer or analytics services. They do not read your login cookies, require a Limdex account, sell data or use advertising trackers. Rolimon’s handles your visits and the requests its website makes under its [own policies](https://www.rolimons.com/termsandprivacy).
 
-In the Catalog popup, open Settings and choose `Disconnect Market` to revoke the browser permissions, including optional data consent on Firefox. Remove the connector for your browser in Market under `Settings` → `Extensions` → `Catalog`. Previously sent data stays in Market until replaced or deleted. Remove Market’s saved data separately if needed.
+Use Catalog settings to disconnect from the local app and revoke browser permission. Remove the Windows helper through Catalog Setup. Previously imported lists stay in Market or Trades. Remove those lists through the app if needed.
+
+If you used the earlier 1.4.0 connector, use Disconnect Market in the extension and remove the connector for your browser in Market under Settings → Extensions → Catalog.
 
 Delete individual setups in `Configs`. Uninstall the extension to remove its local settings. Prerelease builds may have left copies of thresholds and exception lists in Rolimon’s site storage.
 

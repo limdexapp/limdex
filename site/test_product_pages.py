@@ -32,6 +32,15 @@ class ProductPages(unittest.TestCase):
             self.assertIn("Chrome extension", panel)
             self.assertIn("Windows setup", panel)
 
+    def test_product_copy_has_no_code_labels_or_duplicate_captions(self):
+        self.assertNotIn("Scroll to explore", build.home())
+        for product in build.PRODUCTS:
+            with self.subTest(product=product["id"]):
+                features = build.product(product).split('class="product-features"', 1)[1].split("</dl>", 1)[0]
+                self.assertNotIn("<code", features)
+                for _, _, caption in build.WALKS[product["id"]]:
+                    self.assertNotIn(caption, features)
+
     def test_primary_jobs_and_sending_routes(self):
         home = build.home()
         for product in build.PRODUCTS:
@@ -45,15 +54,15 @@ class ProductPages(unittest.TestCase):
         market = build.product(next(p for p in build.PRODUCTS if p["id"] == "rolimons"))
         self.assertIn('href="market/ad-poster/index.html">Ad Poster', market)
         self.assertIn("Post trade ads automatically</h1>", market)
-        self.assertIn("Repeat ads on Rolimon’s, RoUtility or both.", market)
-        self.assertIn(build.inline("`Start poster` repeats ads on both sites by default."), market)
+        self.assertIn("Choose Rolimon’s, RoUtility or both.", market)
+        self.assertIn("Both sites are enabled by default.", market)
         self.assertIn("Create and post ads on Rolimon’s and RoUtility.", market)
         trades = build.product(next(p for p in build.PRODUCTS if p["id"] == "trade-bot"))
         self.assertIn("Send trades in bulk</h1>", trades)
         self.assertIn("Generate offers from your inventory", trades)
-        self.assertIn(build.inline("Once prepared, `Start send` immediately submits real offers."), trades)
+        self.assertIn("Sending prepared offers skips confirmation.", trades)
         self.assertNotIn("Three offers staged", trades)
-        self.assertIn("matching owners, subject to the configured run cap", build.docs()["docs-trade-bot.html"])
+        self.assertIn("run cap limits how many offers go to matching owners", build.docs()["docs-trade-bot.html"])
         for key, fragment in (("trade-bot", ""), ("rolimons", "#part-1")):
             product = build.product(next(p for p in build.PRODUCTS if p["id"] == key))
             self.assertIn(f'href="docs-{key}.html{fragment}"', product)
@@ -72,7 +81,7 @@ class ProductPages(unittest.TestCase):
             self.assertIn('href="docs-catalog.html#part-5">Saved setups', catalog)
             self.assertNotIn("Send to Market", catalog)
         self.assertEqual(catalog.count('href="docs-trade-bot.html#catalog-ids"'), 1)
-        self.assertIn("Enable the optional Catalog connector", build.docs()["docs-catalog.html"])
+        self.assertIn("Install Catalog helper", build.docs()["docs-catalog.html"])
 
     def test_product_leads_are_short_and_name_the_product(self):
         for product in build.PRODUCTS:
@@ -109,8 +118,8 @@ class ProductPages(unittest.TestCase):
         draft = build.feature_page("ad-poster")
         self.assertIn('class="shot ad-poster"', draft)
         self.assertIn('data-light-href="../../assets/ad-poster-light.webp"', draft)
-        self.assertIn("Both sites are on by default. Choose destinations in Settings.", draft)
-        self.assertIn("repeats ads on all enabled sites", draft)
+        self.assertIn("Both sites are on by default. Disable either in Settings.", draft)
+        self.assertIn("Every enabled list runs", draft)
         self.assertNotIn("Draft 1", draft)
         guide = build.docs()["docs-rolimons.html"]
         self.assertIn("24 minutes", guide)
@@ -214,14 +223,21 @@ class ProductPages(unittest.TestCase):
 
     def test_extensions_describe_availability_without_implying_downloads(self):
         html = build.extensions()
-        self.assertIn("Adurite Helper setup", html)
+        self.assertIn('href="docs-adurite.html#adurite-helper-guide"', html)
         self.assertNotIn("Get Adurite Helper", html)
         self.assertIn(build.chrome_button(), html)
-        self.assertIn('href="docs-catalog.html#part-1">Setup guide', html)
+        spotlight = html.split('class="catalog-spotlight"', 1)[1].split("</section>", 1)[0]
+        self.assertEqual(spotlight.count("<p>"), 1)
+        self.assertEqual(spotlight.count("<a "), 2 + bool(build.FIREFOX_VERSION))
+        self.assertIn('href="catalog.html"', spotlight)
+        self.assertNotIn("No Windows app required", spotlight)
+        downloads = build.downloads().split('class="catalog-choices"', 1)[1].split("</section>", 1)[0]
+        self.assertIn('href="docs-catalog.html"', downloads)
+        self.assertIn('href="catalog-privacy.html"', downloads)
         self.assertNotIn(" download href=", html)
         self.assertIn("export item IDs", html)
         self.assertNotIn("Compare editions", html)
-        self.assertEqual("Connect to Market" in html, bool(build.CONNECTED_BROWSERS))
+        self.assertIn('href="#catalog-setup"', downloads)
         for product in build.PRODUCTS:
             page = build.product(product)
             self.assertNotIn("See the example", page)
@@ -231,7 +247,7 @@ class ProductPages(unittest.TestCase):
         pages = {p["id"]: build.product(p) for p in build.PRODUCTS}
         for app in ("trade-bot", "rolimons"):
             self.assertIn(f'href="docs-{app}.html#part-{4 if app == "trade-bot" else 1}"', pages[app])
-        self.assertIn('href="docs-rolimons.html#part-5"', build.extensions())
+        self.assertIn('href="docs-adurite.html#adurite-helper-guide"', build.extensions())
         self.assertNotIn("Extension source", build.extensions())
         self.assertIn("Monitoring does not require Adurite Helper", build.docs()["docs-rolimons.html"])
 

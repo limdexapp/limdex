@@ -260,9 +260,8 @@ if (select(".flight")) {
   // Fragment jumps, keyboard traversal and wheel/touch scrolling stay native.
   const scenes = all(".scene");
   const jumps = all(".jump");
-  const cue = select(".scroll-cue");
   // Animate deliberate jumps only. Deep links and history restoration stay instant.
-  for (const link of [...jumps, cue]) {
+  for (const link of jumps) {
     link.addEventListener("click", event => {
       if (reduced.matches || !wide.matches || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       document.documentElement.style.scrollBehavior = "smooth";
@@ -285,7 +284,6 @@ if (select(".flight")) {
       if (i === current) link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");
     });
-    cue.href = current === 2 ? "#get-tools" : jumps[current + 1].hash;
     scenes.forEach((scene, i) => {
       const body = scene.querySelector(".scene-body");
       const distance = offsets[i];
@@ -530,7 +528,8 @@ if (tabs.length) {
   // Keep public fragments separate from the panel IDs used by the release Worker.
   const fragments = new Map(tabs.map(tab => [tab.getAttribute("aria-controls"), tab.hash]));
   const fragment = tab => fragments.get(tab.getAttribute("aria-controls"));
-  const matchesPanel = key => location.hash === fragments.get(key) || location.hash === "#" + key;
+  const matchesPanel = key => location.hash === fragments.get(key) || location.hash === "#" + key ||
+    (key === "catalog" && location.hash === "#catalog-setup");
   const helpers = select("details.helpers");
   const helperLink = select("[data-extensions-link]");
   const catalogLink = select("[data-catalog-link]");
@@ -1220,4 +1219,24 @@ if (location.protocol === "https:" || location.protocol === "http:") {
       link.setAttribute("href", path.replace(/index\.html$/, ""));
     }
   }
+}
+
+let highlightedFragment;
+let fragmentTimer;
+function focusGuideFragment() {
+  const target = document.getElementById(location.hash.slice(1));
+  if (highlightedFragment) highlightedFragment.classList.remove("is-fragment-highlight");
+  clearTimeout(fragmentTimer);
+  highlightedFragment = null;
+  if (!target?.hasAttribute("data-fragment-focus")) return;
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: "start", behavior: "instant" });
+  target.classList.add("is-fragment-highlight");
+  highlightedFragment = target;
+  fragmentTimer = setTimeout(() => target.classList.remove("is-fragment-highlight"), 2200);
+}
+
+if (select("[data-fragment-focus]")) {
+  window.addEventListener("pageshow", focusGuideFragment);
+  window.addEventListener("hashchange", focusGuideFragment);
 }

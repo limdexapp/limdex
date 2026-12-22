@@ -44,6 +44,6 @@ class BrowserReleases(unittest.TestCase):
                 availability = "Available with Catalog 1.4 for " + connected if connected else "Coming in Catalog 1.4"
                 self.assertIn(availability, guide)
                 download = (out / "downloads.html").read_text(encoding="utf8")
-                self.assertEqual("Connect to Market (" in download, bool(connected))
+                self.assertIn('href="#catalog-setup"', download)
                 product = (out / "catalog.html").read_text(encoding="utf8")
                 self.assertEqual("catalog-market-dark.webm" in product, bool(connected))

@@ -34,6 +34,7 @@ POLICY_LINKS = frozenset({
     "https://developer.chrome.com/docs/webstore/program-policies/limited-use",
     "https://en.help.roblox.com/hc/en-us/articles/115004647846-Roblox-Terms-of-Use",
     "https://en.help.roblox.com/hc/en-us/articles/203313310-Trading-on-Roblox",
+    "https://en.help.roblox.com/hc/en-us/articles/212459863-Add-2-Step-Verification-to-Your-Account",
     "https://en.help.roblox.com/hc/en-us/articles/56300668614548-Third-Party-Programs-and-Your-Roblox-Account",
     "https://about.roblox.com/community-standards",
     "https://adurite.com/terms-of-service",
@@ -75,8 +76,8 @@ catalog_product = next(item for item in PRODUCTS if item["id"] == "catalog")
 catalog_product["platform"] = PLATFORM
 if not CONNECTED_BROWSERS:
     catalog_product["features"] = [
-        ["Custom Filters", "Set limits for sellers, owners and total copies."],
-        ["Saved setups", "Save filters in Configs and reload them at any time."],
+        ["Custom Filters", "Combine minimum and maximum values."],
+        ["Saved setups", "Clear keeps your named setups."],
         *[pair for pair in catalog_product["features"] if pair[0] not in {"Send to Market", "Deals & profiles"}],
     ]
 else:
@@ -348,17 +349,17 @@ WALKS = {
         ("trade-down", "Downgrades", "Find combinations of smaller items for one limited."),
         ("trade-up", "Upgrades", "Combine items for a higher-value limited."),
         ("trade-custom", "Custom trades", "Choose both sides and add the offer to your queue."),
-        ("trade-inventory", "Protect copies", "Keep specific copies out of your offers."),
+        ("trade-inventory", "Protect copies", "Exclude a serial number and keep trading other copies."),
     ],
     "rolimons": [
         ("market-post", "Ad Poster", "Create and post ads on Rolimon’s and RoUtility."),
-        ("market-alert", "Trade Alerts", "Get notified when an ad matches your filters."),
-        ("market-deals", "Adurite Deals", "Watch selected listings for price matches."),
+        ("market-alert", "Trade Alerts", "Find ads asking for items you own or offering items you want."),
+        ("market-deals", "Adurite Deals", "Get an alert when a listing meets your price limit."),
         ("market-discord", "Discord Sender", "Schedule messages and files for a channel."),
     ],
     "catalog": [
         ("catalog-filters", "Custom Filters", "Rolimon’s Custom Filters with 300 minimum sellers and 100,000 minimum owners. Five limiteds match."),
-        ("catalog-trades", "Copy IDs for Trades", "Use matching items in the trade generator."),
+        ("catalog-trades", "Copy IDs for Trades", "Paste the IDs into Only include or Excluded items."),
 
     ],
 }
@@ -366,7 +367,7 @@ WALKS = {
 
 if CONNECTED_BROWSERS:
     WALKS["catalog"].append(("catalog-market", "Send to Market",
-                             f"Connect Catalog 1.4 in {CONNECTED_BROWSERS}, then send matching items to Market on Windows for review."))
+                             "Review the list in Adurite Deals on Windows."))
 
 
 def picture(stem, description, *, primary=False):
@@ -414,8 +415,7 @@ def home():
         fragments = "".join(f'<span id="screen-{a}"></span>' for a in aliases[number])
         extras = ""
         if key == "catalog":
-            extras = (f'<a class="text" href="catalog.html#catalog-results">Try filters {icon("arrow")}</a>'
-                      '<a class="text" href="extensions.html">Browser extensions</a>')
+            extras = f'<a class="text" href="catalog.html#catalog-results">Try filters {icon("arrow")}</a>'
         scenes.append(f"""<section class="scene" id="show-{key}" tabindex="-1" aria-labelledby="label-{key}">
           {fragments}<div class="scene-body">
             <div class="scene-heading"><h2 id="label-{key}">{escape(p["name"])}</h2><span>{platform}</span></div>
@@ -430,7 +430,6 @@ def home():
     {waves(banner=False)}<div class="wrap flight" id="tools">
       <div class="flight-index"><h1>Roblox trading tools</h1><p>Free and open source.</p>
         <nav aria-label="Explore products">{"".join(jumps)}</nav>
-        <a class="scroll-cue" href="#show-rolimons">{icon("down")} Scroll to explore</a>
       </div><div class="scenes">{"".join(scenes)}</div>
     </div>
     <section class="wrap finish" id="get-tools"><h2>Get Limdex</h2><div>{"".join(final)}</div></section>{legacy}""")
@@ -462,8 +461,8 @@ def feature_page(slug):
         "upgrade-finder": ("Example value", [("Offer", "8,000 + 4,500 = 12,500"), ("Request", "12,000 exceeds each offered item")]),
         "downgrade-finder": ("Example comparison", [("Value", "12,000 \u2192 12,500"), ("Recent average price", "10,280 \u2192 10,955")]),
         "ad-poster": ("Draft values: offer \u2192 request", [("Draft 1", "12,500 \u2192 12,000"), ("Draft 2", "42,000 \u2192 41,000")]),
-        "trade-alerts": ("Example maximum", [("Wanted value", "8,000"), ("50% extra", "4,000"), ("Total limit", "12,000")]),
-        "adurite-deals": ("Illustrative price limit", [("Rate", "$3 per 1,000 value"), ("Value", "12,000"), ("Maximum price", "$36")]),
+        "trade-alerts": ("Example value limit", [("Wanted value", "8,000"), ("50% extra", "4,000"), ("Total limit", "12,000")]),
+        "adurite-deals": ("Example price limit", [("Rate", "$3 per 1,000 value"), ("Value", "12,000"), ("Maximum price", "$36")]),
     }
     example_title, example_rows = examples[slug]
     values = "".join(f'<div><dt>{escape(label)}</dt><dd>{escape(value)}</dd></div>' for label, value in example_rows)
@@ -533,47 +532,62 @@ def install_guide():
     </details>"""
 
 
-def extension_choices(helper):
-    action = (f'<a class="button zip-install" data-guide="setup-adurite" download href="downloads/adurite-helper.zip" '
+GUIDE_VIDEOS = ("roblox-verification", "catalog-import", "adurite-helper")
+
+
+def guide_action(path, stem, videos):
+    label = "Watch guide" if stem in videos else "Read guide"
+    return f'<a class="text" href="{path}#{stem if stem != "adurite-helper" else "adurite-helper-guide"}">{label}</a>'
+
+
+def extension_choices(helper, *, heading="h3", videos=None):
+    hub = heading == "h2"
+    actions = (guide_action("docs-adurite.html", "adurite-helper", videos or {})
+               if hub else guide_action("docs-adurite.html", "adurite-helper", videos or {}))
+    if hub:
+        actions += '<a class="text" href="docs-adurite.html#adurite-troubleshooting">Troubleshoot</a>'
+
+    def target(name):
+        return f' tabindex="-1" data-fragment-focus aria-labelledby="{name}-heading"' if hub else ""
+    disclosure = ' data-guide="setup-adurite"' if not hub else ""
+    action = (f'<a class="button zip-install"{disclosure} download href="downloads/adurite-helper.zip" '
               f'aria-label="Download ZIP for Adurite Helper">{icon("download")} Download ZIP</a>'
-              if helper is not None else '<a class="text" href="docs-rolimons.html#part-5">Adurite Helper setup</a>')
-    return f"""<section id="adurite-helper" class="extension-choice">
+              if helper is not None else '')
+    return f"""<section id="adurite-helper" class="extension-choice"{target("adurite-helper")}>
       {icon("alert")}
-      <div><h3>Adurite Helper</h3><p>Highlights the deal from your Market alert on Adurite.</p></div>
-      {action}
-      {install_guide() if helper is not None else ""}
+      <div><{heading} id="adurite-helper-heading">Adurite Helper</{heading}>
+        <p>Find the listing from a Market alert in Chrome.</p></div>
+      <div class="extension-actions">{action}{actions}</div>
+      {install_guide() if helper is not None and not hub else ""}
     </section>
-    <section id="credential-sync" class="extension-choice">
+    <section id="credential-sync" class="extension-choice"{target("credential-sync")}>
       {icon("lock")}
-      <div><h3>Credential Sync <span class="availability">Source only</span></h3>
-        <p>Shares Chrome sign-ins with Trades and Market. Off by default.</p></div>
+      <div><{heading} id="credential-sync-heading">Credential Sync</{heading}>
+        <p>Optional Chrome sign-in integration for Trades and Market.</p></div>
       <a class="text" href="docs-privacy.html#part-2">About sync {icon("arrow")}</a>
     </section>"""
 
 
-def extensions(helper=None):
+def extensions(helper=None, videos=None):
     return page("extensions", "Browser extensions",
                 "Filter Roblox limiteds, export item IDs or highlight listings from Market alerts.", f"""
     {waves()}<div class="wrap extension-hub">
       <h1>Browser extensions</h1>
-      <section class="catalog-spotlight" id="catalog">
+      <section class="catalog-spotlight" id="catalog" tabindex="-1" data-fragment-focus aria-labelledby="companion">
         <div>
           <h2 id="companion">Limdex Catalog</h2>
-          <p>Find limiteds by owner count, sellers and more. Save your filters on Rolimon’s and copy matching item IDs into Trades.</p>
+          <p>Filter limiteds on Rolimon’s and export item IDs for Market or Trades.</p>
           <div class="actions">{store_buttons()}<a class="text" href="catalog.html">Explore Catalog {icon("arrow")}</a></div>
-          <p class="install-meta">{PLATFORM} · No Windows app required</p>
-          <a class="policy" href="docs-catalog.html#part-1">Setup guide</a>{connection_link()} · <a class="policy" href="catalog-privacy.html">Store privacy</a>
         </div>
         {walkthrough(WALKS["catalog"][0], primary=True)}
       </section>
-      <section class="extension-options" aria-labelledby="extras">
-        <h2 id="extras">Optional extensions</h2>
-        {extension_choices(helper)}
+      <section id="extras" aria-label="Optional extensions">
+        {extension_choices(helper, heading="h2", videos=videos)}
       </section>
     </div>""")
 
 
-def product(p):
+def product(p, videos=None):
     key, name = p["id"], p["name"]
     routes = {f["label"]: feature_path(slug) for slug, f in FEATURES.items() if f["product"] == key}
     routes.update({"Review": "docs-trade-bot.html#part-2", "Send": "docs-trade-bot.html#part-4",
@@ -623,7 +637,9 @@ def product(p):
         chapters += f"""<section class="chapter" id="{stem}">{aliases}
           <div><h2>{title}</h2><p>{description}</p></div>{walkthrough(entry)}</section>"""
     if key == "catalog":
-        chapters += f'<section class="chapter" id="catalog-results"><div id="popup"><h2>Try the filters</h2></div><div class="scene-window">{catalog_preview()}</div></section>'
+        import_guide = guide_action("docs-catalog.html", "catalog-import", videos or {})
+        chapters += (f'<section class="chapter" id="catalog-results"><div id="popup"><h2>Try the filters</h2>'
+                     f'{import_guide}</div><div class="scene-window">{catalog_preview()}</div></section>')
     body = f"""<section class="chapter opening" id="{anchor}">
       <div>{intro}<nav aria-label="Walkthroughs" class="walk-links">{links}</nav></div>
       {walkthrough(lead, primary=True)}</section>
@@ -702,7 +718,7 @@ def zip_check():
       <code class="digest">{digest}</code></details>"""
 
 
-def optional_extensions(helper):
+def optional_extensions(helper, videos=None):
     return f"""<details class="helpers" open>
     <summary id="extensions-heading"><span id="extensions">Optional browser extensions
       <small>Limdex Catalog · Adurite Helper · Credential Sync</small></span>{icon("down")}</summary>
@@ -711,7 +727,7 @@ def optional_extensions(helper):
       <div><h3>Limdex Catalog</h3><p>Filter limiteds on Rolimon’s and copy item IDs for Trades.{connection_link()}</p></div>
       <a class="text" href="#catalog" data-catalog-link>Get Catalog {icon("arrow")}</a>
     </section>
-    {extension_choices(helper)}
+    {extension_choices(helper, videos=videos)}
     </details>"""
 
 
@@ -744,7 +760,7 @@ def windows_build(repo, target):
     return "\n".join(lines)
 
 
-def downloads(helper=None):
+def downloads(helper=None, catalog_setup=None, videos=None):
     tabs, rows = [], []
     guide = next(g for g in GUIDES if g["id"] == "shortcuts")
     reference = {s["shortcuts"]: f"{document(guide)}#part-{i}"
@@ -771,10 +787,19 @@ def downloads(helper=None):
                 {store_buttons()}
               </div>
               <p class="install-meta">{store_versions()}
-                · <a href="docs-catalog.html">Guide</a>{connection_link()}
+                · <a href="docs-catalog.html">Guide</a>
+                · <a href="#catalog-setup">Catalog Setup</a>
                 · <a href="catalog-privacy.html">Privacy</a>
                 · <a href="docs-terms.html#part-1">Terms (13+)</a></p>
             </div>
+            <section id="catalog-setup" class="extension-choice catalog-setup" tabindex="-1" data-fragment-focus aria-labelledby="catalog-setup-heading">
+              {icon("download")}
+              <div><h3 id="catalog-setup-heading">Catalog Setup for Windows</h3><p>Optional helper for exports to Market and Trades.</p></div>
+              <div class="extension-actions">
+                {'<a class="button" download href="downloads/catalog-setup.zip">Download Catalog Setup</a>' if catalog_setup else ''}
+                <a class="text" href="docs-catalog.html#part-3">Setup guide</a>
+              </div>
+            </section>
             </section>""")
             continue
         setup = f"docs-install.html?product={key}"
@@ -831,7 +856,7 @@ def downloads(helper=None):
     <a class="text" href="#extensions" data-extensions-link>Optional extensions {icon("down")}</a></div>
     <p class="phone-handoff download-handoff">Open this page on your computer for setup.</p>
     <div class="download-tabs" role="tablist" aria-label="Choose a product">{''.join(tabs)}</div>
-    {''.join(rows)}{optional_extensions(helper)}</div>""")
+    {''.join(rows)}{optional_extensions(helper, videos)}</div>""")
 
 
 TOKENS = re.compile(r"`([^`]+)`|\[([^\]]+)\]\(([^)]+)\)")
@@ -872,7 +897,7 @@ def render(section):
     out = []
     for key, values in section.items():
         match key:
-            case "title" | "install_products":
+            case "title" | "install_products" | "anchor" | "updated" | "version" | "video":
                 continue
             case "paragraphs":
                 out.extend(f"<p>{inline(x)}</p>" for x in values)
@@ -935,6 +960,8 @@ def render(section):
                 out.append(still(values))
             case "shortcuts":
                 out.append(shortcut_list(values))
+            case "checksum":
+                out.append(zip_check())
             case _:
                 raise ValueError(key)
     return "".join(out)
@@ -946,31 +973,41 @@ def document(guide):
     return "docs" + ("" if guide["id"] == "start" else "-" + guide["id"]) + ".html"
 
 
-def docs(helper=None):
+def guide_video(stem, metadata, title):
+    path = f"guides/{stem}"
+    disclosure = f'<p>{escape(metadata["disclosure"])}</p>' if metadata.get("disclosure") else ""
+    return f"""<figure class="guide-video">
+        <video controls preload="none" poster="{path}.jpg" aria-label="{title}">
+          <source src="{path}.mp4" type="video/mp4">
+          <track kind="captions" label="English" srclang="en" src="{path}.vtt">
+        </video>
+        <figcaption>Last updated {escape(metadata['updated'])} · {escape(metadata['version'])}
+          <a href="{path}.txt">Read transcript</a>{disclosure}
+        </figcaption></figure>"""
+
+
+def docs(helper=None, videos=None):
+    videos = videos or {}
     guides = deepcopy(GUIDES)
-    market = next(guide for guide in guides if guide["id"] == "rolimons")
     catalog = next(guide for guide in guides if guide["id"] == "catalog")
-    install, export, connect, load, configs, compatibility, reuse = catalog["sections"]
+    install = catalog["sections"][0]
+    compatibility, reuse = catalog["sections"][5:7]
     if FIREFOX_VERSION:
         install["title"] = "Install Catalog in your browser"
         install["steps"].insert(1, f"For Firefox, open [Limdex Catalog on Firefox Add-ons]({FIREFOX_STORE}) and choose `Add to Firefox`.")
         install["steps"][0] = "For Chrome, " + install["steps"][0].replace("Open ", "open ", 1)
-    status = store_versions() + ("." if FIREFOX_VERSION else ". Firefox is not yet available.")
+    status = store_versions() + ("." if FIREFOX_VERSION else ". Firefox availability remains unverified.")
     compatibility["paragraphs"].insert(0, status)
-    if CONNECTED_BROWSERS:
-        availability = f"Available with Catalog 1.4 for {CONNECTED_BROWSERS}."
-        export["steps"].append("To use [Send to Market](docs-catalog.html#part-3), check which browsers support the connection below.")
+    availability = (f"Available with Catalog 1.4 for {CONNECTED_BROWSERS}."
+                    if CONNECTED_BROWSERS else "Coming in Catalog 1.4.")
+    reuse["paragraphs"].insert(0, availability)
+    adurite = next(guide for guide in guides if guide["id"] == "adurite")
+    if helper is None:
+        adurite["sections"][0]["steps"][0] = (
+            "Use the [Adurite Helper source build instructions](docs-source.html#part-6) to prepare and extract the ZIP."
+        )
     else:
-        availability = "Coming in Catalog 1.4."
-        compatibility["paragraphs"].append("Preview of Settings in Catalog 1.4")
-    for section in (connect, load, reuse):
-        section["paragraphs"].insert(0, availability)
-    setup = market["sections"][4]
-    if helper is not None:
-        setup["steps"][0] = ("Get the Helper ZIP from [Downloads](downloads.html#adurite-helper). "
-                             "Open How to install for the Chrome steps and optional ZIP check.")
-    else:
-        setup["steps"][0] = "Use the [Helper source instructions](docs-source.html#part-6) to prepare and extract the ZIP."
+        adurite["sections"][0]["checksum"] = True
     lookup = {g["id"]: g for g in guides}
     pages, index = {}, []
     for guide in guides:
@@ -984,10 +1021,15 @@ def docs(helper=None):
             nav.append(f'<a href="{document(entry)}"{active}>{escape(entry["title"])}</a>')
         for num, section in enumerate(guide["sections"], 1):
             title = escape(section["title"])
-            anchor = f"part-{num}"
+            anchor = section.get("anchor", f"part-{num}")
+            explicit_target = ' data-fragment-focus' if "anchor" in section else ""
+            updated = (f'<p class="guide-updated">Last updated {escape(section["updated"])} · {escape(section["version"])}</p>'
+                       if "updated" in section else "")
+            stem = section.get("video")
+            player = guide_video(stem, videos[stem], title) if stem in videos else ""
             toc.append(f'<a href="#{anchor}">{title}</a>')
-            sections.append(f"""<section><h2 id="{anchor}" tabindex="-1">
-                <a href="#{anchor}">{title} {icon('link')}</a></h2>{render(section)}</section>""")
+            sections.append(f"""<section><h2 id="{anchor}" tabindex="-1"{explicit_target}>
+                <a href="#{anchor}">{title} {icon('link')}</a></h2>{updated}{player}{render(section)}</section>""")
             words = []
             for key, value in section.items():
                 if key == "shortcuts":
@@ -1005,10 +1047,11 @@ def docs(helper=None):
                 elif key == "details":
                     words.append(plain(value["summary"]))
                     words.extend(plain(x) for x in value["paragraphs"])
-                elif key not in {"title", "shot"}:
+                elif key not in {"title", "shot", "anchor", "updated", "version", "video", "checksum"}:
                     words.extend(plain(x) for x in (value if isinstance(value, list) else [value]))
             index.append([document(guide) + "#" + anchor, guide["title"], section["title"], " ".join(words)])
         following = lookup[guide["next"]]
+        lead = f'<p class="lead">{inline(guide["intro"])}</p>' if guide.get("show_intro", True) else ""
         effective = (f'<p class="package-meta">Effective {escape(guide["effective"])}</p>'
                      if guide.get("effective") else "")
         next_link = f'<a class="next" href="{document(following)}"><span>Next guide</span>{escape(following["title"])} {icon("arrow")}</a>'
@@ -1028,7 +1071,7 @@ def docs(helper=None):
         <nav id="guides" aria-label="Guides">{''.join(nav)}</nav></div>
         <article>
         <div class="location"><a href="docs.html">Guides</a> / {escape(guide['group'])}</div>
-        <h1>{escape(guide['title'])}</h1>{effective}{"" if guide["id"] == "start" else f'<p class="lead">{inline(guide["intro"])}</p>'}
+        <h1>{escape(guide['title'])}</h1>{effective}{lead}
         <details class="local-toc"><summary>On this page {icon('down')}</summary>
         <nav aria-label="Sections">{''.join(toc)}</nav></details>
         {''.join(sections)}
@@ -1057,7 +1100,23 @@ def copy_static(source, destination):
         shutil.copyfile(source, destination)
 
 
-def build(adurite_zip=None):
+def reviewed_videos(folder):
+    if folder is None:
+        return {}
+    manifest = json.loads((folder / "site-videos.json").read_text(encoding="utf8"))
+    for stem, entry in manifest.items():
+        if (stem not in GUIDE_VIDEOS or not isinstance(entry.get("version"), str)
+                or not entry["version"].strip() or not isinstance(entry.get("updated"), str)
+                or not entry["updated"].strip()):
+            raise ValueError("Invalid reviewed guide metadata")
+        for ext in ("mp4", "vtt", "txt", "jpg"):
+            path = folder / f"{stem}.{ext}"
+            if not path.is_file() or not path.stat().st_size:
+                raise ValueError(f"Incomplete reviewed guide: {stem}")
+    return manifest
+
+
+def build(adurite_zip=None, guides_dir=None, catalog_setup_zip=None, catalog_setup_sha256=None):
     validate_content()
     helper = None
     if adurite_zip is not None:
@@ -1065,15 +1124,24 @@ def build(adurite_zip=None):
             raise ValueError("Select the reviewed Adurite Helper ZIP")
         record = RELEASES["limdex-market"]
         helper = verified_extension(adurite_zip, "Adurite Helper", record["helper_commit"], record["helper_sha256"])
-    files = {"index.html": home(), "downloads.html": downloads(helper), "_headers": HEADERS, **docs(helper)}
-    files["extensions.html"] = extensions(helper)
+    videos = reviewed_videos(guides_dir)
+    catalog_setup = None
+    if catalog_setup_sha256 and catalog_setup_zip is None:
+        raise ValueError("Supply the reviewed Catalog Setup ZIP with its checksum")
+    if catalog_setup_zip is not None:
+        catalog_setup = catalog_setup_zip.read_bytes()
+        if not catalog_setup_sha256 or hashlib.sha256(catalog_setup).hexdigest() != catalog_setup_sha256.lower():
+            raise ValueError("Catalog Setup ZIP checksum differs from the reviewed artifact")
+    files = {"index.html": home(), "downloads.html": downloads(helper, catalog_setup, videos),
+             "_headers": HEADERS, **docs(helper, videos)}
+    files["extensions.html"] = extensions(helper, videos)
     notice = ROOT.parent / "docs" / "attribution.md"
     files["ATTRIBUTION.txt"] = attribution_text(notice.read_text(encoding="utf8"))
     for slug in FEATURES:
         files[feature_path(slug)] = feature_page(slug)
     for product_info in PRODUCTS:
         key = product_info["id"]
-        files[product_slug(key) + ".html"] = product(product_info)
+        files[product_slug(key) + ".html"] = product(product_info, videos)
     # Old bookmarks and the frozen agreement also work in an offline ZIP.
     for old, current in FEATURE_FOLDERS.items():
         files[old + ".html"] = files[current + ".html"]
@@ -1095,9 +1163,18 @@ def build(adurite_zip=None):
     with TemporaryDirectory(dir=OUTPUT.parent) as temp:
         stage = Path(temp) / "site"
         (stage / "assets").mkdir(parents=True)
-        if helper is not None:
+        if helper is not None or catalog_setup is not None:
             (stage / "downloads").mkdir()
+        if helper is not None:
             (stage / "downloads/adurite-helper.zip").write_bytes(helper)
+        if catalog_setup is not None:
+            (stage / "downloads/catalog-setup.zip").write_bytes(catalog_setup)
+        if videos:
+            (stage / "guides").mkdir()
+            for stem in videos:
+                for ext in ("mp4", "vtt", "txt", "jpg"):
+                    name = f"{stem}.{ext}"
+                    copy_static(guides_dir / name, stage / "guides" / name)
         copy_static(ROOT.parent / "LICENSE", stage / "LICENSE.txt")
         for asset in sorted(assets):
             copy_static(asset_path(asset), stage / "assets" / asset)
@@ -1117,5 +1194,8 @@ def build(adurite_zip=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--adurite-zip", type=Path, help="Include the reviewed Adurite Helper package")
+    parser.add_argument("--guides-dir", type=Path, help="Reviewed videos and site-videos.json")
+    parser.add_argument("--catalog-setup-zip", type=Path, help="Reviewed Catalog Setup package")
+    parser.add_argument("--catalog-setup-sha256", help="Recorded SHA-256 of the reviewed Catalog Setup package")
     args = parser.parse_args()
-    build(args.adurite_zip)
+    build(args.adurite_zip, args.guides_dir, args.catalog_setup_zip, args.catalog_setup_sha256)

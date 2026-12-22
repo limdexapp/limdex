@@ -8,7 +8,7 @@
     "notes": [
       [
         "Choose targets",
-        "Select items or scan a value range."
+        "Individual items or a value range."
       ],
       [
         "Check a copy’s history",
@@ -16,7 +16,7 @@
       ],
       [
         "Open a match",
-        "Optional [Adurite Helper](extensions.html#adurite-helper) highlights the listing."
+        "[Adurite Helper](extensions.html#adurite-helper) highlights the listing."
       ]
     ]
   },
@@ -24,16 +24,16 @@
     "product": "rolimons",
     "label": "Trade Alerts",
     "title": "Trade alerts for limiteds",
-    "description": "Get a [Discord alert](docs-rolimons.html#part-6) when another user’s ad matches items you own or want.",
+    "description": "Send matching ads to [Discord](docs-rolimons.html#part-6).",
     "guide": 2,
     "notes": [
       [
         "Inventory",
-        "Find ads requesting items you own."
+        "Ads requesting items you own."
       ],
       [
         "Wanted",
-        "Find ads offering items you want."
+        "Ads offering items you want."
       ],
       [
         "Set limits",
@@ -50,15 +50,15 @@
     "notes": [
       [
         "Build a draft",
-        "Choose offered items and requested items or tags."
+        "Offer items and request items or tags."
       ],
       [
         "Choose sites",
-        "Both sites are on by default. Choose destinations in Settings."
+        "Both sites are on by default. Disable either in Settings."
       ],
       [
-        "Start posting",
-        "`Start poster` repeats ads on all enabled sites."
+        "Start poster",
+        "Every enabled list runs, even on other tabs."
       ]
     ]
   },
@@ -66,7 +66,7 @@
     "product": "trade-bot",
     "label": "Upgrade",
     "title": "Upgrade finder",
-    "description": "Find one item worth more than each smaller item you offer.",
+    "description": "Find an item worth more than each item you offer.",
     "guide": 1,
     "notes": [
       [
@@ -75,7 +75,7 @@
       ],
       [
         "Compare offers",
-        "Generate proposals and review each side."
+        "Check the total value on each side."
       ],
       [
         "Find owners",
@@ -92,11 +92,11 @@
     "notes": [
       [
         "Choose an item",
-        "Select a limited and a price source."
+        "Set the pricing source for your limited."
       ],
       [
-        "Compare combinations",
-        "Set targets and generate smaller-item proposals."
+        "Set targets",
+        "Generate combinations of smaller items."
       ],
       [
         "Review the queue",

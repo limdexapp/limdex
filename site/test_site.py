@@ -141,8 +141,9 @@ class SiteTests(unittest.TestCase):
         self.assertIn("Add filters to Rolimon’s", catalog)
         for asset in ("popup.webp", "popup-light.webp"):
             self.assertEqual((self.dist / "assets" / asset).read_bytes(), (build.ROOT / "assets" / asset).read_bytes())
-        for name in ("docs-catalog.html", "extensions.html", "docs-privacy-policy.html", "downloads.html"):
+        for name in ("docs-catalog.html", "docs-privacy-policy.html", "downloads.html"):
             self.assertIn('href="catalog-privacy.html"', self.pages[name].html)
+        for name in ("docs-catalog.html", "extensions.html", "docs-privacy-policy.html", "downloads.html"):
             self.assertNotIn('href="https://addons.mozilla.org', self.pages[name].html)
         for name in ("docs-catalog.html", "extensions.html", "downloads.html"):
             self.assertIn(f'href="{build.CHROME_STORE}"', self.pages[name].html)
@@ -339,12 +340,11 @@ class SiteTests(unittest.TestCase):
                 for page in ("downloads.html", "extensions.html"):
                     doc = Document(dist / page)
                     self.assertEqual([link.path for link in doc.links if link.path.endswith(".zip")], [target])
-                    self.assertIn(digest, doc.html)
                     self.assertIn("Download ZIP", doc.html)
-                    self.assertIn('href="docs.html#market-connections"', doc.html)
-                    guide = doc.html.split('id="setup-adurite">', 1)[1].split("</details>", 1)[0]
-                    self.assertIn('class="zip-check"', guide)
-                    self.assertIn("Source only", doc.html)
+                    self.assertIn('href="docs-adurite.html#adurite-helper-guide"', doc.html)
+                self.assertIn(digest, (dist / "docs-adurite.html").read_text(encoding="utf8"))
+                for page in ("downloads.html", "extensions.html"):
+                    doc = Document(dist / page)
                     self.assertIn(build.CHROME_STORE, doc.html)
                 self.assertEqual((dist / target).read_bytes(), fixture)
                 package.write_bytes(b"tampered")
@@ -365,7 +365,7 @@ class SiteTests(unittest.TestCase):
 
     def test_optional_integrations_explain_folder_requirements(self):
         privacy = self.pages["docs-privacy.html"].html
-        for text in ("separate from the Windows ZIPs", "both source and installed app folders", "leave sync off"):
+        for text in ("Windows integration for Chrome", "active sync are separate", "Services and automatic sync start off"):
             self.assertIn(text, privacy)
         self.assertIn("Requires Trades, Market and Catalog", self.pages["docs-source.html"].html)
 
@@ -438,7 +438,8 @@ class SiteTests(unittest.TestCase):
         script = (self.dist / "search.js").read_text(encoding="utf8")
         index = json.loads(script.partition("=")[2].strip().removesuffix(";"))
         anchors = {name + "#" + anchor for name, doc in self.pages.items()
-                   if name.startswith("docs") or name == "catalog-privacy.html" for anchor in doc.ids if anchor.startswith("part-")}
+                   if name.startswith("docs") or name == "catalog-privacy.html"
+                   for anchor in re.findall(r'<h2 id="([a-z0-9-]+)" tabindex="-1"', doc.html)}
         self.assertEqual(anchors, {row[0] for row in index})
         self.assertEqual(len(anchors), len(index))
         self.assertTrue(all(text and "](" not in text for _, _, _, text in index))
@@ -453,7 +454,7 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(len(titles), len(self.pages) - 2)
         expected = {"index", "trade-bot", "rolimons", "catalog", "downloads", "docs",
                     "docs-install", "docs-trade-bot", "docs-rolimons", "docs-catalog", "docs-shortcuts",
-                    "docs-privacy", "docs-terms", "docs-privacy-policy", "docs-updates", "docs-troubleshooting", "docs-architecture", "docs-source"}
+                    "docs-privacy", "docs-terms", "docs-adurite", "docs-privacy-policy", "docs-updates", "docs-troubleshooting", "docs-architecture", "docs-source"}
         expected.update({"extensions", "catalog-privacy", "trades", "market"})
         nested = {"market/adurite-deals/index.html", "market/ad-poster/index.html",
                   "market/trade-alerts/index.html", "trades/upgrade-finder/index.html",
@@ -508,12 +509,12 @@ class SiteTests(unittest.TestCase):
             self.assertIn(anchor, self.pages["downloads.html"].ids)
         self.assertNotIn("Extension source", html)
         self.assertIn('<details class="helpers" open>', html)
-        self.assertIn("unencrypted", self.pages["docs-privacy.html"].html)
+        self.assertIn("Windows current-user DPAPI", self.pages["docs-privacy.html"].html)
         helpers = html.split('<details class="helpers"', 1)[1].split("</details>", 1)[0]
-        self.assertEqual(re.findall(r"<h3>([^<]+?) ?(?:<span[^>]*>Source only</span>)?</h3>", helpers), ["Limdex Catalog", "Adurite Helper", "Credential Sync"])
+        self.assertEqual(re.findall(r"<h3(?: [^>]*)?>([^<]+)</h3>", helpers), ["Limdex Catalog", "Adurite Helper", "Credential Sync"])
         self.assertEqual('href="docs-catalog.html#part-3"' in helpers, bool(build.CONNECTED_BROWSERS))
         for path in ("#catalog",
-                     "docs-privacy.html#part-2", "docs-rolimons.html#part-5"):
+                     "docs-privacy.html#part-2", "docs-adurite.html#adurite-helper-guide"):
             self.assertIn(f'href="{path}"', helpers)
         for page in self.pages.values():
             self.assertNotRegex(page.html, r"(?i)wow64|native 32-bit windows|\]\(downloads\.html")
@@ -532,21 +533,20 @@ class SiteTests(unittest.TestCase):
         self.assertIn("puzzle piece", start)
         self.assertIn("Check Market connections", start)
         connections = start.split('id="part-3"', 1)[1].split('id="part-4"', 1)[0]
-        for word in ("Connected", "not detected", "puzzle piece"):
+        for word in ("Detected", "Waiting for Chrome", "Ready", "puzzle piece"):
             self.assertIn(word, connections)
         self.assertIn(build.inline("`Settings` → `Extensions`"), connections)
         market = self.pages["docs-rolimons.html"].html
-        self.assertIn("Use Adurite Helper when connected", market)
         self.assertIn("regular homepage", market)
-        self.assertIn("plain links", market)
+        helper = self.pages["docs-adurite.html"].html
+        self.assertIn("Use Adurite Helper when connected", helper)
+        self.assertIn("plain links", helper)
         catalog = self.pages["docs-catalog.html"].html
-        self.assertIn(build.inline("`Adurite Deals` → `Catalog`"), catalog)
-        self.assertIn("after disconnection", catalog)
-        self.assertIn("saved filters", catalog)
-        self.assertIn("Market keeps your active targets", catalog)
+        self.assertIn("Adurite Deals → Catalog → Import from Catalog", catalog)
+        self.assertIn("This replaces the selected targets", catalog)
         self.assertIn("exact exported IDs", catalog)
         privacy = self.pages["docs-privacy.html"].html
-        for word in ("127.0.0.1:5100", "alarms", "grants no site access", "start off"):
+        for word in ("127.0.0.1:5100", "alarms", "start off"):
             self.assertIn(word, privacy)
         for page in self.pages.values():
             self.assertNotIn("Use Adurite Helper links", page.html)
@@ -713,15 +713,14 @@ class SiteTests(unittest.TestCase):
             front = downloads.split('<section id="catalog"', 1)[1].split('</section>', 1)[0]
             self.assertEqual(front.count(build.CHROME_STORE), 1)
             self.assertNotIn("download href", front)
-            self.assertEqual("Connect to Market" in front, bool(build.CONNECTED_BROWSERS))
+            self.assertIn('href="#catalog-setup"', front)
             hub = build.extensions(packaged)
             for page in (hub, downloads):
                 self.assertNotIn("Catalog Companion", page)
                 self.assertNotIn("rolimons-extension.zip", page)
                 self.assertNotIn("setup-companion", page)
-                self.assertEqual(page.count('data-guide="setup-adurite"'), int(bool(packaged)))
-                self.assertEqual(page.count('id="setup-adurite"'), int(bool(packaged)))
-                self.assertEqual(page.count("assets/chrome-extensions.webp"), int(bool(packaged)))
+                self.assertEqual(page.count('id="setup-adurite"'), int(bool(packaged) and page is downloads))
+                self.assertIn('href="docs-adurite.html#adurite-helper-guide"', page)
                 self.assertNotIn("tampermonkey", page.lower())
                 self.assertNotIn("Extension source", page)
         self.assertNotIn("tampermonkey", "".join(build.docs().values()).lower())
@@ -735,11 +734,35 @@ class SiteTests(unittest.TestCase):
             self.assertIn(target, page.ids)
         self.assertIn('href="catalog.html"', page.html)
         self.assertNotIn("Extension source", page.html)
-        for path in ("docs-privacy.html#part-2", "docs-rolimons.html#part-5", "docs-catalog.html#part-1"):
+        for path in ("docs-privacy.html#part-2", "docs-adurite.html#adurite-helper-guide"):
             self.assertIn(f'href="{path}"', page.html)
-        self.assertIn("never places an order", self.pages["docs-rolimons.html"].html)
-        for warning in ("Source only", "Optional extensions", "Off by default"):
-            self.assertIn(warning, page.html)
+        self.assertIn("never places an order", self.pages["docs-adurite.html"].html)
+        self.assertEqual(page.html.count("data-fragment-focus"), 3)
+
+    def test_local_catalog_setup_and_reviewed_video_assets(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            manifest = {"catalog-import": {"updated": "December 22, 2026", "version": "Catalog 1.4.1"}}
+            (root / "site-videos.json").write_text(json.dumps(manifest), encoding="utf8")
+            for ext in ("mp4", "vtt", "txt", "jpg"):
+                (root / f"catalog-import.{ext}").write_bytes(ext.encode())
+            archive = root / "catalog-setup.zip"
+            archive.write_bytes(b"reviewed setup")
+            dist = root / "dist"
+            with patch.object(build, "OUTPUT", dist):
+                with self.assertRaisesRegex(ValueError, "Catalog Setup ZIP checksum"):
+                    build.build(catalog_setup_zip=archive, catalog_setup_sha256="0" * 64)
+                build.build(guides_dir=root, catalog_setup_zip=archive,
+                            catalog_setup_sha256=hashlib.sha256(archive.read_bytes()).hexdigest())
+                guide = (dist / "docs-catalog.html").read_text(encoding="utf8")
+                self.assertIn('src="guides/catalog-import.vtt"', guide)
+                self.assertIn('href="guides/catalog-import.txt"', guide)
+                self.assertNotIn("autoplay", guide)
+                self.assertEqual((dist / "downloads/catalog-setup.zip").read_bytes(), archive.read_bytes())
+                (root / "catalog-import.vtt").unlink()
+                with self.assertRaisesRegex(ValueError, "Incomplete reviewed guide"):
+                    build.build(guides_dir=root)
+                self.assertTrue((dist / "guides/catalog-import.vtt").is_file())
 
     def test_inline_text_escapes_markup_and_limits_destinations(self):
         self.assertEqual(build.inline("<b>&"), "&lt;b&gt;&amp;")

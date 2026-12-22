@@ -1,6 +1,7 @@
 [
   {
     "id": "start",
+    "show_intro": false,
     "group": "Get started",
     "title": "Limdex setup",
     "intro": "Find setup and guides for each tool.",
@@ -26,8 +27,8 @@
           "summary": "Check Market connections",
           "id": "market-connections",
           "paragraphs": [
-            "In Market, open `Settings` → `Extensions` or use the puzzle piece. For Catalog 1.4, check that your browser is ready, then [connect in Catalog](docs-catalog.html#part-3). Leave the connector off with 1.3.1.",
-            "For Adurite Helper or Credential Sync, keep Chrome open until `Waiting…` changes to `Connected`. Allow about a minute. If an extension is not detected, enable or reload it at `chrome://extensions`. Connected means a local signal was detected. It does not grant site access and may remain briefly after Chrome closes."
+            "In Market, open `Settings` → `Extensions` or use the puzzle piece. For Catalog, `Ready` means the local connection check worked. See [Catalog Setup](docs-catalog.html#part-3) for supported builds.",
+            "For Adurite Helper and Credential Sync, `Detected` means Market received a recent signal. It may remain briefly after Chrome closes. If you see `Waiting for Chrome`, open the profile where the extension is installed. If needed, enable or reload it at `chrome://extensions` and allow about a minute."
           ]
         }
       },
@@ -105,6 +106,7 @@
   },
   {
     "id": "trade-bot",
+    "show_intro": false,
     "group": "Workflows",
     "title": "Use Limdex Trades",
     "intro": "Generate and send trades in bulk. Review offers and choose which copies to keep.",
@@ -156,7 +158,7 @@
           "Search by user, item or trade. Wait for `Prepared` and check the ranked matches. For review only, stop here."
         ],
         "paragraphs": [
-          "Start send processes prepared offers for matching owners, subject to the configured run cap. With a view button focused, press the left or right arrow key to switch between `Sending`, `Users` and `Inventory`."
+          "The run cap limits how many offers go to matching owners. With a view button focused, press the left or right arrow key to switch between `Sending`, `Users` and `Inventory`."
         ],
         "note": "Starting from idle or early during preparation asks for confirmation. Once `Prepared`, `Start send` submits real offers without another recap. `Stop` cannot recall submitted offers. [Check Roblox trade eligibility](docs-trade-bot.html#part-8).",
         "shot": "trades-inventory"
@@ -195,11 +197,24 @@
           "Under [Roblox’s trading rules](https://en.help.roblox.com/hc/en-us/articles/203313310-Trading-on-Roblox), both people must complete an age check, enable trading and make their inventories visible. Each needs Roblox Plus or a free trade available. Without Plus, Roblox allows two free trades per month. Trading is unavailable in South Korea.",
           "Roblox charges a 30% fee on added Robux. After the fee, the Robux amount cannot exceed 50% of the value of the items offered. Completed trades are final. Check eligibility and confirm any trade directly on Roblox."
         ]
+      },
+      {
+        "title": "Find your Roblox verification code",
+        "anchor": "roblox-verification",
+        "updated": "December 22, 2026",
+        "version": "Limdex Trades 0.2.4 release candidate",
+        "video": "roblox-verification",
+        "paragraphs": [
+          "A Roblox authenticator entry shows a six-digit verification code that changes regularly. The Trades field named 2FA Secret refers to a reusable setup key. Keep both values private.",
+          "Open Roblox Settings → Security and look for 2-Step Verification. If authenticator verification is enabled, open your authenticator app and look for the entry labeled Roblox. If you cannot find it, follow [Roblox’s official setup and recovery help](https://en.help.roblox.com/hc/en-us/articles/212459863-Add-2-Step-Verification-to-Your-Account).",
+          "Trades can prepare proposals and compare matches without a current verification code. Roblox can still require verification for account actions, including sending trades."
+        ]
       }
     ]
   },
   {
     "id": "rolimons",
+    "show_intro": false,
     "group": "Workflows",
     "title": "Use Limdex Market",
     "intro": "Post trade ads automatically on Rolimon’s and RoUtility, and get trade alerts.",
@@ -258,16 +273,10 @@
       {
         "title": "Adurite Helper",
         "paragraphs": [
-          "Open a new deal alert in Chrome. If the search box is empty, Adurite Helper looks for the item and highlights an exact price match. It never places an order.",
-          "Adurite Helper is [for adults only](docs-terms.html#part-1)."
+          "Adurite Helper highlights a matching listing from a new alert. Review the seller and current price on Adurite.",
+          "[Install Adurite Helper and check a new alert](docs-adurite.html#adurite-helper-guide). Adurite Helper is [for adults only](docs-terms.html#part-1)."
         ],
-        "steps": [
-          "Download and extract the Adurite Helper ZIP.",
-          "In `chrome://extensions`, enable `Developer mode` and choose `Load unpacked`. Select the folder containing the helper’s `manifest.json`.",
-          "In Market, open `Settings` → `Extensions` and look for `Connected` beside Adurite Helper. Allow about a minute. `Use Adurite Helper when connected` is on by default. Existing alerts keep their links.",
-          "A highlighted match does not verify the seller or authorize a trade."
-        ],
-        "note": "The helper stops looking after 30 seconds. Select `Dismiss` to clear it sooner. For plain links even while connected, clear the checkbox in Extensions and select `Save changes`."
+        "note": "The helper stops looking after 30 seconds. Choose Dismiss to clear the highlight sooner."
       },
       {
         "title": "Connect Discord alerts",
@@ -294,7 +303,7 @@
     "id": "catalog",
     "group": "Workflows",
     "title": "Use Limdex Catalog",
-    "intro": "Filter the Rolimon’s catalog, save your setup and export matching item IDs. You can use Catalog without a desktop app.",
+    "intro": "Filtering and file export work without a desktop app.",
     "next": "shortcuts",
     "sections": [
       {
@@ -303,9 +312,6 @@
           "Open [Limdex Catalog in the Chrome Web Store](https://chromewebstore.google.com/detail/limdex-catalog/bhdhbhoeibkjhcajcpanjknkigcnkhmd) on your computer. Choose `Add to Chrome` and confirm.",
           "Open Catalog from your browser’s extensions menu. Choose `Allow filtering` or `Not now` to keep it off.",
           "Reload [Rolimon’s catalog](https://www.rolimons.com/catalog). The gear opens Drop Detection in 1.3.1 and Settings in 1.4."
-        ],
-        "paragraphs": [
-          "[Try the filter and export example](docs-catalog.html#part-2)."
         ],
         "note": "Your browser updates store installs automatically. If you used an unpacked copy, back up your filters and disable it first. Separate extension IDs have separate preferences."
       },
@@ -319,31 +325,30 @@
           "For Trades, [paste the copied IDs into Upgrade or Downgrade](docs-trade-bot.html#catalog-ids)."
         ],
         "shot": "popup",
-        "note": "The example filters narrow 2,595 items to 56, then 8, then 5. Your results will vary. The preview shows the five matching IDs from that catalog visit."
+        "note": "In this example, 2,595 items narrow to 56, then 8, then 5."
       },
       {
-        "title": "Connect Catalog 1.4 to Market on Windows",
+        "title": "Catalog Setup for Windows",
         "paragraphs": [
-          "For Catalog 1.3.1, use Copy or Download instead. Adurite Deals is [for adults only](docs-terms.html#part-1)."
+          "Use the optional Windows helper to import results into Limdex Market or Trades. Filtering, Copy and Download work with the browser extension alone. In Catalog 1.3.1, use Copy or Download for your results.",
+          "For the desktop workflow, use the compatible Catalog browser build and a compatible Limdex app. In Catalog Setup, review the browser and apps found on this PC. If an app folder was moved or missed, browse to the folder containing its executable.",
+          "Adurite Deals is [for adults only](docs-terms.html#part-1)."
         ],
         "steps": [
-          "Install [Market 0.2.5 or later](downloads.html#market) on Windows. Enable the optional Catalog connector for your browser during setup or in Market under `Settings` → `Extensions` → `Catalog` → `Set up`. Choose Chrome or Firefox, then `Enable connector`.",
-          "In Catalog settings, choose `Connect to Market`. Allow communication with the local app. Firefox also requests website content and activity consent for sending IDs and filters. The connection check sends no items.",
-          "Choose `Back`. Check the matching IDs, then choose `Send to Market`. This replaces the saved list and filters. Your current targets stay unchanged until you [load the list](docs-catalog.html#part-4)."
+          "Open [Catalog Setup on Downloads](downloads.html#catalog-setup). Extract the ZIP and open Catalog Setup.exe. Choose Check installation, review the choices, then select Install Catalog helper.",
+          "In Catalog settings in your regular browser profile, choose Connect to Limdex. Review the browser’s local connection permission. Firefox may also ask for consent to send catalog content and activity to the helper.",
+          "Filter items, open Catalog and check the count. Choose Export to Limdex. Check the export time in the app before importing."
         ],
-        "note": "Choose `Disconnect Market` in Catalog settings to revoke access. To remove a connector, select the same browser in Market and choose `Remove connector`."
+        "note": "If the helper is missing or an app moved, choose [Repair installation](docs-catalog.html#catalog-repair) in Catalog Setup."
       },
       {
-        "title": "Load the list in Market",
-        "paragraphs": [
-          "After [sending a list from Catalog 1.4](docs-catalog.html#part-3), stop monitoring and open `Adurite Deals` → `Catalog`. The tab stays visible after disconnection while you have staged items, saved filters or loaded items.",
-          "Use `Filter staged items` to find an expected item. Record any manual targets before using `Clear targets` in `Item Selector`."
+        "title": "Review the export in Market",
+        "steps": [
+          "Stop monitoring and open Adurite Deals → Catalog → Import from Catalog.",
+          "Check the item count and export time. Use Load staged items for the exact exported IDs. This replaces the selected targets, so review them before loading.",
+          "Check the count in Item Selector. Choose Start deals when ready to monitor."
         ],
-        "bullets": [
-          "`Load staged items` replaces the selection with the saved IDs. Check the selected count under `Item Selector`.",
-          "`Load filters` checks current Rolimon’s data. If a filter needs the browser or there are no matches, Market keeps your active targets. Use `Load staged items` for the exact exported IDs."
-        ],
-        "note": "Loading sets the targets. `Start deals` begins monitoring. A running service can use changed targets on its next poll."
+        "note": "Adurite Deals is [for adults only](docs-terms.html#part-1)."
       },
       {
         "title": "Reuse your filters",
@@ -372,6 +377,64 @@
         "paragraphs": [
           "In Catalog settings, enable `Use matches on Deals and profiles`. Reload the catalog and apply your filters. Reload any open Deals or player tabs.",
           "On Deals, turn on `Catalog Filters` to use the saved matches. Specific item IDs override them. On a player profile, choose `Catalog Limiteds` to show matching inventory. Without a saved list, the profile shows all limiteds."
+        ]
+      },
+      {
+        "title": "Import items from Catalog",
+        "anchor": "catalog-import",
+        "updated": "December 22, 2026",
+        "version": "Catalog 1.4.1 release candidate",
+        "video": "catalog-import",
+        "steps": [
+          "Filter your items in Catalog and choose Export to Limdex. [Set up the optional Windows helper](docs-catalog.html#part-3) if the export is unavailable.",
+          "In Trades, open Upgrade or Downgrade → Only include → Import from Catalog. Confirm the item count, timestamp and IDs. Check any invalid or excluded IDs.",
+          "Keep Add to existing, or choose Replace list and confirm both counts. Save to apply. Each destination keeps its own saved list, so exporting a new set for Downgrade leaves a saved Upgrade list in place.",
+          "For Market, open Adurite Deals → Catalog → Import from Catalog. Check the export count and time and [review before loading](docs-catalog.html#part-4)."
+        ],
+        "note": "An export can be imported more than once. A failed or empty export cannot clear a saved list. If Catalog exports again while you review, finish with the list on screen or reopen the preview to review the newer export."
+      },
+      {
+        "title": "Repair or remove Catalog Setup",
+        "anchor": "catalog-repair",
+        "updated": "December 22, 2026",
+        "version": "Catalog Setup 1.0.0",
+        "paragraphs": [
+          "Open the Catalog Setup wizard and choose Repair installation. Review the browser, app folder and connection findings, then apply the fixes you want. If the browser is closed, open the profile where Catalog is installed before checking again.",
+          "Choose Remove helper to remove the Catalog connection for this Windows account. In the extension, disconnect the local app permission. Saved filters and app lists may remain. See [Catalog privacy and removal](catalog-privacy.html#part-3).",
+          "Use Roll back helper to restore a previous local helper when the wizard offers one. Store installations update in the browser. See [update and recovery steps](docs-updates.html#part-3). Open Copy diagnostics to review the details before copying them."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "adurite",
+    "group": "Workflows",
+    "title": "Set up Adurite Helper",
+    "show_intro": false,
+    "intro": "Open a Market alert in Chrome and locate the matching Adurite listing.",
+    "next": "troubleshooting",
+    "sections": [
+      {
+        "title": "Open a listing from a Market alert",
+        "anchor": "adurite-helper-guide",
+        "updated": "December 22, 2026",
+        "version": "Market 0.2.6 and Adurite Helper 1.1.2",
+        "video": "adurite-helper",
+        "steps": [
+          "Download the [Adurite Helper ZIP](downloads.html#adurite-helper) and choose Extract All.",
+          "In the Chrome profile you use for alerts, open chrome://extensions, enable Developer mode and choose Load unpacked. Select the extracted folder that contains the manifest.",
+          "With Chrome open, go to Market → Settings → Extensions. Allow about a minute for Adurite Helper to show Detected. Then open a new alert in the same profile.",
+          "Review the highlighted listing against the alert, including the current price and seller. If the price changed or the listing sold, use the current page to review other listings. Choose Dismiss to clear the highlight."
+        ],
+        "note": "Adurite Helper is [for adults only](docs-terms.html#part-1). The helper never places an order. Review and confirm any purchase on Adurite."
+      },
+      {
+        "title": "Check the browser connection",
+        "anchor": "adurite-troubleshooting",
+        "paragraphs": [
+          "In Chrome, check that the helper is enabled in the profile that opens alerts. If Market shows Waiting for Chrome, open that profile and check again after about a minute. Confirm that enhanced helper links are enabled in Market, then try a new alert.",
+          "If the listing does not highlight, clear any search on the Adurite page before retrying. A link opened without its original fragment goes to the normal homepage.",
+          "To use plain links, clear Use Adurite Helper when connected in Market and save. Remove the extension through Chrome to stop its connection signal."
         ]
       }
     ]
@@ -422,7 +485,7 @@
           "Market can request inventory from Roblox, read listings and post ads through Rolimon’s or RoUtility, and poll Adurite. Configured Discord features can transmit alerts, messages and attachments.",
           "Packaged Windows apps [check GitHub for updates](docs-updates.html#part-2) at startup and every 12 hours. Checks send no app settings. Choosing to build downloads source and dependencies from GitHub and PyPI.",
           "[Catalog](catalog-privacy.html) uses `storage` for preferences. Rolimon’s can see locally saved filters and IDs. In Catalog 1.4, you can also reuse matches on Deals and profiles.",
-          "Catalog 1.4 requests `nativeMessaging` on Windows when you choose `Connect to Market`. Firefox also asks for website content and activity consent. Only `Send to Market` shares IDs and filter settings with Market on this computer.",
+          "Catalog asks for native messaging permission to check the optional Windows connection. On compatible builds, Export to Limdex saves item IDs and filter settings on this PC. Review the [Catalog privacy notice](catalog-privacy.html).",
           "These guides use local search and save the color theme in your browser when allowed. Opening a GitHub link contacts GitHub."
         ],
         "note": "Desktop startup, preparation and dry runs can contact providers. Use the offline screenshots for a network-free walkthrough.",
@@ -434,21 +497,10 @@
       {
         "title": "Understand Credential Sync",
         "paragraphs": [
-          "[Credential Sync](downloads.html#credential-sync) is optional and separate from the Windows ZIPs. There is no standalone Credential Sync ZIP. It asks for cookie access, storage and native messaging. Services and automatic sync start off.",
-          "Saving preferences grants access to the selected services but does not copy sessions. Choose `Sync now` or explicitly enable `Sync automatically` to transfer them.",
-          "Update both apps and the helper together. Sync can update both source and installed app folders. If you use a different folder, leave sync off. Older files and backups may be unencrypted. Restore protected files under the original Windows profile or reconnect on a new profile.",
-          "`Connected` means Market detected the extension. Detection grants no site access and does not confirm where data is saved."
-        ],
-        "steps": [
-          "Keep sync off. [Roblox warns against sharing session cookies and automating security checks](https://en.help.roblox.com/hc/en-us/articles/56300668614548-Third-Party-Programs-and-Your-Roblox-Account). Never share verification codes or two-factor secrets.",
-          "If you previously used sync, [revoke access](docs-privacy.html#part-4) and check the [app folders](docs-install.html#part-2) for saved credentials."
-        ],
-        "bullets": [
-          "Roblox sync contacts Roblox for the account ID. The local helper can save the ID and session cookie in both apps.",
-          "Rolimon’s session data goes to Trades. Its verification cookie can also go to Market.",
-          "RoUtility’s secure HTTP-only session cookies, excluding Cloudflare, go into Market’s `routility-session.json`. Adurite cookies, including clearance cookies, go into Market’s configuration."
-        ],
-        "note": "Removing the extension leaves saved sessions in place. [Revoke access](docs-privacy.html#part-4) and check every copy of the apps."
+          "Credential Sync is an optional Windows integration for Chrome, with source information on the [Extensions page](extensions.html#credential-sync). Chrome site access and an active sync are separate. Services and automatic sync start off.",
+          "[Roblox advises keeping session cookies and verification codes private](https://en.help.roblox.com/hc/en-us/articles/56300668614548-Third-Party-Programs-and-Your-Roblox-Account). Limdex’s website does not ask for or receive passwords, cookies, setup keys or temporary codes.",
+          "To review existing access, use Chrome’s extension controls and the app’s credential settings. You can also [revoke access and uninstall](docs-privacy.html#part-4)."
+        ]
       },
       {
         "title": "Report a problem safely",
@@ -463,8 +515,8 @@
         "steps": [
           "For Discord alerts, choose `Manage` → `Disconnect` to forget the channel in both apps on this PC. Remove its webhook in the server’s integration settings to revoke access. Check for older webhooks if you connected more than once.",
           "Turn off `Sync automatically`, uncheck services and choose `Save preferences`. Check Chrome’s site access. These changes stop future transfers and leave existing files intact.",
-          "For Catalog, choose `Disconnect Market` in the extension’s Settings, then `Remove connector` under Market’s `Settings` → `Extensions` → `Catalog` → `Set up`.",
-          "At `chrome://extensions` or Firefox’s `about:addons`, remove the relevant extension. If you installed a helper, close Chrome and run the matching `uninstall_host.bat` where supplied before removing its folder.",
+          "For Catalog, disconnect in the extension’s Settings and choose Remove helper in [Catalog Setup](docs-catalog.html#catalog-repair). The [Catalog privacy notice](catalog-privacy.html#part-3) covers earlier builds.",
+          "Remove the relevant extension in Chrome’s chrome://extensions or Firefox’s about:addons. Use the corresponding local helper’s removal instructions.",
           "Quit the apps. Revoke old sessions at the provider and remove saved credentials from every installation and backup. Remember Market’s separate RoUtility session file.",
           "Back up what you need before removing an extracted folder. Check downloaded exports, host logs and staged data separately. Clearing Rolimon’s site data erases saved filters and can sign you out. [Remove Catalog data](catalog-privacy.html#part-3), including downloaded files and clipboard history."
         ],
@@ -513,7 +565,7 @@
     "id": "troubleshooting",
     "group": "Maintenance",
     "title": "Troubleshooting",
-    "intro": "Find the symptom, try one change at a time and check the result with services stopped.",
+    "intro": "Stop services before troubleshooting.",
     "next": "start",
     "sections": [
       {
@@ -538,8 +590,8 @@
         "bullets": [
           "Use a regular window and [turn on filtering](docs-catalog.html#part-6) first. Check site access to [Rolimon’s catalog](https://www.rolimons.com/catalog). Reload the tab, wait for items and loosen one limit. Reopen the popup with that tab active. If clipboard access fails, select the preview and copy it manually or use `Download`.",
           "In Catalog 1.4, for Deals and player pages, [enable match reuse](docs-catalog.html#part-7) and reload all affected tabs.",
-          "If `Send to Market` is missing, check for matching IDs and [connect Catalog](docs-catalog.html#part-3). Use Catalog 1.4 on Windows with Market 0.2.5 or later. Check that you enabled the connector for the right browser.",
-          "If the list is missing, check which installation has the connector enabled. Reopen Catalog and send the list again. Check `Adurite Deals` → `Catalog` before loading it."
+          "If Export to Limdex is missing, confirm that the installed Catalog build supports the Windows helper. In Catalog Setup, check the browser profile, the affected app folder and the connection. Use [Repair installation](docs-catalog.html#catalog-repair) if a component is missing or outdated.",
+          "After an export fails, check the last successful time before importing. If the old list is still present, export again from a Rolimon’s catalog tab with results."
         ]
       },
       {
@@ -558,7 +610,7 @@
       {
         "title": "An Adurite alert opens the homepage",
         "paragraphs": [
-          "Open `Settings` → `Extensions` in Market. Check that Adurite Helper shows `Connected` and `Use Adurite Helper when connected` is checked. [Review setup](docs-rolimons.html#part-5), then open a new alert in the Chrome profile where you installed it. Links opened in another browser or stripped of the part after `#` open the normal page."
+          "Check the [Adurite Helper browser setup](docs-adurite.html#adurite-troubleshooting). Open a new alert in the same Chrome profile with the full link."
         ],
         "bullets": [
           "Clear any search you already entered before reopening the link. The helper leaves your own search alone.",
@@ -583,6 +635,7 @@
   },
   {
     "id": "architecture",
+    "show_intro": false,
     "group": "Development",
     "title": "How the apps connect",
     "intro": "For developers tracing local files, app connections and extension permissions.",
@@ -612,16 +665,15 @@
         "title": "Catalog exports",
         "paragraphs": [
           "On the catalog page, `bridge.js` returns matched IDs to the popup and supplies item IDs, names and acronyms for exclusion searches. Copy and Download export only the separated IDs.",
-          "In Catalog 1.4, `Send to Market` checks the preview and sends IDs and filter settings to the local `app.limdex.catalog` connector. The Windows app stores `ids`, `saved_at` and `filters` under `adurite.pending_app_export`. There is no periodic signal from Catalog.",
+          "Export to Limdex saves one local snapshot for Market and Trades. Each app opens its own review before using those results.",
           "A successful [load](docs-catalog.html#part-4) replaces `snipe_item_ids` and `ext_loaded_ids`. It sets the list to watch on the next poll. The service starts separately."
         ]
       },
       {
-        "title": "Optional session access",
+        "title": "Optional local connections",
         "paragraphs": [
-          "Credential Sync uses a different host, `unified_cred_sync`. Its worker checks the selected service and granted site access. `extension\\native_host.py` merges session values into the relevant app files.",
-          "Credential Sync can write to source and packaged locations when both exist. Catalog 1.4 writes only to the registered Market installation. Keep installations separate and review [permissions and removal](docs-privacy.html#part-2).",
-          "Current installers register one Chrome host per helper under your Windows account. For a legacy install, check `NativeMessagingHosts` entries for the exact host name in Chrome, Chromium, Edge and Brave. Check both user and machine registrations. Remove only entries pointing to the retired manifest. Ask an administrator about system-wide entries."
+          "Catalog Setup registers a local browser connection for item exports. Catalog, Adurite Helper and Credential Sync have separate permissions and setup paths.",
+          "Review [extension access and removal](docs-privacy.html#part-4) before changing an installation."
         ]
       }
     ]
@@ -774,7 +826,7 @@
     "id": "privacy-policy",
     "group": "Policies",
     "title": "Privacy policy",
-    "effective": "December 19, 2026",
+    "effective": "December 22, 2026",
     "intro": "The Limdex maintainer in North Carolina, USA, operates this website and distributes the apps and extensions. Contact [privacy@limdex.app](mailto:privacy@limdex.app) with questions or requests.",
     "next": "privacy",
     "sections": [
@@ -799,7 +851,7 @@
         "paragraphs": [
           "Trades and Market can contact Roblox, Rolimon’s, RoUtility and Adurite for account, item and listing data. Configured alerts send information to Discord. Windows update checks contact GitHub. These requests go from your device to the relevant provider.",
           "Credential Sync is optional and off by default. It saves selected Chrome sessions under your Windows account using Windows encryption. Limdex’s website does not receive these cookies. Review [what each tool stores and shares](docs-privacy.html#part-1) and [how to revoke access](docs-privacy.html#part-4).",
-          "The [Catalog privacy notice](catalog-privacy.html) explains how Chrome and Firefox handle item IDs and preferences, including optional sharing with Market in Catalog 1.4."
+          "The [Catalog privacy notice](catalog-privacy.html) explains local item exports and the optional Windows connection to Market and Trades. Adurite Helper uses a browser-only connection signal. See [extension permissions](docs-privacy.html#part-1)."
         ]
       },
       {
@@ -823,8 +875,8 @@
     "id": "catalog-privacy",
     "group": "Policies",
     "title": "Limdex Catalog privacy notice",
-    "effective": "December 21, 2026",
-    "intro": "This notice covers Limdex Catalog 1.4.0 and 1.3.1 for Chrome and Firefox. The Limdex maintainer in North Carolina, USA, provides it free for people aged 13 and older.",
+    "effective": "December 22, 2026",
+    "intro": "This notice covers Limdex Catalog 1.3.1, 1.4.0 and the 1.4.1 release candidate. The Limdex maintainer in North Carolina, USA, provides it free for people aged 13 and older.",
     "next": "catalog",
     "sections": [
       {
@@ -842,15 +894,17 @@
           "The only required browser API permission is `storage`. Local extension storage holds your choices, popup theme, separator and custom separator text, plus Drop Detection thresholds and exception lists. The page can see the filtering results.",
           "The extension uses Rolimon’s site storage for the Drop Detection switch, other filters, saved setups and excluded item IDs. Scripts on Rolimon’s can read and change this data and the page controls. Keep personal details out of setup names.",
           "Copy writes the preview to your clipboard. Download saves it as a text file. These actions happen only when you choose them. Your operating system and other software may sync clipboard contents or files according to your settings.",
-          "Catalog 1.4 on Windows offers an optional local connection to Limdex Market. Firefox needs Market 0.2.5 or later. Chrome needs Market 0.2.4 or later. Choosing `Connect to Market` requests the `nativeMessaging` permission so your browser can start a local connector and check its version. This check sends no item IDs or filters. Firefox also requests optional consent for website content and website activity. These categories cover the IDs and filters you choose to send to the local app. Filtering, Copy and Download work without the connection.",
-          "Only `Send to Market` shares matching item IDs and filter settings with Market on this computer. These can include numeric limits, filter switches, hidden IDs and enabled Drop Detection rules and exclusions. Review them in Market before loading. Sending does not start monitoring or place orders. Version 1.3.1 has no desktop connection or filtering on Deals and profiles."
+          "Filtering, Copy and Download work without Catalog Setup. Compatible Catalog 1.4 builds can request `nativeMessaging` to check the optional Windows connection to Limdex. Firefox may also request optional website content and website activity consent. The connection check sends no item IDs or filters.",
+          "Export to Limdex saves one local snapshot for the connected apps. It can include item IDs, filter settings and the export time. Market and Trades only apply the snapshot when you confirm the import in the app. A later successful export replaces the snapshot.",
+          "In the earlier 1.4.0 edition, Send to Market shares your selected IDs and filter settings with the connected copy of Market on this PC. Choose Disconnect Market to revoke access."
         ]
       },
       {
         "title": "Sharing and retention",
         "paragraphs": [
           "The store editions send no catalog data to the maintainer or analytics services. They do not read your login cookies, require a Limdex account, sell data or use advertising trackers. Rolimon’s handles your visits and the requests its website makes under its [own policies](https://www.rolimons.com/termsandprivacy).",
-          "In the Catalog popup, open Settings and choose `Disconnect Market` to revoke the browser permissions, including optional data consent on Firefox. Remove the connector for your browser in Market under `Settings` → `Extensions` → `Catalog`. Previously sent data stays in Market until replaced or deleted. Remove Market’s saved data separately if needed.",
+          "Use Catalog settings to disconnect from the local app and revoke browser permission. Remove the Windows helper through Catalog Setup. Previously imported lists stay in Market or Trades. Remove those lists through the app if needed.",
+          "If you used the earlier 1.4.0 connector, use Disconnect Market in the extension and remove the connector for your browser in Market under Settings → Extensions → Catalog.",
           "Delete individual setups in `Configs`. Uninstall the extension to remove its local settings. Prerelease builds may have left copies of thresholds and exception lists in Rolimon’s site storage.",
           "To remove those copies and the remaining site settings, close Rolimon’s tabs and clear site data for www.rolimons.com in your browser. This may sign you out and remove other site preferences. Delete saved exports and clear clipboard history separately if needed.",
           "Limdex Catalog’s use of information received from Google APIs adheres to the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq), including the [Limited Use requirements](https://developer.chrome.com/docs/webstore/program-policies/limited-use)."

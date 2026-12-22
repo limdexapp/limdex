@@ -969,11 +969,6 @@ body:has(.flight,.chapter) .wrap { width:min(var(--measure),92%) }
 .jump[aria-current] { background:linear-gradient(105deg,var(--selected),color-mix(in srgb,var(--selected) 45%,transparent)); color:var(--text) }
 .jump[aria-current] small { color:var(--text) }
 .jump[aria-current] .icon { color:var(--accent); opacity:1 }
-.scroll-cue {
-  display:flex; align-items:center; width:fit-content; min-height:44px; gap:8px; font-size:14px;
-  text-decoration:none; font-weight:650; color:var(--muted)
-}
-.scroll-cue:hover { color:var(--text) }
 .scene { position:relative; display:grid; align-items:center; min-height:calc(100svh - var(--bar)); padding-block:24px }
 .scene:focus { outline:none }
 @media(min-width:961px) and (min-height:640px) {
@@ -1008,7 +1003,7 @@ body:has(.flight,.chapter) .wrap { width:min(var(--measure),92%) }
   .flight-index p { font-size:15px; margin-top:8px }
   .flight-index nav { display:flex; margin:18px 0 6px; gap:6px; flex-wrap:wrap }
   .jump { min-height:44px; padding:6px 12px; gap:7px; margin:0; background:var(--panel); border-radius:9px }
-  .jump small,.jump .down,.scroll-cue { display:none }
+  .jump small,.jump .down { display:none }
   .jump strong { font-size:15px }
   .jump .icon:first-child { width:17px; height:17px }
   .scene { min-height:0; padding-block:26px 34px }
@@ -1139,8 +1134,6 @@ body:has(.flight,.chapter) .wrap { width:min(var(--measure),92%) }
 .catalog-spotlight p { max-width:43ch; margin-top:14px; font-size:clamp(16px,1.34vw,19px); color:var(--muted) }
 .catalog-spotlight .walk { border-radius:14px; box-shadow:0 0 0 1px var(--border),0 15px 55px -25px color-mix(in srgb,var(--sunken) 44%,transparent) }
 .catalog-spotlight .actions { margin-top:25px; gap:8px 20px }
-.catalog-spotlight .install-meta,.catalog-spotlight .policy { font-size:14px }
-.catalog-spotlight .policy { display:inline-block; margin-top:4px }
 .chrome-install,.firefox-install,.zip-install { display:inline-flex; align-items:center; min-height:48px; gap:10px; line-height:1.3 }
 .chrome-install img { flex:none; border-radius:50%; background:var(--on-fill); box-shadow:0 0 0 2px var(--on-fill) }
 .store-buttons { display:flex; flex-wrap:wrap; gap:10px; align-items:center }
@@ -1155,7 +1148,6 @@ body:has(.flight,.chapter) .wrap { width:min(var(--measure),92%) }
   .chrome-install,.firefox-install,.zip-install { transition:background-color .16s,border-color .16s,transform .16s var(--ease) }
   .chrome-install:active,.firefox-install:active,.zip-install:active { transform:scale(.975) }
 }
-.extension-options>h2 { margin-bottom:22px }
 .extension-choice {
   display:grid; grid-template-columns:44px minmax(0,1fr) auto;
   gap:0 18px; padding:24px 0; align-items:center;
@@ -1164,8 +1156,8 @@ body:has(.flight,.chapter) .wrap { width:min(var(--measure),92%) }
   align-self:start; width:44px; height:44px; padding:10px; border-radius:12px;
   color:var(--accent); background:color-mix(in srgb,var(--accent) 10%,transparent); stroke-width:1.8;
 }
-.extension-choice h3 { margin:0; font-size:21px; line-height:1.35; letter-spacing:-.03em }
-.extension-choice:target h3 { color:var(--accent) }
+.extension-choice :is(h2,h3) { margin:0; font-size:21px; line-height:1.35; letter-spacing:-.03em }
+.extension-choice:not([data-fragment-focus]):target :is(h2,h3) { color:var(--accent) }
 .extension-choice p { margin:4px 0 0; font-size:16px; color:var(--muted) }
 .extension-choice .availability {
   display:inline-block; vertical-align:middle; margin-left:6px; color:var(--muted);
@@ -1196,7 +1188,7 @@ body:has(.flight,.chapter) .wrap { width:min(var(--measure),92%) }
 @media(max-width:680px) {
   .extension-choice { grid-template-columns:36px minmax(0,1fr); gap:0 12px; padding:20px 0 }
   .extension-choice>.icon { width:36px; height:36px; padding:8px }
-  .extension-choice h3 { font-size:19px }
+  .extension-choice :is(h2,h3) { font-size:19px }
   .extension-choice p { font-size:15px }
   .extension-choice>a { grid-column:2; margin-top:8px }
   .extension-choice>.install-guide { grid-column:1/-1 }
@@ -1233,4 +1225,15 @@ body:has(.flight,.chapter) .wrap { width:min(var(--measure),92%) }
   .socials { padding:8px 0 0; gap:8px; border-top:1px solid var(--border) }
   .socials::before { display:none }
   .bar nav .socials a { width:44px }
+}
+
+.extension-actions { display:flex; gap:6px 16px; flex-wrap:wrap; align-items:center }
+[data-fragment-focus].is-fragment-highlight { box-shadow:0 0 0 2px var(--ring); border-radius:8px }
+[data-fragment-focus] { scroll-margin-top:12px }
+.guide-updated,.guide-video figcaption { color:var(--muted); font-size:.875rem }
+.guide-video { margin-block:16px 24px }
+.guide-video video { display:block; width:100%; aspect-ratio:16/9; background:var(--sunken); border-radius:8px }
+.guide-video figcaption { display:flex; flex-wrap:wrap; gap:4px 16px; margin-top:8px }
+@media(max-width:760px) {
+  .extension-choice>.extension-actions { grid-column:2; margin-top:8px }
 }

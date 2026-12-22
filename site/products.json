@@ -11,19 +11,19 @@
     "features": [
       [
         "Send",
-        "Once prepared, `Start send` immediately submits real offers."
+        "Sending prepared offers skips confirmation."
       ],
       [
         "Downgrade",
-        "Trade one item for several."
+        "Compare value and recent average price."
       ],
       [
         "Upgrade",
-        "Find one item worth more than each offered item."
+        "Check each serial and any Robux you offer."
       ],
       [
         "Review",
-        "Check outgoing offers. [Protect copies](docs-trade-bot.html#part-3) in Inventory."
+        "Hidden offers stay in the queue. [Protect copies](docs-trade-bot.html#part-3) in Inventory."
       ]
     ],
     "feature": "trades-inventory"
@@ -36,23 +36,23 @@
     "job": "Post trade ads automatically",
     "download": "Post trade ads automatically on Rolimon’s and RoUtility.",
     "headline": "Post trade ads automatically",
-    "summary": "Repeat ads on Rolimon’s, RoUtility or both.",
+    "summary": "Choose Rolimon’s, RoUtility or both.",
     "features": [
       [
         "Ad Poster",
-        "`Start poster` repeats ads on both sites by default."
+        "Both sites are enabled by default."
       ],
       [
         "Trade Alerts",
-        "Get Discord alerts for matching ads from other users."
+        "Set a maximum extra value for wanted items."
       ],
       [
         "Adurite Deals",
-        "Watch selected listings for price matches."
+        "Filter by payment method."
       ],
       [
         "Discord Sender",
-        "Send messages and files on a schedule."
+        "Set a post limit with Auto-stop."
       ]
     ],
     "feature": "ad-poster"
@@ -69,11 +69,11 @@
     "features": [
       [
         "Copy IDs for Trades",
-        "Paste into Upgrade or Downgrade."
+        "Use separate lists for Upgrade and Downgrade."
       ],
       [
         "Send to Market",
-        "Connect to Market on Windows to review matching items in Adurite Deals."
+        "Connect to Market on Windows."
       ],
       [
         "Drop Detection",

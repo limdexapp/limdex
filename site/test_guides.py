@@ -10,7 +10,7 @@ class GuideTests(unittest.TestCase):
     def setUpClass(cls):
         cls.pages = build.docs()
 
-    def test_store_privacy_matches_published_notice(self):
+    def test_store_privacy_matches_review_reference(self):
         reference = (build.ROOT / "store-privacy-reference.md").read_text(encoding="utf-8")
         reference = reference.replace("https://limdex.app/docs-terms.html#part-1", "docs-terms.html#part-1")
         reference = reference.replace("https://limdex.app/docs-privacy.html#part-1", "docs-privacy.html#part-1")
@@ -105,12 +105,13 @@ class GuideTests(unittest.TestCase):
             self.assertIn('href="docs-terms.html#part-1"', section)
         helper = unescape(market.split('id="part-5"', 1)[1].split('id="part-6"', 1)[0])
         self.assertNotIn("includes the Helper ZIP", helper)
-        self.assertNotIn("Get the Helper ZIP from", helper)
-        bundled = unescape(build.docs(helper=b"packaged")["docs-rolimons.html"].split('id="part-5"', 1)[1].split('id="part-6"', 1)[0])
-        self.assertIn("Get the Helper ZIP from", bundled)
-        self.assertIn("docs-source.html#part-6", helper)
+        self.assertIn('href="docs-adurite.html#adurite-helper-guide"', helper)
+        standalone = self.pages["docs-adurite.html"]
+        bundled = build.docs(helper=b"packaged")["docs-adurite.html"]
+        self.assertIn('href="downloads.html#adurite-helper"', bundled)
+        self.assertIn('href="docs-source.html#part-6"', standalone)
         self.assertNotIn("git switch", bundled)
-        self.assertNotIn("build", bundled.lower())
+        self.assertNotIn("docs-source.html#part-6", bundled)
         source = self.pages["docs-source.html"]
         self.assertIn("git switch --detach " + build.RELEASES["limdex-market"]["helper_commit"], source)
         self.assertIn("python tools/package_adurite_helper.py", source)
@@ -158,7 +159,7 @@ class GuideTests(unittest.TestCase):
         install = guide.split('id="part-2"')[0]
         editions = guide.split('id="part-6"')[1]
         notice = self.pages["catalog-privacy.html"]
-        for feature in ("1.3.1", "1.4.0", "Firefox needs Market 0.2.5", "website content and website activity", "nativeMessaging", "Send to Market", "Disconnect Market"):
+        for feature in ("1.3.1", "1.4.0", "1.4.1", "website content and website activity", "nativeMessaging", "Send to Market", "Disconnect Market"):
             self.assertIn(feature, notice)
         for label in ("Allow filtering", "Not now", "Turn off"):
             if label != "Turn off":
@@ -190,7 +191,8 @@ class GuideTests(unittest.TestCase):
         guide = self.pages["docs-catalog.html"]
         self.assertEqual(guide.count('src="assets/popup.webp"'), 1)
         self.assertEqual(guide.count('src="assets/store-export.webp"'), 1)
-        self.assertIn('href="docs-catalog.html#part-2">Try the filter and export example</a>', guide)
+        self.assertNotIn("Try the filter and export example", guide)
+        self.assertIn('href="#part-2">Add custom filters and export IDs', guide)
         self.assertIn("Specific item IDs override them", guide)
 
     def test_market_wanted_capture_matches_guide_section(self):
