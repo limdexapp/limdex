@@ -477,6 +477,7 @@
         "bullets": [
           "If the app shows Waiting for Chrome, open the profile where Credential Sync is installed. Check that the extension is enabled at `chrome://extensions` and allow about a minute for detection.",
           "If the popup cannot find the helper, open Limdex Setup from the same folder Chrome loaded. Choose Review setup to check the registration, helper and app locations. Follow the findings before changing setup. To share them, preview the report and select Copy diagnostics.",
+          "If setup was interrupted, reopen Limdex Setup from the same extracted folder and choose Finish setup to recover the connection. Check the result before trying a sync.",
           "If a selected app moved, choose Browse next to that app and select its new location. Choose Review setup, then Review app path repair. Check the proposed changes and confirm. To restore a previous location, choose Review undo and check the changes before confirming. This repair covers the app location. Use Check connection in the popup to recheck it.",
           "If only one service fails, check its sign-in and Chrome site access in the same profile, then choose Retry for that service. If the problem persists, [share a sanitized example](docs-privacy.html#part-3)."
         ]
