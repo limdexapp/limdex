@@ -340,7 +340,7 @@
           "In the same browser profile, open Catalog Settings and choose Connect to Limdex. Review the browser’s local connection permission. Firefox may also ask for consent to send catalog content and activity to the helper.",
           "Filter items, open Catalog and check the count. Choose Export to Limdex. Check the export time in the app before importing."
         ],
-        "note": "If Setup reports missing or changed helper files or a browser entry, see [Repair installation](docs-catalog.html#catalog-repair)."
+        "note": "Watch guide in the current wizard opens the [Catalog import walkthrough](docs-catalog.html#catalog-import). If Setup reports missing or changed helper files or a browser entry, see [Repair installation](docs-catalog.html#catalog-repair)."
       },
       {
         "title": "Review the export in Market",

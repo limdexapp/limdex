@@ -129,6 +129,7 @@ class GuideTests(unittest.TestCase):
         for section in (setup, repair):
             self.assertIn("Choose app folder", section)
             self.assertIn("Check installation again", section)
+        self.assertIn('href="docs-catalog.html#catalog-import">Catalog import walkthrough', setup)
         self.assertIn("For missing or changed helper files or browser entries, choose Repair installation", repair)
         self.assertNotIn("for adults only", setup)
         self.assertIn('href="docs-terms.html#part-1">for adults only', market)
