@@ -540,10 +540,10 @@ class SiteTests(unittest.TestCase):
         market = self.pages["docs-rolimons.html"].html
         self.assertIn("regular homepage", market)
         helper = self.pages["docs-adurite.html"].html
-        self.assertIn("Use Adurite Helper when connected", helper)
+        self.assertIn("Highlight matching listings in deal alerts", helper)
         self.assertIn("plain links", helper)
         catalog = self.pages["docs-catalog.html"].html
-        self.assertIn("Adurite Deals → Catalog → Import from Catalog", catalog)
+        self.assertIn("Adurite Deals → Catalog → Catalog import", catalog)
         self.assertIn("This replaces the selected targets", catalog)
         self.assertIn("exact exported IDs", catalog)
         privacy = self.pages["docs-privacy.html"].html

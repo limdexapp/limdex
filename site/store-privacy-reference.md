@@ -6,7 +6,7 @@ This notice covers Limdex Catalog 1.3.1, 1.4.0 and the 1.4.1 release candidate. 
 
 ## What the extension reads
 
-Filtering is off by default. Open Limdex Catalog and choose `Allow filtering` to start or `Not now` to stay off. Until you allow filtering, the extension checks only that choice in local browser storage. It reads no catalog data or other settings. It has no access in private or incognito windows.
+Filtering is off by default. Open Limdex Catalog and choose `Enable filtering` to start or close the popup to stay off. Until you allow filtering, the extension checks only that choice in local browser storage. It reads no catalog data or other settings. It has no access in private or incognito windows.
 
 After you allow filtering, reload any open catalog tabs. The extension reads item IDs, statistics and filter settings on Rolimon’s catalog to show matches and hide excluded items. The popup uses the active tab’s numeric ID to request matching IDs for export. When you open Drop Detection settings, it also requests item IDs, names and acronyms from that tab for local search. Only the IDs you select are saved as Drop Detection exclusions.
 

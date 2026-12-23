@@ -175,7 +175,7 @@ class GuideTests(unittest.TestCase):
         notice = self.pages["catalog-privacy.html"]
         for feature in ("1.3.1", "1.4.0", "1.4.1", "website content and website activity", "nativeMessaging", "Send to Market", "Disconnect Market"):
             self.assertIn(feature, notice)
-        for label in ("Allow filtering", "Not now", "Turn off"):
+        for label in ("Enable filtering", "Turn off"):
             if label != "Turn off":
                 self.assertIn(label, install)
             for page in (editions, notice, self.pages["search.js"]):
