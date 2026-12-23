@@ -330,16 +330,17 @@
       {
         "title": "Catalog Setup for Windows",
         "paragraphs": [
-          "Use the optional Windows helper to import results into Limdex Market or Trades. Filtering, Copy and Download work with the browser extension alone. In Catalog 1.3.1, use Copy or Download for your results.",
-          "For the desktop workflow, use the compatible Catalog browser build and a compatible Limdex app. In Catalog Setup, review the browser and apps found on this PC. If an app folder was moved or missed, browse to the folder containing its executable.",
-          "Adurite Deals is [for adults only](docs-terms.html#part-1)."
+          "Desktop import was tested with the unsigned Catalog 1.4.1 builds for Chrome and Firefox, Catalog Setup 1.0.0 for Windows x64, Market 0.2.6 and Trades 0.2.4.",
+          "If you use the Catalog 1.3.1 store edition, keep using filtering, Copy and Download until a store update adds Export to Limdex. Installing the Windows helper alone leaves those browser features unchanged."
         ],
         "steps": [
-          "Open [Catalog Setup on Downloads](downloads.html#catalog-setup). Extract the ZIP and open Catalog Setup.exe. Choose Check installation, review the choices, then select Install Catalog helper.",
-          "In Catalog settings in your regular browser profile, choose Connect to Limdex. Review the browser’s local connection permission. Firefox may also ask for consent to send catalog content and activity to the helper.",
+          "For a local test, load the extracted Chrome candidate with Load unpacked at `chrome://extensions`. In Firefox, choose Load Temporary Add-on at `about:debugging#/runtime/this-firefox` and select the Firefox candidate ZIP. Reload affected Rolimon’s tabs after enabling filtering. Firefox removes the temporary add-on when it restarts.",
+          "Open [Catalog Setup on Downloads](downloads.html#catalog-setup). Extract the ZIP and open `Catalog Setup.exe`. Select the browser you use. For an unpacked Chrome candidate, copy its extension ID from `chrome://extensions` into Chrome unpacked extension ID (optional).",
+          "Choose Check installation. If Setup missed an app or its folder moved, choose Choose app folder, select the extracted folder containing the app executable, then run Check installation again. Review the choices and select Install Catalog helper.",
+          "In the same browser profile, open Catalog Settings and choose Connect to Limdex. Review the browser’s local connection permission. Firefox may also ask for consent to send catalog content and activity to the helper.",
           "Filter items, open Catalog and check the count. Choose Export to Limdex. Check the export time in the app before importing."
         ],
-        "note": "If the helper is missing or an app moved, choose [Repair installation](docs-catalog.html#catalog-repair) in Catalog Setup."
+        "note": "If Setup reports missing or changed helper files or a browser entry, see [Repair installation](docs-catalog.html#catalog-repair)."
       },
       {
         "title": "Review the export in Market",
@@ -386,7 +387,7 @@
         "version": "Catalog 1.4.1 release candidate",
         "video": "catalog-import",
         "steps": [
-          "Filter your items in Catalog and choose Export to Limdex. [Set up the optional Windows helper](docs-catalog.html#part-3) if the export is unavailable.",
+          "Filter your items in Catalog and choose Export to Limdex. If that action is missing, [check your browser build and Windows setup](docs-catalog.html#part-3).",
           "In Trades, open Upgrade or Downgrade → Only include → Import from Catalog. Confirm the item count, timestamp and IDs. Check any invalid or excluded IDs.",
           "Keep Add to existing, or choose Replace list and confirm both counts. Save to apply. Each destination keeps its own saved list, so exporting a new set for Downgrade leaves a saved Upgrade list in place.",
           "For Market, open Adurite Deals → Catalog → Import from Catalog. Check the export count and time and [review before loading](docs-catalog.html#part-4)."
@@ -399,7 +400,8 @@
         "updated": "December 22, 2026",
         "version": "Catalog Setup 1.0.0",
         "paragraphs": [
-          "Open the Catalog Setup wizard and choose Repair installation. Review the browser, app folder and connection findings, then apply the fixes you want. If the browser is closed, open the profile where Catalog is installed before checking again.",
+          "In Catalog Setup, choose Check installation. If Setup missed a moved app, use Choose app folder and run Check installation again. This checks where the app executable is located.",
+          "For missing or changed helper files or browser entries, choose Repair installation. Review the listed browser entries before confirming. Then open the browser profile where Catalog is installed and check the connection from Catalog Settings.",
           "Choose Remove helper to remove the Catalog connection for this Windows account. In the extension, disconnect the local app permission. Saved filters and app lists may remain. See [Catalog privacy and removal](catalog-privacy.html#part-3).",
           "Use Roll back helper to restore a previous local helper when the wizard offers one. Store installations update in the browser. See [update and recovery steps](docs-updates.html#part-3). Open Copy diagnostics to review the details before copying them."
         ]
@@ -658,7 +660,7 @@
         "bullets": [
           "Use a regular window and [turn on filtering](docs-catalog.html#part-6) first. Check site access to [Rolimon’s catalog](https://www.rolimons.com/catalog). Reload the tab, wait for items and loosen one limit. Reopen the popup with that tab active. If clipboard access fails, select the preview and copy it manually or use `Download`.",
           "In Catalog 1.4, for Deals and player pages, [enable match reuse](docs-catalog.html#part-7) and reload all affected tabs.",
-          "If Export to Limdex is missing, confirm that the installed Catalog build supports the Windows helper. In Catalog Setup, check the browser profile, the affected app folder and the connection. Use [Repair installation](docs-catalog.html#catalog-repair) if a component is missing or outdated.",
+          "If Export to Limdex is missing, [check the Catalog version and setup steps](docs-catalog.html#part-3). For a moved app or a missing helper or browser entry, see [Catalog Setup troubleshooting](docs-catalog.html#catalog-repair).",
           "After an export fails, check the last successful time before importing. If the old list is still present, export again from a Rolimon’s catalog tab with results."
         ]
       },

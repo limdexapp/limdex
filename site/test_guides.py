@@ -116,9 +116,22 @@ class GuideTests(unittest.TestCase):
         self.assertIn("git switch --detach " + build.RELEASES["limdex-market"]["helper_commit"], source)
         self.assertIn("python tools/package_adurite_helper.py", source)
         self.assertIn("Packaging failed", source)
-        stage = self.pages["docs-catalog.html"].split('id="part-3"', 1)[1].split('id="part-4"', 1)[0]
-        self.assertIn("for adults only", stage)
-        self.assertIn('href="docs-terms.html#part-1"', stage)
+
+    def test_catalog_setup_distinguishes_browser_editions_app_detection_and_repair(self):
+        guide = self.pages["docs-catalog.html"]
+        setup = guide.split('id="part-3"', 1)[1].split('id="part-4"', 1)[0]
+        market = guide.split('id="part-4"', 1)[1].split('id="part-5"', 1)[0]
+        repair = guide.split('id="catalog-repair"', 1)[1]
+        for text in ("unsigned Catalog 1.4.1 builds for Chrome and Firefox", "Catalog Setup 1.0.0 for Windows x64",
+                     "Market 0.2.6 and Trades 0.2.4", "Catalog 1.3.1 store edition", "filtering, Copy and Download",
+                     "Load Temporary Add-on", "Firefox removes the temporary add-on when it restarts"):
+            self.assertIn(text, setup)
+        for section in (setup, repair):
+            self.assertIn("Choose app folder", section)
+            self.assertIn("Check installation again", section)
+        self.assertIn("For missing or changed helper files or browser entries, choose Repair installation", repair)
+        self.assertNotIn("for adults only", setup)
+        self.assertIn('href="docs-terms.html#part-1">for adults only', market)
 
     def test_store_local_testing_and_update_signing(self):
         editions = self.pages["docs-catalog.html"].split('id="part-6"', 1)[1]
