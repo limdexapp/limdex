@@ -175,11 +175,10 @@ class GuideTests(unittest.TestCase):
         notice = self.pages["catalog-privacy.html"]
         for feature in ("1.3.1", "1.4.0", "1.4.1", "website content and website activity", "nativeMessaging", "Send to Market", "Disconnect Market"):
             self.assertIn(feature, notice)
-        for label in ("Enable filtering", "Turn off"):
-            if label != "Turn off":
-                self.assertIn(label, install)
-            for page in (editions, notice, self.pages["search.js"]):
-                self.assertIn(label, page)
+        self.assertIn("matching IDs directly", install)
+        for page in (install, editions, notice, self.pages["search.js"]):
+            self.assertNotIn("Turn off filtering", page)
+            self.assertNotIn("Enable filtering", page)
         for page in (editions, notice):
             self.assertIn("reload any open catalog tabs", page)
             self.assertIn("incognito windows", page)
@@ -187,17 +186,17 @@ class GuideTests(unittest.TestCase):
         self.assertIn("reload all open catalog tabs, Deals and player profiles", notice)
         self.assertIn('href="catalog-privacy.html#part-3"', editions)
         self.assertIn('href="docs-catalog.html#part-6"', self.pages["docs-troubleshooting.html"])
-        for text in ("no catalog data or other settings", "leaves saved data in place",
+        for text in ("filters items automatically", "leaves saved data in place",
                      "item IDs, names and acronyms", "from that tab for local search",
                      "Only the IDs you select are saved as Drop Detection exclusions",
                      "Drop Detection thresholds and exception lists", "page can see the filtering results",
                      "site storage for the Drop Detection switch", "Prerelease builds", "clear site data"):
             self.assertIn(text, notice)
 
-    def test_settings_example_shows_the_opt_out(self):
+    def test_settings_example_matches_current_popup(self):
         export = build.IMAGES["store-export"]
-        self.assertEqual(export["full"], [320, 280])
-        self.assertIn("Turn off filtering", export["caption"])
+        self.assertEqual(export["full"], [320, 258])
+        self.assertIn("Connect to Limdex", export["caption"])
         guide = self.pages["docs-catalog.html"]
         self.assertIn('src="assets/store-export.webp" data-light-href="assets/store-export-light.webp"', guide)
 

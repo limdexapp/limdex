@@ -6,13 +6,13 @@ This notice covers Limdex Catalog 1.3.1, 1.4.0 and the 1.4.1 release candidate. 
 
 ## What the extension reads
 
-Filtering is off by default. Open Limdex Catalog and choose `Enable filtering` to start or close the popup to stay off. Until you allow filtering, the extension checks only that choice in local browser storage. It reads no catalog data or other settings. It has no access in private or incognito windows.
+Catalog filters items automatically on supported catalog pages when the browser grants site access. It has no access in private or incognito windows.
 
-After you allow filtering, reload any open catalog tabs. The extension reads item IDs, statistics and filter settings on Rolimon’s catalog to show matches and hide excluded items. The popup uses the active tab’s numeric ID to request matching IDs for export. When you open Drop Detection settings, it also requests item IDs, names and acronyms from that tab for local search. Only the IDs you select are saved as Drop Detection exclusions.
+After installation, reload any open catalog tabs. The extension reads item IDs, statistics and filter settings on Rolimon’s catalog to show matches and hide excluded items. The popup uses the active tab’s numeric ID to request matching IDs for export. When you open Drop Detection settings, it also requests item IDs, names and acronyms from that tab for local search. Only the IDs you select are saved as Drop Detection exclusions.
 
 In Catalog 1.4, you can also enable `Use matches on Deals and profiles` in Settings. This saves matching IDs in Rolimon’s site storage and compares them with listings and inventory shown on those pages. Reload the catalog and affected tabs after changing this option.
 
-To stop, choose `Turn off filtering` in Settings (or `Turn off` in 1.3.1) and reload all open catalog tabs, Deals and player profiles. This leaves saved data in place.
+To stop, disable the extension in your browser and reload all open catalog tabs, Deals and player profiles. This leaves saved data in place.
 
 ## What stays on your device
 

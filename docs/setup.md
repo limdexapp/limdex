@@ -10,7 +10,7 @@ Select **Prefer a manual ZIP?** on the installer review page. Review the terms f
 
 - Open `Trade Bot Ecosystem\dist\UnifiedApp.exe` for Windows trade review.
 - Open `Rolimons Ecosystem\dist\RolimonsApp.exe` for Windows ads and alerts.
-- Add [Catalog from the Chrome Web Store](https://chromewebstore.google.com/detail/limdex-catalog/bhdhbhoeibkjhcajcpanjknkigcnkhmd), choose **Enable filtering** and reload the catalog. Disable any old unpacked Catalog copy first. Copy and Download work without Market.
+- Add [Catalog from the Chrome Web Store](https://chromewebstore.google.com/detail/limdex-catalog/bhdhbhoeibkjhcajcpanjknkigcnkhmd) and reload the catalog. Disable any old unpacked Catalog copy first. Copy and Download work without Market.
 
 
 Keep the desktop runtime folder `_internal` beside its executable. Startup can contact providers. Start with blank settings and keep services stopped. Check **Settings** before adding account details. Back up the installation’s `data` folder privately with the app closed.

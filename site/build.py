@@ -281,7 +281,7 @@ def still(stem, *, first=False, caption_override=None):
     if stem == "popup":
         return '<img class="native-popup" src="assets/popup.webp" data-light-href="assets/popup-light.webp" data-theme-image="popup" width="320" height="348" alt="Chrome export preview with five matching IDs, Copy and Download">'
     if stem == "store-export":
-        return '<img class="native-popup" src="assets/store-export.webp" data-light-href="assets/store-export-light.webp" data-theme-image="store-export" width="320" height="280" alt="Catalog settings with Drop Detection, match reuse, Connect to Market and Turn off filtering">'
+        return '<img class="native-popup" src="assets/store-export.webp" data-light-href="assets/store-export-light.webp" data-theme-image="store-export" width="320" height="258" alt="Catalog settings with Drop Detection, match reuse and Connect to Limdex">'
     if stem not in IMAGES:
         raise ValueError(f"Unknown screenshot: {stem}")
     data = IMAGES[stem]

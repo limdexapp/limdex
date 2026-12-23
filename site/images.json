@@ -21,10 +21,10 @@
     ]
   },
   "store-export": {
-    "caption": "Catalog settings with Drop Detection, match reuse, Connect to Market and Turn off filtering.",
+    "caption": "Catalog settings with Drop Detection, match reuse and Connect to Limdex.",
     "full": [
       320,
-      280
+      258
     ]
   },
   "market-wanted": {

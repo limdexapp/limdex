@@ -310,7 +310,7 @@
         "title": "Add Catalog to Chrome",
         "steps": [
           "Open [Limdex Catalog in the Chrome Web Store](https://chromewebstore.google.com/detail/limdex-catalog/bhdhbhoeibkjhcajcpanjknkigcnkhmd) on your computer. Choose `Add to Chrome` and confirm.",
-          "Open Catalog from your browser’s extensions menu. Choose `Enable filtering`. Close the popup to leave filtering off.",
+          "Open Catalog from your browser’s extensions menu. The popup shows the matching IDs directly.",
           "Reload [Rolimon’s catalog](https://www.rolimons.com/catalog). The gear opens Drop Detection in 1.3.1 and Settings in 1.4."
         ],
         "note": "Your browser updates store installs automatically. If you used an unpacked copy, back up your filters and disable it first. Separate extension IDs have separate preferences."
@@ -368,7 +368,7 @@
         "paragraphs": [
           "Catalog includes filtering, Configs, exclusions, Drop Detection, Copy and Download. In 1.4, Deals, profiles and the Windows connection start off.",
           "Use a regular desktop browser window. Catalog does not run in private or incognito windows. Chrome 111 or later is supported. Tested with Chromium 151. Chrome 111 itself remains unverified. Catalog 1.4 for Firefox requires Firefox 140 or later.",
-          "Choose `Enable filtering` and reload any open catalog tabs. To stop, choose `Turn off` in 1.3.1 or `Turn off filtering` in Settings in 1.4 and reload open Rolimon’s tabs. Saved setups remain available. [Review or remove saved data](catalog-privacy.html#part-3).",
+          "After installation, reload any open catalog tabs. To stop filtering, disable the extension in your browser and reload open Rolimon’s tabs. Saved setups remain available. [Review or remove saved data](catalog-privacy.html#part-3).",
           "[Catalog privacy notice](catalog-privacy.html)"
         ],
         "shot": "store-export"
@@ -658,7 +658,7 @@
       {
         "title": "Catalog shows no IDs or cannot send",
         "bullets": [
-          "Use a regular window and [turn on filtering](docs-catalog.html#part-6) first. Check site access to [Rolimon’s catalog](https://www.rolimons.com/catalog). Reload the tab, wait for items and loosen one limit. Reopen the popup with that tab active. If clipboard access fails, select the preview and copy it manually or use `Download`.",
+          "Use a regular window and [check browser compatibility](docs-catalog.html#part-6). Check site access to [Rolimon’s catalog](https://www.rolimons.com/catalog). Reload the tab, wait for items and loosen one limit. Reopen the popup with that tab active. If clipboard access fails, select the preview and copy it manually or use `Download`.",
           "In Catalog 1.4, for Deals and player pages, [enable match reuse](docs-catalog.html#part-7) and reload all affected tabs.",
           "If Export to Limdex is missing, [check the Catalog version and setup steps](docs-catalog.html#part-3). For a moved app or a missing helper or browser entry, see [Catalog Setup troubleshooting](docs-catalog.html#catalog-repair).",
           "After an export fails, export again from a Rolimon’s catalog tab with results."
@@ -953,10 +953,10 @@
       {
         "title": "What the extension reads",
         "paragraphs": [
-          "Filtering is off by default. Open Limdex Catalog and choose `Enable filtering` to start or close the popup to stay off. Until you allow filtering, the extension checks only that choice in local browser storage. It reads no catalog data or other settings. It has no access in private or incognito windows.",
-          "After you allow filtering, reload any open catalog tabs. The extension reads item IDs, statistics and filter settings on Rolimon’s catalog to show matches and hide excluded items. The popup uses the active tab’s numeric ID to request matching IDs for export. When you open Drop Detection settings, it also requests item IDs, names and acronyms from that tab for local search. Only the IDs you select are saved as Drop Detection exclusions.",
+          "Catalog filters items automatically on supported catalog pages when the browser grants site access. It has no access in private or incognito windows.",
+          "After installation, reload any open catalog tabs. The extension reads item IDs, statistics and filter settings on Rolimon’s catalog to show matches and hide excluded items. The popup uses the active tab’s numeric ID to request matching IDs for export. When you open Drop Detection settings, it also requests item IDs, names and acronyms from that tab for local search. Only the IDs you select are saved as Drop Detection exclusions.",
           "In Catalog 1.4, you can also enable `Use matches on Deals and profiles` in Settings. This saves matching IDs in Rolimon’s site storage and compares them with listings and inventory shown on those pages. Reload the catalog and affected tabs after changing this option.",
-          "To stop, choose `Turn off filtering` in Settings (or `Turn off` in 1.3.1) and reload all open catalog tabs, Deals and player profiles. This leaves saved data in place."
+          "To stop, disable the extension in your browser and reload all open catalog tabs, Deals and player profiles. This leaves saved data in place."
         ]
       },
       {
