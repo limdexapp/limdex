@@ -435,7 +435,7 @@ test("the daily cleanup removes expired receipts while keeping newer ones", asyn
   assert.deepEqual(rows().map(row => row.accepted_at), [start + 86400]);
 });
 
-test("download adapter retains one source disclosure alongside each gated package", async t => {
+test("download adapter keeps both architectures and the unsigned version without extra actions", async t => {
   const { env, request } = setup(t);
   const handlers = new Map();
   env.ASSETS.fetch = async () => new Response("static site", {headers: {"Content-Type": "text/html"}});
@@ -461,9 +461,10 @@ test("download adapter retains one source disclosure alongside each gated packag
     assert.equal(attrs["data-package"], app);
     assert.equal(attrs.href, "/windows/" + app + "-x86");
     assert.equal(label, "Download for Windows");
-    assert.equal((inserted.match(/ data-build /g) || []).length, 1);
-    assert.ok(inserted.includes(">Build from source</span>"));
-    assert.ok(inserted.includes('href="#build-' + tab + '"'));
+    assert.ok(!inserted.includes("data-build"));
+    assert.ok(inserted.startsWith('<noscript'));
+    handlers.get(selector.replace("[data-build]", "[data-release-info]")).element(link);
+    assert.match(label, /^v[0-9.]+ · Unsigned$/);
     assert.ok(inserted.includes('/windows/' + app + '-x64'));
     assert.ok(inserted.includes('/windows/' + app + '-x86'));
   }

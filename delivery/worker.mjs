@@ -251,29 +251,12 @@ function enableDownloads(response, url, manifest) {
       element(link) {
         link.removeAttribute("data-build").setAttribute("data-package", app)
           .setAttribute("href", "/windows/" + app + "-" + arch + variant).setInnerContent("Download for Windows");
-        link.after('<a class="text" data-build href="#build-' + tab + '"><span data-build-label>Build from source</span></a>' +
-          '<noscript class="package-links"><a href="/windows/' + app + '-x64' + variant + '">Windows x64</a> · ' +
-          '<a href="/windows/' + app + '-x86' + variant + '">Windows x86</a></noscript>', {html: true});
+        link.after('<noscript class="package-links"><a href="/windows/' + app + '-x64' + variant + '">64-bit</a> · ' +
+          '<a href="/windows/' + app + '-x86' + variant + '">32-bit</a></noscript>', {html: true});
       },
-    });
-    html.on(selector + " [data-build-overview]", {
-      element(note) {
-        note.removeAttribute("data-build-overview").setInnerContent(build.setup
-          ? "Setup installs WebView2 and Visual C++ if needed."
-          : "Includes Python. Requires WebView2 and Visual C++ v14.");
-      },
-    });
-    html.on(selector + " [data-requirements]", {
-      element(label) { label.setInnerContent("Build from source and setup"); },
     });
     html.on(selector + " [data-release-info]", {
-      element(meta) { meta.setInnerContent("Windows · v" + build.version + (build.setup ? " · Setup EXE" : " · ZIP") + " · Unsigned"); },
-    });
-    html.on(selector + " [data-zip-check]", {
-      element(note) {
-        note.before("<p>For manual ZIP downloads, use the hash and revision on the agreement page.</p>", {html: true});
-        note.before("<h4>Source builds</h4>", {html: true});
-      },
+      element(meta) { meta.setInnerContent("v" + build.version + " · Unsigned"); },
     });
   }
   const result = html.transform(response);

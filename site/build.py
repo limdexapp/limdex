@@ -800,19 +800,11 @@ def preview_actions(app, installers):
 
 def downloads(helper=None, catalog_setup=None, videos=None, *, credential_setup=False, installers=None):
     tabs, rows = [], []
-    guide = next(g for g in GUIDES if g["id"] == "shortcuts")
-    reference = {s["shortcuts"]: f"{document(guide)}#part-{i}"
-                 for i, s in enumerate(guide["sections"], 1)}
     for p in PRODUCTS:
         r = RELEASES[p["repo"]]
         key, name = p["id"], escape(p["name"])
         short = name.removeprefix("Limdex ")
         is_catalog = key == "catalog"
-        selector = ""
-        if not is_catalog:
-            selector = (architecture(key + "-architecture")
-                        + '<p class="editions" data-x86-only>Use the 32-bit app on 64-bit Windows. '
-                          '32-bit Windows and Windows on ARM remain unverified.</p>')
         tabs.append(f'<a id="get-{key}" role="tab" aria-controls="{key}" href="#{product_slug(key)}">{icon(key)}{short}</a>')
         source = f'{GITHUB}{p["repo"]}/tree/{r["commit"]}'
         build_steps = ""
@@ -841,6 +833,10 @@ def downloads(helper=None, catalog_setup=None, videos=None, *, credential_setup=
             </section>""")
             continue
         setup = f"docs-install.html?product={key}"
+        selector = f"""<fieldset class="architecture" aria-label="Windows app version">
+            <label><input type="radio" name="{key}-architecture" value="x64" checked>64-bit</label>
+            <label><input type="radio" name="{key}-architecture" value="x86">32-bit</label>
+          </fieldset>"""
         requirements = (f"Build published v{r['version']} from source" if installers
                         else "Windows requirements and build steps")
         zip_check = ("Check the ZIP against its .sha256 file." if installers
@@ -867,46 +863,39 @@ def downloads(helper=None, catalog_setup=None, videos=None, *, credential_setup=
         label = "Verify this ZIP"
         checksum = '(Get-FileHash -Algorithm SHA256 .\\{}).Hash'
         verify = command(checksum.format(r["filename"]), checksum.format(r["filename_x86"]))
-        requirements_block = f"""<div id="build-{key}" class="build-panel" role="region" aria-labelledby="build-heading-{key}">
-            <h3 id="build-heading-{key}" data-build-heading data-requirements tabindex="-1">{requirements}</h3>
-            {build_steps}<p>{instructions}</p></div>"""
         verify_block = f"""<details><summary>{label} {icon('down')}</summary>
         <p>Before extracting, run this in PowerShell from the ZIP folder.</p>
         {verify}
         {check}<p>Stop if the checksum differs. After extraction, match the commit in <code>BUILD.json</code> to this revision.</p>
         <code class="digest">{r['commit']}</code></details>"""
-        shortcut = f'<a class="text shortcuts-link" href="{reference[key]}">Keyboard shortcuts {icon("arrow")}</a>'
-        setup_label = f"Verify and install {short}"
-        detail_blocks = requirements_block + shortcut + verify_block
-        description = "Build on 64-bit Windows with Git and 64-bit Python 3.12. Builds are unsigned."
         version, revision = r["version"], r.get("windows_commit", r["commit"])
+        installer_check = ""
         if installers:
             app = product_slug(key)
             item = installers[app + "-x64"]
             version, revision = item["version"], item["commit"]
-            action, verify_block = preview_actions(app, installers)
-            description = "Setup checks WebView2 and Visual C++ before installing."
+            action, installer_check = preview_actions(app, installers)
             availability = "Unsigned preview"
-            setup_label = "Installation guide"
-            action += f'<a class="text" href="#build-{key}" data-build><span data-build-label>Build from source</span></a>'
-            detail_blocks = verify_block + shortcut + requirements_block
-            detail_blocks += f'<a class="button build-close" href="#{app}">Hide build steps</a>'
         windows_revision = f' data-windows-revision="{revision}"'
         rows.append(f"""<section id="{key}" class="release" aria-labelledby="get-{key}" data-revision="{r['commit']}"{windows_revision}>
         <div class="release-overview" id="{product_slug(key)}">
-          <div><h2>{name}</h2><p class="description" data-build-overview>{escape(description)}</p>
-          {selector}
-          <div class="actions">{action}<a class="text" href="{setup}">{setup_label}</a></div>
-          <p class="package-meta"><span data-release-info>{escape(p['platform'])} · v{version} · {availability}</span> · <a href="docs-terms.html#part-1">Terms (13+)</a></p></div>
+          <div>{selector}
+          <div class="actions">{action}<a class="text" href="{setup}">Installation help</a></div>
+          <p class="package-meta" data-release-info>v{version} · {availability}</p></div>
         </div>
-        {detail_blocks}
-        <div class="release-links"><a class="text" href="docs-updates.html">Update or roll back</a>
-        <a class="text" href="{source}" aria-label="Source for {name} {r['version']}">Source code {icon('out')}</a></div>
+        {installer_check}
+        <div id="build-{key}" class="build-panel" role="region" aria-labelledby="build-heading-{key}">
+          <h3 id="build-heading-{key}" data-build-heading data-requirements tabindex="-1">{requirements}</h3>
+          {build_steps}<p>{instructions}</p>
+          {verify_block}
+          <div class="release-links"><a class="text" href="#{product_slug(key)}">Back to downloads</a>
+          <a class="text" href="{source}" aria-label="Source for {name} {r['version']}">Source code {icon('out')}</a></div>
+        </div>
         </section>""")
     return page("downloads", "Download Limdex", "Get Trades and Market for Windows or install Limdex Catalog.", f"""
     {waves()}<div class="wrap downloads" id="access">
     <div class="download-heading"><h1>Download Limdex</h1>
-    <a class="text" href="#extensions" data-extensions-link>Optional extensions {icon("down")}</a></div>
+    <a class="text" href="#extensions" data-extensions-link>Extensions {icon("down")}</a></div>
     <p class="phone-handoff download-handoff">Open this page on your computer for setup.</p>
     <div class="download-tabs" role="tablist" aria-label="Choose a product">{''.join(tabs)}</div>
     {''.join(rows)}{optional_extensions(helper, videos, credential_setup=credential_setup)}</div>""")

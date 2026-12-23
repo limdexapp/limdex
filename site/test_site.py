@@ -161,7 +161,7 @@ class SiteTests(unittest.TestCase):
         section = self.pages["docs.html"].html.split('id="part-4"')[1].split("</section>")[0]
         for name in ("Manrope", *build.NOTICES):
             self.assertIn(name, section)
-        self.assertEqual(self.pages["downloads.html"].html.count(">Terms (13+)</a>"), 3)
+        self.assertEqual(self.pages["downloads.html"].html.count(">Terms (13+)</a>"), 1)
 
     def test_product_leads_and_companion_boundaries(self):
         for product, stem in [("trade-bot", "trade-send"), ("rolimons", "market-post")]:
@@ -529,7 +529,14 @@ class SiteTests(unittest.TestCase):
                 record = build.RELEASES[p["repo"]]
                 for text in ["Visual C++ v14 x64", "WebView2 Evergreen", record["executable"], record["folder"]]:
                     self.assertIn(text, section)
-                for text in ["64-bit (x64)", "32-bit (x86)", "Source build", "Visual C++ v14 x86",
+                overview = section.split('class="build-panel"', 1)[0]
+                self.assertIn('value="x64" checked>64-bit</label>', overview)
+                self.assertIn('value="x86">32-bit</label>', overview)
+                self.assertIn('>Installation help</a>', overview)
+                for extra in ("<h2>", "data-x86-only", "Visual C++", "WebView2", "Verify this ZIP",
+                              "Keyboard shortcuts", "Update or roll back", "Source code", "Terms (13+)"):
+                    self.assertNotIn(extra, overview)
+                for text in ["Source build", "Visual C++ v14 x86",
                              record["filename_x86"] + ".sha256"]:
                     self.assertIn(text, section)
                 self.assertIn("Get-FileHash -Algorithm SHA256 .\\" + record["filename_x86"], section)
@@ -634,10 +641,7 @@ class SiteTests(unittest.TestCase):
             key = p["id"]
             href = f"docs-shortcuts.html#part-{i}"
             product = downloads.split(f'<section id="{key}"', 1)[1].split("</section>", 1)[0]
-            if key == "catalog":
-                self.assertNotIn(href, product)
-            else:
-                self.assertIn(href, product)
+            self.assertNotIn(href, product)
             self.assertIn(href, self.pages[f"docs-{key}.html"].html)
             rows = build.shortcut_list(key)
             self.assertNotIn(rows, product)

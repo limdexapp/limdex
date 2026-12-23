@@ -484,7 +484,7 @@ def downloads_history(browser):
                 check(page, initial_product, initial_arch)
                 page.locator("#get-" + next_product).click()
                 if next_product != "catalog" and next_arch != initial_arch:
-                    page.locator("#" + next_product).get_by_role("radio", name=("32-bit (x86)" if next_arch == "x86" else "64-bit (x64)")).check()
+                    page.locator("#" + next_product).get_by_role("radio", name=("32-bit" if next_arch == "x86" else "64-bit")).check()
                 check(page, next_product, next_arch)
                 page.go_back()
                 check(page, initial_product, initial_arch)
@@ -705,8 +705,12 @@ def search_and_architecture(browser):
         group.locator('input[value="x86"]').check()
         left = group.locator('label').nth(0).bounding_box()
         right = group.locator('label').nth(1).bounding_box()
-        note = group.locator('[data-x86-only]').bounding_box()
-        assert abs(left['y'] - right['y']) < 2 and note['y'] >= left['y'] + left['height'] - 1, name
+        assert abs(left['y'] - right['y']) < 2, name
+        if path == 'downloads.html':
+            assert not group.locator('[data-x86-only]').count()
+        else:
+            note = group.locator('[data-x86-only]').bounding_box()
+            assert note['y'] >= left['y'] + left['height'] - 1, name
     page.close()
 
 
@@ -833,7 +837,7 @@ def install_build_routes(browser):
             page = browser.new_page(offline=True, viewport={"width":390,"height":844})
             page.goto((DIST / "downloads.html").as_uri() + ('?arch=x86' if arch == 'x86' else '') + '#' + product)
             setup = page.locator('#' + product + ' .actions .text')
-            assert setup.inner_text().strip() == ('Verify and install Trades' if product == 'trade-bot' else 'Verify and install Market')
+            assert setup.inner_text().strip() == 'Installation help'
             setup.click()
             page.wait_for_url("**/docs-install.html?*", wait_until="load")
             params = parse_qs(urlparse(page.url).query)
@@ -1014,10 +1018,10 @@ def interactions(page, width):
     page.go_back()
     assert page.get_by_role("tabpanel").get_attribute("id") == "rolimons"
     market = page.locator("#rolimons")
-    market.get_by_role("radio", name="32-bit (x86)").check()
+    market.get_by_role("radio", name="32-bit").check()
     assert page.url.endswith("?arch=x86#market")
     page.reload()
-    assert market.get_by_role("radio", name="32-bit (x86)").is_checked()
+    assert market.get_by_role("radio", name="32-bit").is_checked()
     assert "WOW64" not in market.inner_text()
     assert "Visual C++ v14 x86" in market.locator(".build-panel").text_content()
     assert "rolimons-app-windows-x86.zip" in market.locator("details").last.locator(".command code").text_content()
@@ -1028,11 +1032,11 @@ def interactions(page, width):
     assert "--arch x86" in build.locator("code").text_content()
     assert "build_curl_x86.py" in build.locator("code").text_content()
     build.locator("pre").evaluate("node => node.scrollTop = 90")
-    market.get_by_role("radio", name="64-bit (x64)").check()
+    market.get_by_role("radio", name="64-bit").check()
     assert "--arch x64" in build.locator("code").text_content()
     assert "build_curl_x86.py" not in build.locator("code").text_content()
     assert build.locator("pre").evaluate("node => node.scrollTop") == 0
-    market.get_by_role("radio", name="32-bit (x86)").check()
+    market.get_by_role("radio", name="32-bit").check()
     market.get_by_role("link", name="Build guide", exact=True).click()
     page.wait_for_url((DIST / "docs-source.html").as_uri() + "?arch=x86#part-4")
     page.locator("[data-x86-only] .command").wait_for(state="visible")
@@ -1061,7 +1065,9 @@ def interactions(page, width):
             panel.locator('a[href="docs-catalog.html"]').click()
             page.locator('article a[href="docs-shortcuts.html#part-3"]').first.click()
         else:
-            panel.locator('.shortcuts-link').click()
+            assert not panel.locator('.shortcuts-link').count()
+            page.goto((DIST / f"docs-{key}.html").as_uri())
+            page.locator(f'article a[href="docs-shortcuts.html#part-{i}"]').first.click()
         assert page.url.endswith(f"docs-shortcuts.html#part-{i}")
     visit("docs")
     search = page.get_by_role("searchbox")
