@@ -27,7 +27,7 @@
           "summary": "Check Market connections",
           "id": "market-connections",
           "paragraphs": [
-            "In Market, open `Settings` → `Extensions` or use the puzzle piece. For Catalog, `Ready` means the local connection check worked. See [Catalog Setup](docs-catalog.html#part-3) for supported builds.",
+            "In Market, select the puzzle piece to open `Extensions`. For Catalog, `Ready` means the local connection check worked. See [Catalog Setup](docs-catalog.html#part-3) for supported builds.",
             "For Adurite Helper, `Detected` means Market received a recent signal. For Credential Sync, see [what the app status means](docs-credential-sync.html#credential-sync-guide). If you see `Waiting for Chrome`, open the profile where the extension is installed. If needed, enable or reload it at `chrome://extensions` and allow about a minute."
           ]
         }
@@ -205,7 +205,7 @@
         "version": "Limdex Trades 0.2.4 release candidate",
         "video": "roblox-verification",
         "paragraphs": [
-          "A Roblox authenticator entry shows a six-digit verification code that changes regularly. The Trades field named 2FA Secret refers to a reusable setup key. Keep both values private.",
+          "A Roblox authenticator entry shows a six-digit verification code that changes regularly. In Trades, 2FA setup key means the reusable key that generates those codes. Keep both values private.",
           "Open Roblox Settings → Security and look for 2-Step Verification. If authenticator verification is enabled, open your authenticator app and look for the entry labeled Roblox. If you cannot find it, follow [Roblox’s official setup and recovery help](https://en.help.roblox.com/hc/en-us/articles/212459863-Add-2-Step-Verification-to-Your-Account).",
           "Trades can prepare proposals and compare matches without a current verification code. Roblox can still require verification for account actions, including sending trades."
         ]
@@ -345,8 +345,8 @@
       {
         "title": "Review the export in Market",
         "steps": [
-          "Stop monitoring and open Adurite Deals → Catalog → Import from Catalog.",
-          "Check the item count and export time. Use Load staged items for the exact exported IDs. This replaces the selected targets, so review them before loading.",
+          "Stop monitoring and open Adurite Deals → Catalog.",
+          "Check the count and open Export details for the time. Choose Import from Catalog to use the exact exported IDs. This replaces the selected targets.",
           "Check the count in Item Selector. Choose Start deals when ready to monitor."
         ],
         "note": "Adurite Deals is [for adults only](docs-terms.html#part-1)."
@@ -388,9 +388,9 @@
         "video": "catalog-import",
         "steps": [
           "Filter your items in Catalog and choose Export to Limdex. If that action is missing, [check your browser build and Windows setup](docs-catalog.html#part-3).",
-          "In Trades, open Upgrade or Downgrade → Only include → Import from Catalog. Confirm the item count, timestamp and IDs. Check any invalid or excluded IDs.",
-          "Keep Add to existing, or choose Replace list and confirm both counts. Save to apply. Each destination keeps its own saved list, so exporting a new set for Downgrade leaves a saved Upgrade list in place.",
-          "For Market, open Adurite Deals → Catalog → Import from Catalog. Check the export count and time and [review before loading](docs-catalog.html#part-4)."
+          "In Trades, open Upgrade or Downgrade → Only include → Import. Confirm the item count, timestamp and IDs. Check any invalid or excluded IDs.",
+          "Choose Add to existing, or choose Replace list and confirm both counts. Save changes to apply. Each destination keeps its own saved list, so exporting a new set for Downgrade leaves a saved Upgrade list in place.",
+          "In Market, [check the export](docs-catalog.html#part-4) before choosing Adurite Deals → Catalog → Import from Catalog."
         ],
         "note": "An export can be imported more than once. A failed or empty export cannot clear a saved list. If Catalog exports again while you review, finish with the list on screen or reopen the preview to review the newer export."
       },
@@ -403,7 +403,7 @@
           "In Catalog Setup, choose Check installation. If Setup missed a moved app, use Choose app folder and run Check installation again. This checks where the app executable is located.",
           "For missing or changed helper files or browser entries, choose Repair installation. Review the listed browser entries before confirming. Then open the browser profile where Catalog is installed and check the connection from Catalog Settings.",
           "Choose Remove helper to remove the Catalog connection for this Windows account. In the extension, disconnect the local app permission. Saved filters and app lists may remain. See [Catalog privacy and removal](catalog-privacy.html#part-3).",
-          "Use Roll back helper to restore a previous local helper when the wizard offers one. Store installations update in the browser. See [update and recovery steps](docs-updates.html#part-3). Open Copy diagnostics to review the details before copying them."
+          "Use Roll back helper to restore a previous local helper when the wizard offers one. Store installations update in the browser. See [update and recovery steps](docs-updates.html#part-3)."
         ]
       }
     ]
@@ -425,7 +425,7 @@
         "steps": [
           "Download the [Adurite Helper ZIP](downloads.html#adurite-helper) and choose Extract All.",
           "In the Chrome profile you use for alerts, open chrome://extensions, enable Developer mode and choose Load unpacked. Select the extracted folder that contains the manifest.",
-          "With Chrome open, go to Market → Settings → Extensions. Allow about a minute for Adurite Helper to show Detected. Then open a new alert in the same profile.",
+          "With Chrome open, go to Market → Extensions. Allow about a minute for Adurite Helper to show Detected. Then open a new alert in the same profile.",
           "Review the highlighted listing against the alert, including the current price and seller. If the price changed or the listing sold, use the current page to review other listings. Choose Dismiss to clear the highlight."
         ],
         "note": "Adurite Helper is [for adults only](docs-terms.html#part-1). The helper never places an order. Review and confirm any purchase on Adurite."
@@ -479,7 +479,7 @@
         "anchor": "credential-sync-repair",
         "bullets": [
           "If the app shows Waiting for Chrome, open the profile where Credential Sync is installed. Check that the extension is enabled at `chrome://extensions` and allow about a minute for detection.",
-          "If the popup cannot find the helper, open `Limdex Setup.exe` from the same folder Chrome loaded. Choose Review setup to check the registration, helper and app locations. To share the findings, review the report and select Copy diagnostics.",
+          "If the popup cannot find the helper, open `Limdex Setup.exe` from the same folder Chrome loaded. Choose Review setup to check the registration, helper and app locations.",
           "For a missing or damaged Chrome connection, choose Repair installation and confirm the specific changes after reviewing them. If the helper executable is missing, extract the complete setup ZIP again. If Chrome points to another extracted copy, open Setup from that folder.",
           "After repairing the Chrome connection, choose Reload for Credential Sync in `chrome://extensions`, then Check connection in the popup. If a repair was interrupted, run Repair installation again from the same folder. To review restoring the previous connection, choose Undo connection repair. Setup explains when it preserves later changes.",
           "If setup was interrupted, reopen Limdex Setup from the same extracted folder and choose Finish setup to recover the connection. Check the result before trying a sync.",
@@ -667,7 +667,7 @@
       {
         "title": "Loaded targets differ from the export",
         "paragraphs": [
-          "`Load filters` uses current data. If Market says a filter requires Catalog, the targets haven’t changed. To use the saved IDs, stop Deals, record and clear manual targets, then choose `Load staged items`. Check the selected count in `Item Selector`."
+          "`Load filters` uses current data. If Market says a filter requires Catalog, the targets haven’t changed. To use the saved IDs, stop Deals, record and clear manual targets, then choose `Import from Catalog`. Check the selected count in `Item Selector`."
         ]
       },
       {

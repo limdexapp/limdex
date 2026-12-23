@@ -535,7 +535,8 @@ class SiteTests(unittest.TestCase):
         connections = start.split('id="part-3"', 1)[1].split('id="part-4"', 1)[0]
         for word in ("Detected", "Waiting for Chrome", "Ready", "puzzle piece"):
             self.assertIn(word, connections)
-        self.assertIn(build.inline("`Settings` → `Extensions`"), connections)
+        self.assertNotIn(build.inline("`Settings` → `Extensions`"), connections)
+        self.assertIn(build.inline("open `Extensions`"), connections)
         market = self.pages["docs-rolimons.html"].html
         self.assertIn("regular homepage", market)
         helper = self.pages["docs-adurite.html"].html
