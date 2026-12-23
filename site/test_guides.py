@@ -186,7 +186,8 @@ class GuideTests(unittest.TestCase):
         self.assertIn("reload all open catalog tabs, Deals and player profiles", notice)
         self.assertIn('href="catalog-privacy.html#part-3"', editions)
         self.assertIn('href="docs-catalog.html#part-6"', self.pages["docs-troubleshooting.html"])
-        for text in ("filters items automatically", "leaves saved data in place",
+        for text in ("1.3.1 and 1.4.0, filtering stays off", "1.4.1 filters items automatically",
+                     "explicitly turned filtering off", "If you never made a choice", "leaves saved data in place",
                      "item IDs, names and acronyms", "from that tab for local search",
                      "Only the IDs you select are saved as Drop Detection exclusions",
                      "Drop Detection thresholds and exception lists", "page can see the filtering results",
