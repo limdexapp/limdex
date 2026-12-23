@@ -4,6 +4,8 @@ From the repository root, run `python site/build.py` with Python 3.12. It replac
 
 ## Product and feature pages
 
+For a private local Windows preview, add `--windows-preview-dir PATH` to the site build. The directory must contain `installers.json` and the Market and Trades setup EXEs for x64 and x86. The build checks each filename and SHA-256 and requires both architectures of each app to share a revision and version. Keep this output local. Ordinary site builds retain the published source links and hosted download routes.
+
 Home renders direct product and setup links alongside five named app screens in `build.py`. Selecting a screen updates its fragment with `replaceState`, preserves focus, and restores the selection on reload. Without scripting, screen choices link to the relevant guide and all screen examples remain visible. Historical home fragments continue to lead to their product or comparison. Product pages use short feature notes and native proof. Downloads extensions use a native disclosure. The Downloads page reads versions and revisions from `releases.json`.
 
 Use `/trades` and `/market` for product pages and `/downloads#trades` and `/downloads#market` for installers. The generated `_redirects` file sends old product URLs to the matching page. Keep that file at the root of the Cloudflare assets directory. Old HTML filenames remain in the ZIP for offline bookmarks and the versioned agreement. The download panels keep their original IDs for old links and the Windows delivery adapter.

@@ -57,6 +57,39 @@ def resolve(name, path):
 
 
 class SiteTests(unittest.TestCase):
+    def test_local_setup_downloads_are_explicit_and_verified(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            output = folder / "dist"
+            manifest = {}
+            for key in ("trades-x64", "trades-x86", "market-x64", "market-x86"):
+                name = f"limdex-{key}-setup.exe"
+                data = key.encode()
+                (folder / name).write_bytes(data)
+                manifest[key] = dict(filename=name, version="0.9.8", commit="a"*40,
+                                     sha256=hashlib.sha256(data).hexdigest())
+            record = folder / "installers.json"
+            record.write_text(json.dumps(manifest))
+            with patch.object(build, "OUTPUT", output):
+                build.build(windows_preview_dir=folder)
+                page = (output / "downloads.html").read_text(encoding="utf8")
+                self.assertEqual(page.count("Verify this installer"), 2)
+                self.assertEqual(page.count("v0.9.8"), 2)
+                for key, item in manifest.items():
+                    attribute = "href" if key.endswith("x64") else "data-local-x86"
+                    self.assertIn(f'{attribute}="downloads/{item["filename"]}"', page)
+                    self.assertIn(item["sha256"], page)
+                    self.assertEqual((output/"downloads"/item["filename"]).read_bytes(), key.encode())
+                (folder / manifest["market-x86"]["filename"]).write_bytes(b"changed")
+                with self.assertRaisesRegex(ValueError, "checksum mismatch"):
+                    build.build(windows_preview_dir=folder)
+                self.assertEqual((output / "downloads.html").read_text(encoding="utf8"), page)
+                manifest["market-x86"]["commit"] = "b"*40
+                record.write_text(json.dumps(manifest))
+                with self.assertRaisesRegex(ValueError, "Mixed preview"):
+                    build.build(windows_preview_dir=folder)
+                self.assertNotIn("data-local-x86", build.downloads())
+
     @classmethod
     def setUpClass(cls):
         temp = tempfile.TemporaryDirectory()

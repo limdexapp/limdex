@@ -97,6 +97,11 @@ if (architecture.length) {
       for (const input of group.querySelectorAll("input")) input.checked = input.value === target;
     }
     for (const link of all("[data-package]")) {
+      if (link.dataset.localX86) {
+        link.dataset.localX64 ??= link.getAttribute("href");
+        link.href = win32 ? link.dataset.localX86 : link.dataset.localX64;
+        continue;
+      }
       const app = link.dataset.package;
       if (app === "market" || app === "trades") {
         const variant = link.pathname.endsWith("/setup") ? "/setup" : "";

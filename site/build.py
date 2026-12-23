@@ -764,7 +764,41 @@ def windows_build(repo, target):
     return "\n".join(lines)
 
 
-def downloads(helper=None, catalog_setup=None, videos=None, *, credential_setup=False):
+def local_installers(folder):
+    """Only an explicit private preview build includes desktop installers."""
+    manifest = json.loads((folder / "installers.json").read_text(encoding="utf8"))
+    for app in ("market", "trades"):
+        for arch in ("x64", "x86"):
+            key = f"{app}-{arch}"
+            item = manifest[key]
+            if (item["filename"] != f"limdex-{key}-setup.exe"
+                    or not re.fullmatch(r"[0-9a-f]{40}", item["commit"])
+                    or not re.fullmatch(r"\d+\.\d+\.\d+", item["version"])
+                    or not re.fullmatch(r"[0-9a-f]{64}", item["sha256"])):
+                raise ValueError(f"Invalid preview installer metadata for {key}")
+        if any(manifest[app+"-x64"][k] != manifest[app+"-x86"][k] for k in ("version", "commit")):
+            raise ValueError(f"Mixed preview revisions for {app}")
+    if len(manifest) != 4:
+        raise ValueError("Expected exactly four preview installers")
+    return manifest
+
+
+def preview_actions(app, installers):
+    x64, x86 = (installers[f"{app}-{arch}"] for arch in ("x64", "x86"))
+    paths = [f'downloads/{i["filename"]}' for i in (x64, x86)]
+    action = f"""<a class="button" download data-package="{app}" href="{paths[0]}"
+        data-local-x86="{paths[1]}">{icon("download")} Download for Windows</a>
+        <noscript class="package-links"><a download href="{paths[0]}">Windows x64</a>
+        <a download href="{paths[1]}">Windows x86</a></noscript>"""
+    checks = command(*(f'(Get-FileHash -Algorithm SHA256 .\\{i["filename"]}).Hash' for i in (x64, x86)))
+    verify = f"""<details><summary>Verify this installer {icon('down')}</summary>
+        <p>Run in PowerShell from the download folder. Open Setup only if the SHA-256 matches.</p>
+        {checks}<code class="digest" data-x86="{x86['sha256']}">{x64['sha256']}</code>
+        <noscript>Windows x86<code class="digest">{x86['sha256']}</code></noscript></details>"""
+    return action, verify
+
+
+def downloads(helper=None, catalog_setup=None, videos=None, *, credential_setup=False, installers=None):
     tabs, rows = [], []
     guide = next(g for g in GUIDES if g["id"] == "shortcuts")
     reference = {s["shortcuts"]: f"{document(guide)}#part-{i}"
@@ -807,14 +841,17 @@ def downloads(helper=None, catalog_setup=None, videos=None, *, credential_setup=
             </section>""")
             continue
         setup = f"docs-install.html?product={key}"
-        requirements = "Windows requirements and build steps"
+        requirements = (f"Build published v{r['version']} from source" if installers
+                        else "Windows requirements and build steps")
+        zip_check = ("Check the ZIP against its .sha256 file." if installers
+                     else "Verify it below before extracting.")
         build_steps = (
             '<p class="build-context">Build on 64-bit Windows with Git and 64-bit Python 3.12. Builds are unsigned.</p>'
             '<p>Open PowerShell in an empty folder and run this script.</p>'
             '<div class="build-script">'
             + command(windows_build(p["repo"], "x64"), windows_build(p["repo"], "x86"), scrollable=True)
             + '</div><p>Open the <code>build\\release</code> folder printed in PowerShell. '
-            'Verify it below before extracting. <a href="docs-source.html#part-4">Build guide</a></p>')
+            f'{zip_check} <a href="docs-source.html#part-4">Build guide</a></p>')
         instructions = ('To run the app, install WebView2 Evergreen and '
                         '<span data-x86="Microsoft Visual C++ v14 x86">Microsoft Visual C++ v14 x64</span>'
                         '<noscript> for 64-bit builds or Microsoft Visual C++ v14 x86 for 32-bit builds</noscript>. '
@@ -842,13 +879,25 @@ def downloads(helper=None, catalog_setup=None, videos=None, *, credential_setup=
         setup_label = f"Verify and install {short}"
         detail_blocks = requirements_block + shortcut + verify_block
         description = "Build on 64-bit Windows with Git and 64-bit Python 3.12. Builds are unsigned."
-        windows_revision = f' data-windows-revision="{r.get("windows_commit", r["commit"])}"'
+        version, revision = r["version"], r.get("windows_commit", r["commit"])
+        if installers:
+            app = product_slug(key)
+            item = installers[app + "-x64"]
+            version, revision = item["version"], item["commit"]
+            action, verify_block = preview_actions(app, installers)
+            description = "Setup checks WebView2 and Visual C++ before installing."
+            availability = "Unsigned preview"
+            setup_label = "Installation guide"
+            action += f'<a class="text" href="#build-{key}" data-build><span data-build-label>Build from source</span></a>'
+            detail_blocks = verify_block + shortcut + requirements_block
+            detail_blocks += f'<a class="button build-close" href="#{app}">Hide build steps</a>'
+        windows_revision = f' data-windows-revision="{revision}"'
         rows.append(f"""<section id="{key}" class="release" aria-labelledby="get-{key}" data-revision="{r['commit']}"{windows_revision}>
         <div class="release-overview" id="{product_slug(key)}">
           <div><h2>{name}</h2><p class="description" data-build-overview>{escape(description)}</p>
           {selector}
           <div class="actions">{action}<a class="text" href="{setup}">{setup_label}</a></div>
-          <p class="package-meta"><span data-release-info>{escape(p['platform'])} · v{r['version']} · {availability}</span> · <a href="docs-terms.html#part-1">Terms (13+)</a></p></div>
+          <p class="package-meta"><span data-release-info>{escape(p['platform'])} · v{version} · {availability}</span> · <a href="docs-terms.html#part-1">Terms (13+)</a></p></div>
         </div>
         {detail_blocks}
         <div class="release-links"><a class="text" href="docs-updates.html">Update or roll back</a>
@@ -1134,8 +1183,9 @@ def reviewed_videos(folder):
 
 
 def build(adurite_zip=None, guides_dir=None, catalog_setup_zip=None, catalog_setup_sha256=None, *,
-          credential_setup_zip=None, credential_setup_sha256=None):
+          credential_setup_zip=None, credential_setup_sha256=None, windows_preview_dir=None):
     validate_content()
+    installers = local_installers(windows_preview_dir) if windows_preview_dir is not None else None
     helper = None
     if adurite_zip is not None:
         if adurite_zip.name != "adurite-helper.zip":
@@ -1163,7 +1213,7 @@ def build(adurite_zip=None, guides_dir=None, catalog_setup_zip=None, catalog_set
                 raise ValueError("Credential Sync Setup ZIP is empty")
     include_credential_setup = credential_setup is not None
     files = {"index.html": home(), "downloads.html": downloads(helper, catalog_setup, videos,
-                                                                 credential_setup=include_credential_setup),
+                                                                 credential_setup=include_credential_setup, installers=installers),
              "_headers": HEADERS, **docs(helper, videos, credential_setup_sha256=credential_setup_sha256)}
     files["extensions.html"] = extensions(helper, videos)
     notice = ROOT.parent / "docs" / "attribution.md"
@@ -1194,8 +1244,13 @@ def build(adurite_zip=None, guides_dir=None, catalog_setup_zip=None, catalog_set
     with TemporaryDirectory(dir=OUTPUT.parent) as temp:
         stage = Path(temp) / "site"
         (stage / "assets").mkdir(parents=True)
-        if helper is not None or catalog_setup is not None or include_credential_setup:
+        if helper is not None or catalog_setup is not None or include_credential_setup or installers:
             (stage / "downloads").mkdir()
+        for item in (installers or {}).values():
+            target = stage / "downloads" / item["filename"]
+            copy_static(windows_preview_dir / item["filename"], target)
+            if hashlib.sha256(target.read_bytes()).hexdigest() != item["sha256"]:
+                raise ValueError(f"Preview installer checksum mismatch for {target.name}")
         if helper is not None:
             (stage / "downloads/adurite-helper.zip").write_bytes(helper)
         if catalog_setup is not None:
@@ -1232,6 +1287,8 @@ if __name__ == "__main__":
     parser.add_argument("--catalog-setup-sha256", help="Recorded SHA-256 of the reviewed Catalog Setup package")
     parser.add_argument("--credential-setup-zip", type=Path, help="Reviewed Credential Sync Setup package")
     parser.add_argument("--credential-setup-sha256", help="Recorded SHA-256 of the reviewed Credential Sync Setup package")
+    parser.add_argument("--windows-preview-dir", type=Path, help="Private local setup EXEs and installers.json")
     args = parser.parse_args()
     build(args.adurite_zip, args.guides_dir, args.catalog_setup_zip, args.catalog_setup_sha256,
-          credential_setup_zip=args.credential_setup_zip, credential_setup_sha256=args.credential_setup_sha256)
+          credential_setup_zip=args.credential_setup_zip, credential_setup_sha256=args.credential_setup_sha256,
+          windows_preview_dir=args.windows_preview_dir)
