@@ -346,7 +346,7 @@
         "title": "Review the export in Market",
         "steps": [
           "Stop monitoring and open Adurite Deals → Catalog.",
-          "Check the count and open Export details for the time. Choose Import from Catalog to use the exact exported IDs. This replaces the selected targets.",
+          "Use the information button to check the count and export time. Choose Import from Catalog to use the exact exported IDs. This replaces the selected targets.",
           "Check the count in Item Selector. Choose Start deals when ready to monitor."
         ],
         "note": "Adurite Deals is [for adults only](docs-terms.html#part-1)."
@@ -388,9 +388,9 @@
         "video": "catalog-import",
         "steps": [
           "Filter your items in Catalog and choose Export to Limdex. If that action is missing, [check your browser build and Windows setup](docs-catalog.html#part-3).",
-          "In Trades, open Upgrade or Downgrade → Only include → Import. Confirm the item count, timestamp and IDs. Check any invalid or excluded IDs.",
-          "Choose Add to existing, or choose Replace list and confirm both counts. Save changes to apply. Each destination keeps its own saved list, so exporting a new set for Downgrade leaves a saved Upgrade list in place.",
-          "In Market, [check the export](docs-catalog.html#part-4) before choosing Adurite Deals → Catalog → Import from Catalog."
+          "In Trades, choose Import beside Only include or Excluded items in Upgrade or Downgrade. Review the count, time and skipped IDs.",
+          "Search checks the full export. Add all uses every eligible item, including other pages. Replace list asks you to confirm both counts. Choose Save changes to apply.",
+          "In Market, [check the export](docs-catalog.html#part-4) before choosing Adurite Deals → Catalog → Import from Catalog. To exclude items instead, use Import beside Blacklist in Adurite settings and save."
         ],
         "note": "An export can be imported more than once. A failed or empty export cannot clear a saved list. If Catalog exports again while you review, finish with the list on screen or reopen the preview to review the newer export."
       },
