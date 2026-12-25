@@ -1229,11 +1229,17 @@ body:has(.flight,.chapter) .wrap { width:min(var(--measure),92%) }
 
 .extension-actions { display:flex; gap:6px 16px; flex-wrap:wrap; align-items:center }
 [data-fragment-focus].is-fragment-highlight { box-shadow:0 0 0 2px var(--ring); border-radius:8px }
+[data-fragment-focus].is-fragment-highlight:focus-visible { box-shadow:none }
 [data-fragment-focus] { scroll-margin-top:12px }
 .guide-updated,.guide-video figcaption { color:var(--muted); font-size:.875rem }
 .guide-video { margin-block:16px 24px }
 .guide-video video { display:block; width:100%; aspect-ratio:16/9; background:var(--sunken); border-radius:8px }
 .guide-video figcaption { display:flex; flex-wrap:wrap; gap:4px 16px; margin-top:8px }
+article .illustrated-steps { padding-left:1.5em }
+.illustrated-steps li+li { margin-top:28px }
+.illustrated-steps h3 { margin:0 0 4px; font-size:1.1em; letter-spacing:-.02em }
+.illustrated-steps img { display:block; width:100%; height:auto; border-radius:12px }
+.illustrated-steps+details { margin-top:24px }
 @media(max-width:760px) {
   .extension-choice>.extension-actions { grid-column:2; margin-top:8px }
 }

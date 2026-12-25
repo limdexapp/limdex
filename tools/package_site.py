@@ -78,7 +78,7 @@ def main():
         top.add("downloads/catalog-setup.zip")
     if args.credential_setup_zip:
         top.add(site.CREDENTIAL_SETUP_DOWNLOAD)
-    for stem in site.reviewed_videos(args.guides_dir):
+    for stem in site.video_sources(args.guides_dir):
         top.update(f"guides/{stem}.{ext}" for ext in ("mp4", "vtt", "txt", "jpg"))
     tracked = git("ls-tree", "-r", "--name-only", "-z", commit, "--", "LICENSE", "site", "delivery",
                   "docs/attribution.md",

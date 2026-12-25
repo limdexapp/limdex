@@ -199,16 +199,40 @@
         ]
       },
       {
-        "title": "Find your Roblox verification code",
+        "title": "Finish verification on Roblox",
         "anchor": "roblox-verification",
-        "updated": "December 22, 2026",
-        "version": "Limdex Trades 0.2.4 release candidate",
-        "video": "roblox-verification",
+        "updated": "December 24, 2026",
+        "version": "Trades 0.2.4 · Illustrated examples",
         "paragraphs": [
-          "A Roblox authenticator entry shows a six-digit verification code that changes regularly. In Trades, 2FA setup key means the reusable key that generates those codes. Keep both values private.",
-          "Open Roblox Settings → Security and look for 2-Step Verification. If authenticator verification is enabled, open your authenticator app and look for the entry labeled Roblox. If you cannot find it, follow [Roblox’s official setup and recovery help](https://en.help.roblox.com/hc/en-us/articles/212459863-Add-2-Step-Verification-to-Your-Account).",
-          "Trades can prepare proposals and compare matches without a current verification code. Roblox can still require verification for account actions, including sending trades."
-        ]
+          "First time? On Roblox, open Settings → Security → 2-Step Verification. Choose Authenticator App and follow the prompts on your phone. Leave Roblox open."
+        ],
+        "illustrated_steps": [
+          {
+            "title": "Find the current code",
+            "text": "Find Roblox in your authenticator app. Match the account name and look for the six-digit code. If the timer is almost up, wait for a fresh code.",
+            "image": "roblox-otp",
+            "alt": "Example authenticator entry with the account name above six masked digits and a countdown on the right."
+          },
+          {
+            "title": "Verify on Roblox",
+            "text": "Enter the six digits only in the Roblox prompt, including any leading zero. Select Verify. Keep your reusable setup key private.",
+            "image": "roblox-verify",
+            "alt": "The verification field and Verify button on an illustrated Roblox prompt."
+          },
+          {
+            "title": "Check that setup finished",
+            "text": "Wait for Roblox to accept the code. Finish any remaining prompts and store recovery codes privately. In Settings → Security, check that Authenticator App is on.",
+            "image": "roblox-enabled",
+            "alt": "Example of the Authenticator App switch in the on position under 2-Step Verification."
+          }
+        ],
+        "details": {
+          "summary": "Missing entry or rejected code?",
+          "paragraphs": [
+            "Roblox requires a verified email address for setup. If the entry is missing, check that you’re using the same authenticator app and device you used to set it up.",
+            "If Roblox rejects the code, confirm the account, set your phone’s clock to automatic and try the next code. If you lost access, use [Roblox’s official help](https://en.help.roblox.com/hc/en-us/articles/212459863-Add-2-Step-Verification-to-Your-Account)."
+          ]
+        }
       }
     ]
   },
@@ -488,14 +512,21 @@
         ]
       },
       {
-        "title": "Stop sync or remove the connection",
+        "title": "Stop sync and clear saved sign-ins",
         "anchor": "credential-sync-removal",
+        "video": "sync-privacy",
         "steps": [
-          "Choose Stop sync to end automatic updates for a service. Chrome stays signed in and the apps may still use their saved sign-ins. In 1.5.0, turn off Sync automatically, uncheck the service and save preferences.",
-          "To clear a synced copy in 1.6.0, choose Clear saved credentials on the service row. Check the provider and destination apps, then choose Clear selected or cancel. Confirming pauses updates to the selected destinations and clears the values Credential Sync can verify it saved.",
-          "Check the result for each app. Choose Retry clear for a failed destination if offered. If ownership can’t be verified, review the saved sign-in in that app’s Settings. Use Allow sync to Market or Allow sync to Trades when you want that destination to receive updates again.",
-          "To uninstall, remove Credential Sync at `chrome://extensions`, then run `uninstall_host.bat` from the extracted folder to remove its local connection. Uninstalling leaves saved sign-ins in the apps. [Review saved data and provider access](docs-privacy.html#part-4)."
-        ]
+          "Choose Stop sync beside the service. This stops automatic updates and leaves saved sign-ins in place.",
+          "To remove a copy, expand the service and choose Clear saved credentials. Keep only the apps you want to clear checked.",
+          "Check the summary. Choose Cancel to keep all copies or Clear selected to remove the synced copies. Chrome stays signed in.",
+          "Check each app’s result. If clearing fails, choose Retry clear when offered or review the saved sign-in in that app’s Settings."
+        ],
+        "details": {
+          "summary": "Remove the extension",
+          "paragraphs": [
+            "Uninstalling leaves saved sign-ins in the apps. Clear any unwanted copies first. Remove Credential Sync at `chrome://extensions`, then run `uninstall_host.bat` from the extracted folder to remove its local connection. [Review saved data and provider access](docs-privacy.html#part-4)."
+          ]
+        }
       },
       {
         "title": "Update or roll back",
