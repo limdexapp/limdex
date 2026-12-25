@@ -6,7 +6,7 @@ Manrope is distributed under the [SIL Open Font License](../site/assets/OFL.txt)
 
 The MIT license grants no rights to third-party artwork, item designs or trademarks.
 
-The Roblox Security settings screenshot comes from the [April 21, 2026 Roblox DevForum announcement](https://devforum.roblox.com/t/introducing-enhanced-protection-professional-grade-security-for-creators/4589347). Limdex added outlines around Security and Two-step verification. The other verification screens are examples drawn for this guide.
+The Roblox Security settings screenshot comes from the [April 21, 2026 Roblox DevForum announcement](https://devforum.roblox.com/t/introducing-enhanced-protection-professional-grade-security-for-creators/4589347). Limdex added outlines around Security and Two-step verification. The account row, Verify prompt and enabled switch are cropped from [2Stable’s Roblox guide](https://authenticator.2stable.com/guides/roblox/). Limdex replaced the account and code with blurred examples and changed the highlight color.
 
 The Chrome and Firefox marks identify the corresponding browser stores. They belong to Google and Mozilla respectively. The Firefox icon comes from Mozilla’s official browser branding and was converted to lossless WebP.
 

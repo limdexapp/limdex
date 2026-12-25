@@ -803,7 +803,7 @@ class SiteTests(unittest.TestCase):
                     build.build(guides_dir=root)
                 self.assertTrue((dist / "guides/catalog-import.vtt").is_file())
 
-    def test_credential_setup_download_and_recording_require_reviewed_inputs(self):
+    def test_credential_setup_download_and_written_guides(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             archive = root / "reviewed-credential-setup.zip"
@@ -811,13 +811,14 @@ class SiteTests(unittest.TestCase):
                 package.writestr("README.txt", "Synthetic setup archive for site tests.")
             data = archive.read_bytes()
             digest = hashlib.sha256(data).hexdigest()
-            recording = {"credential-sync": {"updated": "December 22, 2026", "version": "Synthetic site fixture"}}
-            (root / "site-videos.json").write_text(json.dumps(recording), encoding="utf8")
-            for ext in ("mp4", "vtt", "txt", "jpg"):
-                (root / f"credential-sync.{ext}").write_bytes(ext.encode())
             dist = root / "site"
             with patch.object(build, "OUTPUT", dist):
-                build.build(guides_dir=root, credential_setup_zip=archive, credential_setup_sha256=digest)
+                for stem in ("credential-sync", "sync-privacy", "roblox-verification"):
+                    recording = {stem: {"updated": "December 22, 2026", "version": "Synthetic site fixture"}}
+                    (root / "site-videos.json").write_text(json.dumps(recording), encoding="utf8")
+                    with self.assertRaisesRegex(ValueError, "Invalid reviewed guide metadata"):
+                        build.build(guides_dir=root)
+                build.build(credential_setup_zip=archive, credential_setup_sha256=digest)
                 download = dist / build.CREDENTIAL_SETUP_DOWNLOAD
                 guide = dist / "docs-credential-sync.html"
                 self.assertEqual(download.read_bytes(), data)
@@ -825,17 +826,21 @@ class SiteTests(unittest.TestCase):
                 self.assertIn('href="downloads.html#credential-sync"', Document(guide).html)
                 self.assertIn(f'<code class="digest">{digest}</code>', Document(guide).html)
                 self.assertIn('Get-FileHash -Algorithm SHA256 .\\credential-sync-setup.zip', Document(guide).html)
-                self.assertIn('src="guides/credential-sync.vtt"', Document(guide).html)
-                self.assertIn('href="guides/credential-sync.txt"', Document(guide).html)
+                for page in ("downloads.html", "extensions.html"):
+                    self.assertIn('href="docs-credential-sync.html#credential-sync-removal">Sync guide</a>',
+                                  Document(dist / page).html)
+                for target, steps in ((guide, ("sync-status", "sync-stop", "sync-options", "sync-selection", "sync-result")),
+                                      (dist / "docs-trade-bot.html", ("roblox-security", "roblox-otp", "roblox-verify", "roblox-enabled"))):
+                    html = Document(target).html
+                    self.assertNotIn("<video controls", html)
+                    for step in steps:
+                        self.assertIn(f'src="assets/{step}.webp"', html)
+                        self.assertTrue((dist / "assets" / f"{step}.webp").is_file())
                 with self.assertRaisesRegex(ValueError, "with its checksum"):
                     build.build(credential_setup_zip=archive)
                 with self.assertRaisesRegex(ValueError, "Credential Sync Setup ZIP checksum"):
                     build.build(credential_setup_zip=archive, credential_setup_sha256="0" * 64)
                 self.assertEqual(download.read_bytes(), data)
-                (root / "credential-sync.vtt").unlink()
-                with self.assertRaisesRegex(ValueError, "Incomplete reviewed guide: credential-sync"):
-                    build.build(guides_dir=root)
-                self.assertTrue((dist / "guides/credential-sync.vtt").is_file())
                 build.build()
                 self.assertFalse(download.exists())
                 self.assertFalse((dist / "guides/credential-sync.mp4").exists())

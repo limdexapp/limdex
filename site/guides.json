@@ -206,29 +206,33 @@
         "illustrated_steps": [
           {
             "title": "Open Security on Roblox",
-            "text": "If you already use an authenticator, go to step 2. Otherwise, open Settings → Security. Under Two-step verification, select Authenticator App. Follow the prompts on your phone and keep Roblox open.",
+            "text": "In Settings → Security, choose Authenticator App under Two-step verification. Follow the prompts and leave Roblox open. Already set up? Skip to step 2.",
             "image": "roblox-security",
             "size": [2268, 886],
             "alt": "Roblox Settings with Security selected on the left. Two-step verification is below Enhanced protection.",
-            "credit": "Roblox DevForum · April 21, 2026. The remaining screens are illustrations."
+            "credit": "Roblox DevForum · April 21, 2026"
           },
           {
             "title": "Find the current code",
-            "text": "Find Roblox in your authenticator app. Match the account name and look for the six-digit code. If the timer is almost up, wait for a fresh code.",
+            "text": "Open your authenticator app. Find Roblox and check the account name. If the six-digit code is about to expire, wait for the next one.",
             "image": "roblox-otp",
-            "alt": "Example authenticator entry with the account name above six masked digits and a countdown on the right."
+            "size": [835, 122],
+            "alt": "Roblox in 2Stable Authenticator with the account below the name and a blurred code on the right.",
+            "credit": "Screenshots 2–4 from 2Stable · Blurred demo details"
           },
           {
             "title": "Verify on Roblox",
-            "text": "Return to the Roblox prompt you opened. Enter all six digits, including any leading zero, and select Verify. Keep the code and the reusable setup key out of Trades.",
+            "text": "Enter all six digits in the Roblox prompt you opened, including any leading zero. Select Verify. Keep your code and setup key private.",
             "image": "roblox-verify",
-            "alt": "The verification field and Verify button on an illustrated Roblox prompt."
+            "size": [1097, 331],
+            "alt": "Roblox verification field with a blurred sample code above the Verify button."
           },
           {
             "title": "Check that setup finished",
-            "text": "Wait for Roblox to accept the code. Finish any remaining prompts and store recovery codes privately. In Settings → Security, check that Authenticator App is on.",
+            "text": "Wait for Roblox to accept the code. Finish the prompts and save any recovery codes privately. In Settings → Security, check that Authenticator App is on.",
             "image": "roblox-enabled",
-            "alt": "Example of the Authenticator App switch in the on position under 2-Step Verification."
+            "size": [1689, 97],
+            "alt": "Roblox Security settings with the Authenticator App switch turned on."
           }
         ],
         "details": {
@@ -493,7 +497,6 @@
       {
         "title": "Choose what to sync",
         "anchor": "credential-sync-guide",
-        "video": "credential-sync",
         "paragraphs": [
           "Roblox and Rolimon’s connect to Market and Trades. RoUtility and Adurite connect to Market. Market uses Rolimon’s verification, while Trades can use both the sign-in and verification.",
           "Open Credential Sync in Chrome. Under Setup and connection, choose Check connection to confirm which apps the helper can find. In Market and Trades Extensions, Waiting for Chrome means no recent browser signal. Detected means Chrome sent a recent signal. Ready means the local connection to that app also passed a recent check.",
@@ -517,14 +520,46 @@
         ]
       },
       {
-        "title": "Stop sync and clear saved sign-ins",
+        "title": "Manage saved sign-ins",
         "anchor": "credential-sync-removal",
-        "video": "sync-privacy",
-        "steps": [
-          "Choose Stop sync beside the service. This stops automatic updates and leaves saved sign-ins in place.",
-          "To remove a copy, expand the service and choose Clear saved credentials. Keep only the apps you want to clear checked.",
-          "Check the summary. Choose Cancel to keep all copies or Clear selected to remove the synced copies. Chrome stays signed in.",
-          "Check each app’s result. If clearing fails, choose Retry clear when offered or review the saved sign-in in that app’s Settings."
+        "updated": "December 24, 2026",
+        "version": "Credential Sync 1.6.0 · Demo data",
+        "illustrated_steps": [
+          {
+            "title": "Check the connection",
+            "text": "Open Extensions in Market or Trades. Waiting for Chrome means there’s no recent signal. Detected means the extension responded. Ready means the connection check passed.",
+            "image": "sync-status",
+            "size": [552, 258],
+            "alt": "Market’s Extensions dialog showing Waiting for Chrome beside Credential Sync."
+          },
+          {
+            "title": "Stop automatic updates",
+            "text": "In the Chrome popup, choose Stop sync beside the service. Saved sign-ins stay in place. If you only want to stop updates, you’re done.",
+            "image": "sync-stop",
+            "size": [1152, 258],
+            "alt": "Rolimons with Automatic sync on and the Stop sync button highlighted."
+          },
+          {
+            "title": "Review saved copies",
+            "text": "To remove a sign-in, expand the service with the arrow on the right. Review the apps listed and choose Clear saved credentials.",
+            "image": "sync-options",
+            "size": [1152, 978],
+            "alt": "The expanded Rolimons row with Trades and Market above Clear saved credentials."
+          },
+          {
+            "title": "Choose which copies to clear",
+            "text": "Check only the apps you want to clear. Read the summary, then choose Clear selected. Here, Trades loses its saved Rolimons sign-in. Market and Chrome stay signed in.",
+            "image": "sync-selection",
+            "size": [1164, 918],
+            "alt": "Only Trades is checked under Rolimons. The summary says Clear Rolimons in Trades."
+          },
+          {
+            "title": "Check the result",
+            "text": "Look for Saved credentials cleared, then choose Done. If a copy remains, choose Retry clear when available or check that app’s Settings.",
+            "image": "sync-result",
+            "size": [1170, 480],
+            "alt": "Credential Sync confirms removal of the test sign-in from Trades."
+          }
         ],
         "details": {
           "summary": "Remove the extension",

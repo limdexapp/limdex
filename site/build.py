@@ -532,7 +532,7 @@ def install_guide():
     </details>"""
 
 
-GUIDE_VIDEOS = ("roblox-verification", "catalog-import", "adurite-helper", "credential-sync", "sync-privacy")
+GUIDE_VIDEOS = ("catalog-import", "adurite-helper")
 CREDENTIAL_SETUP_DOWNLOAD = "downloads/credential-sync-setup.zip"
 
 
@@ -568,7 +568,7 @@ def extension_choices(helper, *, heading="h3", videos=None, credential_setup=Fal
         <p>Use your Chrome sign-ins in Market and Trades on Windows.</p></div>
       <div class="extension-actions">{credential_download}
         <a class="text" href="docs-credential-sync.html#credential-sync-setup">Credential Sync Setup</a>
-        {'<a class="text" href="docs-credential-sync.html#credential-sync-removal">Stop &amp; clear video</a>' if 'sync-privacy' in (videos or {}) else ''}
+        <a class="text" href="docs-credential-sync.html#credential-sync-removal">Sync guide</a>
         {'<a class="text" href="docs-credential-sync.html#credential-sync-repair">Troubleshoot</a>' if hub else ''}
       </div>
     </section>"""
@@ -947,11 +947,15 @@ def render(section):
             case "illustrated_steps":
                 out.append('<ol class="illustrated-steps">')
                 for step in values:
-                    width, height = step.get("size", (1120, 350))
+                    width, height = step["size"]
+                    title, alt = escape(step["title"]), escape(step["alt"])
+                    src = f'assets/{escape(step["image"])}.webp'
                     credit = f'<small>{escape(step["credit"])}</small>' if "credit" in step else ""
-                    out.append(f'<li><h3>{escape(step["title"])}</h3><p>{inline(step["text"])}</p>'
-                               f'<img src="assets/{escape(step["image"])}.webp" width="{int(width)}" height="{int(height)}" '
-                               f'loading="lazy" alt="{escape(step["alt"])}">{credit}</li>')
+                    out.append(f'<li><h3>{title}</h3><p>{inline(step["text"])}</p>'
+                               f'<a class="shot" href="{src}" aria-label="Enlarge screenshot for {title}" '
+                               f'data-title="{title}" data-description="{alt}">'
+                               f'<img src="{src}" width="{int(width)}" height="{int(height)}" '
+                               f'loading="lazy" alt="{alt}"></a>{credit}</li>')
                 out.append("</ol>")
             case "catalog_ids":
                 out.append('<h3 id="catalog-ids" tabindex="-1">Use IDs from Catalog</h3>')
@@ -1065,10 +1069,6 @@ def docs(helper=None, videos=None, *, credential_setup_sha256=None):
         credential["sections"][0]["steps"][0] = (
             "Get [Credential Sync Setup 1.6.0 from Downloads](downloads.html#credential-sync). "
             "In File Explorer, choose Extract All, then open `Limdex Setup.exe` from the extracted folder."
-        )
-    if "credential-sync" in videos:
-        credential["sections"][0]["paragraphs"].append(
-            "[Watch Credential Sync guide](docs-credential-sync.html#credential-sync-guide)."
         )
     lookup = {g["id"]: g for g in guides}
     pages, index = {}, []
@@ -1184,15 +1184,6 @@ def reviewed_videos(folder):
     return manifest
 
 
-def video_sources(guides_dir):
-    """Keep the bundled film with its own metadata when extra recordings are supplied."""
-    sources = {}
-    for folder in (guides_dir, ROOT / "media"):
-        for stem, entry in reviewed_videos(folder).items():
-            sources[stem] = (folder, entry)
-    return sources
-
-
 def build(adurite_zip=None, guides_dir=None, catalog_setup_zip=None, catalog_setup_sha256=None, *,
           credential_setup_zip=None, credential_setup_sha256=None, windows_preview_dir=None):
     validate_content()
@@ -1203,8 +1194,7 @@ def build(adurite_zip=None, guides_dir=None, catalog_setup_zip=None, catalog_set
             raise ValueError("Select the reviewed Adurite Helper ZIP")
         record = RELEASES["limdex-market"]
         helper = verified_extension(adurite_zip, "Adurite Helper", record["helper_commit"], record["helper_sha256"])
-    video_files = video_sources(guides_dir)
-    videos = {stem: entry for stem, (_, entry) in video_files.items()}
+    videos = reviewed_videos(guides_dir)
     catalog_setup = None
     if catalog_setup_sha256 and catalog_setup_zip is None:
         raise ValueError("Supply the reviewed Catalog Setup ZIP with its checksum")
@@ -1271,10 +1261,10 @@ def build(adurite_zip=None, guides_dir=None, catalog_setup_zip=None, catalog_set
             (stage / CREDENTIAL_SETUP_DOWNLOAD).write_bytes(credential_setup)
         if videos:
             (stage / "guides").mkdir()
-            for stem, (source, _) in video_files.items():
+            for stem in videos:
                 for ext in ("mp4", "vtt", "txt", "jpg"):
                     name = f"{stem}.{ext}"
-                    copy_static(source / name, stage / "guides" / name)
+                    copy_static(guides_dir / name, stage / "guides" / name)
         copy_static(ROOT.parent / "LICENSE", stage / "LICENSE.txt")
         for asset in sorted(assets):
             copy_static(asset_path(asset), stage / "assets" / asset)

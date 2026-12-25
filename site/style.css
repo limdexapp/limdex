@@ -1239,6 +1239,7 @@ article .illustrated-steps { padding-left:1.5em }
 .illustrated-steps li+li { margin-top:28px }
 .illustrated-steps h3 { margin:0 0 4px; font-size:1.1em; letter-spacing:-.02em }
 .illustrated-steps img { display:block; width:100%; height:auto; border-radius:12px }
+#credential-sync-removal~.illustrated-steps .shot { max-width:480px }
 .illustrated-steps small { display:block; margin-top:6px; color:var(--muted); line-height:1.5 }
 .illustrated-steps+details { margin-top:24px }
 @media(max-width:760px) {

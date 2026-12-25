@@ -25,6 +25,7 @@ class ArchiveAssetsTests(unittest.TestCase):
             "assets/popup.webp", "assets/popup-light.webp",
             "assets/store-export.webp", "assets/store-export-light.webp",
             "assets/roblox-security.webp", "assets/roblox-otp.webp", "assets/roblox-verify.webp", "assets/roblox-enabled.webp",
+            *{f"assets/sync-{step}.webp" for step in ("status", "stop", "options", "selection", "result")},
             *(["assets/firefox.webp"] if build.FIREFOX_VERSION else []),
         }
         with tempfile.TemporaryDirectory() as directory:
@@ -34,8 +35,7 @@ class ArchiveAssetsTests(unittest.TestCase):
             files = {path.relative_to(root / "dist").as_posix(): path.read_bytes()
                      for path in (root / "dist").rglob("*") if path.is_file()}
             self.assertEqual({name for name in files if name.startswith("assets/")}, expected)
-            self.assertEqual({name for name in files if name.startswith("guides/")},
-                             {f"guides/sync-privacy.{ext}" for ext in ("mp4", "vtt", "txt", "jpg")})
+            self.assertFalse(any(name.startswith("guides/") for name in files))
             with patch.object(package_site, "ARTIFACTS", root):
                 package_site.package("site-test", files, "test-revision")
             with ZipFile(root / "site-test.zip") as archive:
