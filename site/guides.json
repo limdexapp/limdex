@@ -199,47 +199,59 @@
         ]
       },
       {
-        "title": "Finish verification on Roblox",
+        "title": "Get your Roblox authenticator setup key",
         "anchor": "roblox-verification",
         "updated": "December 24, 2026",
         "version": "Trades 0.2.4",
         "illustrated_steps": [
           {
-            "title": "Open Security on Roblox",
-            "text": "In Settings → Security, choose Authenticator App under Two-step verification. Follow the prompts and leave Roblox open. Already set up? Skip to step 2.",
+            "title": "Open Roblox Security",
+            "text": "In Roblox, open Settings → Security and choose Authenticator App under Two-step verification.",
             "image": "roblox-security",
-            "size": [2268, 886],
-            "alt": "Roblox Settings with Security selected on the left. Two-step verification is below Enhanced protection.",
+            "size": [
+              2268,
+              886
+            ],
+            "alt": "Roblox Settings with Security and Two-step verification highlighted.",
             "credit": "Roblox DevForum · April 21, 2026"
           },
           {
-            "title": "Find the current code",
-            "text": "Open your authenticator app. Find Roblox and check the account name. If the six-digit code is about to expire, wait for the next one.",
-            "image": "roblox-otp",
-            "size": [835, 122],
-            "alt": "Roblox in 2Stable Authenticator with the account below the name and a blurred code on the right.",
-            "credit": "Screenshots 2–4 from 2Stable · Blurred demo details"
+            "title": "Show the setup key",
+            "text": "In Authenticator Setup, choose the manual entry link below the QR code. Copy the long setup key Roblox shows. Keep this key private.",
+            "image": "roblox-manual",
+            "size": [
+              1112,
+              1000
+            ],
+            "alt": "Roblox Authenticator Setup with the manual entry link highlighted and the QR code covered.",
+            "credit": "Roblox screenshot from 2Stable · QR code covered"
           },
           {
-            "title": "Verify on Roblox",
-            "text": "Enter all six digits in the Roblox prompt you opened, including any leading zero. Select Verify. Keep your code and setup key private.",
+            "title": "Finish verification",
+            "text": "Add the same key to your authenticator app, or scan the QR code there. Enter the app’s current six-digit code on Roblox and choose Verify. Confirm that Authenticator App is on.",
             "image": "roblox-verify",
-            "size": [1097, 331],
-            "alt": "Roblox verification field with a blurred sample code above the Verify button."
+            "size": [
+              1097,
+              331
+            ],
+            "alt": "Roblox verification field and Verify button with a blurred example code."
           },
           {
-            "title": "Check that setup finished",
-            "text": "Wait for Roblox to accept the code. Finish the prompts and save any recovery codes privately. In Settings → Security, check that Authenticator App is on.",
-            "image": "roblox-enabled",
-            "size": [1689, 97],
-            "alt": "Roblox Security settings with the Authenticator App switch turned on."
+            "title": "Enter the key in Trades",
+            "text": "In Trades, open Settings → Credentials. Paste the long setup key into 2FA setup key. The six-digit code changes and is used to finish setup on Roblox.",
+            "image": "roblox-trades",
+            "size": [
+              888,
+              387
+            ],
+            "alt": "Trades Settings showing the 2FA setup key field."
           }
         ],
         "details": {
-          "summary": "Missing entry or rejected code?",
+          "summary": "Already use an authenticator?",
           "paragraphs": [
-            "Roblox requires a verified email address for setup. If the entry is missing, check that you’re using the same authenticator app and device you used to set it up.",
-            "If Roblox rejects the code, confirm the account, set your phone’s clock to automatic and try the next code. If you lost access, use [Roblox’s official help](https://en.help.roblox.com/hc/en-us/articles/212459863-Add-2-Step-Verification-to-Your-Account)."
+            "If you saved the setup key when enrolling this Roblox account, use that key. A six-digit code is not the setup key.",
+            "If you no longer have the key, check whether your authenticator can show its existing setup key. Otherwise, use Roblox’s security settings and official recovery process to set up a new authenticator. Keep your current access and recovery codes until the replacement is verified."
           ]
         }
       }
@@ -482,17 +494,73 @@
     "next": "privacy",
     "sections": [
       {
-        "title": "Connect Chrome to Limdex",
+        "title": "Set up Credential Sync",
         "anchor": "credential-sync-setup",
         "paragraphs": [
-          "Use desktop Chrome on Windows x64. Open each Limdex app you want to use at least once so it can create its settings. If you already use Credential Sync, see [Update or roll back](docs-credential-sync.html#credential-sync-upgrade)."
+          "Open Market or Trades once before setup. Use desktop Chrome on Windows x64.",
+          "Get Credential Sync Setup from Downloads, extract the ZIP, and open `Limdex Setup.exe` from the extracted folder."
         ],
-        "steps": [
-          "If you already have Credential Sync Setup 1.6.0, choose Extract All in File Explorer and open `Limdex Setup.exe` from the extracted folder.",
-          "In the wizard, choose Open Chrome extensions. In the Chrome profile you use to sign in, turn on Developer mode, choose Load unpacked and select the extracted folder. Review the site access Chrome shows, then return to the wizard and choose Check Chrome.",
-          "Confirm the folder for each app you use. Choose Browse to select a different folder, or select the app’s data folder if setup finds several settings files. Leave an unused app blank. Choose Finish setup and keep the extracted folder in place."
+        "updated": "December 24, 2026",
+        "version": "Credential Sync 1.6.0 · Demo settings",
+        "illustrated_steps": [
+          {
+            "title": "Open Chrome extensions",
+            "text": "In Limdex Setup, choose Open Chrome extensions.",
+            "image": "setup-wizard",
+            "size": [
+              710,
+              650
+            ],
+            "alt": "The real Limdex Setup window with Open Chrome extensions and app folder fields.",
+            "credit": "Setup 1.6.0 · captured with example paths"
+          },
+          {
+            "title": "Load the extension",
+            "text": "In the Chrome profile you use, turn on Developer mode. Choose Load unpacked and select the extracted setup folder.",
+            "image": "setup-toolbar",
+            "size": [
+              2360,
+              228
+            ],
+            "alt": "Chrome Extensions showing Developer mode enabled and Load unpacked."
+          },
+          {
+            "title": "Connect your apps",
+            "text": "Return to Limdex Setup and choose Check Chrome. Confirm the Trades and Market folders, using Browse if needed. Leave an unused app blank. Choose Finish setup and keep the extracted folder.",
+            "image": "setup-found",
+            "size": [
+              710,
+              650
+            ],
+            "alt": "The setup window showing Chrome found the extension. Example app paths are covered."
+          },
+          {
+            "title": "Check the connection",
+            "text": "Open the Credential Sync extension in Chrome. Expand Setup and connection, then choose Check connection.",
+            "image": "setup-check",
+            "size": [
+              1158,
+              387
+            ],
+            "alt": "Credential Sync popup showing its connection check and an example result."
+          },
+          {
+            "title": "Choose your first sync",
+            "text": "Sign in to the service in Chrome. In the extension, choose Sync once, or open the service and select Start sync for ongoing updates.",
+            "image": "sync-options",
+            "size": [
+              1152,
+              978
+            ],
+            "alt": "The expanded Credential Sync service row with Sync once and Start sync."
+          }
         ],
-        "note": "Chrome site access and sync are separate. Services start off on a fresh install. Setup, browser startup and connection checks leave that choice to you. [Review permissions](docs-privacy.html#part-2)."
+        "details": {
+          "summary": "Need to stop sync or clear saved sign-ins?",
+          "paragraphs": [
+            "See [Manage saved sign-ins](docs-credential-sync.html#credential-sync-removal)."
+          ]
+        }
       },
       {
         "title": "Choose what to sync",
@@ -529,35 +597,50 @@
             "title": "Check the connection",
             "text": "Open Extensions in Market or Trades. Waiting for Chrome means there’s no recent signal. Detected means the extension responded. Ready means the connection check passed.",
             "image": "sync-status",
-            "size": [552, 258],
+            "size": [
+              552,
+              258
+            ],
             "alt": "Market’s Extensions dialog showing Waiting for Chrome beside Credential Sync."
           },
           {
             "title": "Stop automatic updates",
             "text": "In the Chrome popup, choose Stop sync beside the service. Saved sign-ins stay in place. If you only want to stop updates, you’re done.",
             "image": "sync-stop",
-            "size": [1152, 258],
+            "size": [
+              1152,
+              258
+            ],
             "alt": "Rolimons with Automatic sync on and the Stop sync button highlighted."
           },
           {
             "title": "Review saved copies",
             "text": "To remove a sign-in, expand the service with the arrow on the right. Review the apps listed and choose Clear saved credentials.",
             "image": "sync-options",
-            "size": [1152, 978],
+            "size": [
+              1152,
+              978
+            ],
             "alt": "The expanded Rolimons row with Trades and Market above Clear saved credentials."
           },
           {
             "title": "Choose which copies to clear",
             "text": "Check only the apps you want to clear. Read the summary, then choose Clear selected. Here, Trades loses its saved Rolimons sign-in. Market and Chrome stay signed in.",
             "image": "sync-selection",
-            "size": [1164, 918],
+            "size": [
+              1164,
+              918
+            ],
             "alt": "Only Trades is checked under Rolimons. The summary says Clear Rolimons in Trades."
           },
           {
             "title": "Check the result",
             "text": "Look for Saved credentials cleared, then choose Done. If a copy remains, choose Retry clear when available or check that app’s Settings.",
             "image": "sync-result",
-            "size": [1170, 480],
+            "size": [
+              1170,
+              480
+            ],
             "alt": "Credential Sync confirms removal of the test sign-in from Trades."
           }
         ],

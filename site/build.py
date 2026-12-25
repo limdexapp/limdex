@@ -567,8 +567,7 @@ def extension_choices(helper, *, heading="h3", videos=None, credential_setup=Fal
       <div><{heading} id="credential-sync-heading">Credential Sync</{heading}>
         <p>Use your Chrome sign-ins in Market and Trades on Windows.</p></div>
       <div class="extension-actions">{credential_download}
-        <a class="text" href="docs-credential-sync.html#credential-sync-setup">Credential Sync Setup</a>
-        <a class="text" href="docs-credential-sync.html#credential-sync-removal">Sync guide</a>
+        <a class="text" href="docs-credential-sync.html#credential-sync-setup">Sync guide</a>
         {'<a class="text" href="docs-credential-sync.html#credential-sync-repair">Troubleshoot</a>' if hub else ''}
       </div>
     </section>"""
@@ -1066,7 +1065,7 @@ def docs(helper=None, videos=None, *, credential_setup_sha256=None):
         adurite["sections"][0]["checksum"] = True
     credential = next(guide for guide in guides if guide["id"] == "credential-sync")
     if credential_setup_sha256:
-        credential["sections"][0]["steps"][0] = (
+        credential["sections"][0]["paragraphs"][1] = (
             "Get [Credential Sync Setup 1.6.0 from Downloads](downloads.html#credential-sync). "
             "In File Explorer, choose Extract All, then open `Limdex Setup.exe` from the extracted folder."
         )

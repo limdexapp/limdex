@@ -24,7 +24,8 @@ class ArchiveAssetsTests(unittest.TestCase):
             "assets/market-wanted.webp", "assets/market-wanted-light.webp",
             "assets/popup.webp", "assets/popup-light.webp",
             "assets/store-export.webp", "assets/store-export-light.webp",
-            "assets/roblox-security.webp", "assets/roblox-otp.webp", "assets/roblox-verify.webp", "assets/roblox-enabled.webp",
+            *{f"assets/roblox-{step}.webp" for step in ("security", "manual", "verify", "trades")},
+            *{f"assets/setup-{step}.webp" for step in ("wizard", "toolbar", "found", "check")},
             *{f"assets/sync-{step}.webp" for step in ("status", "stop", "options", "selection", "result")},
             *(["assets/firefox.webp"] if build.FIREFOX_VERSION else []),
         }

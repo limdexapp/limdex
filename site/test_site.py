@@ -827,10 +827,10 @@ class SiteTests(unittest.TestCase):
                 self.assertIn(f'<code class="digest">{digest}</code>', Document(guide).html)
                 self.assertIn('Get-FileHash -Algorithm SHA256 .\\credential-sync-setup.zip', Document(guide).html)
                 for page in ("downloads.html", "extensions.html"):
-                    self.assertIn('href="docs-credential-sync.html#credential-sync-removal">Sync guide</a>',
+                    self.assertIn('href="docs-credential-sync.html#credential-sync-setup">Sync guide</a>',
                                   Document(dist / page).html)
                 for target, steps in ((guide, ("sync-status", "sync-stop", "sync-options", "sync-selection", "sync-result")),
-                                      (dist / "docs-trade-bot.html", ("roblox-security", "roblox-otp", "roblox-verify", "roblox-enabled"))):
+                                      (dist / "docs-trade-bot.html", ("roblox-security", "roblox-manual", "roblox-verify", "roblox-trades"))):
                     html = Document(target).html
                     self.assertNotIn("<video controls", html)
                     for step in steps:
