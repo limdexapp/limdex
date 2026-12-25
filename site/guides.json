@@ -212,8 +212,7 @@
               2268,
               886
             ],
-            "alt": "Roblox Settings with Security and Two-step verification highlighted.",
-            "credit": "Roblox DevForum · April 21, 2026"
+            "alt": "Roblox Settings with Security and Two-step verification highlighted."
           },
           {
             "title": "Show the setup key",
@@ -223,19 +222,17 @@
               1112,
               1000
             ],
-            "alt": "Roblox Authenticator Setup with the manual entry link highlighted and the QR code covered.",
-            "credit": "Roblox screenshot from 2Stable · QR code covered"
+            "alt": "Roblox Authenticator Setup with the manual entry link highlighted and the QR code covered."
           },
           {
             "title": "Find the setup key",
             "text": "Copy the long setup key shown here and keep it private. You’ll enter it in Trades after completing verification.",
             "image": "roblox-key-example",
             "size": [
-              300,
-              321
+              1200,
+              1284
             ],
-            "alt": "Roblox Authenticator Setup manual-entry screen with the key area blurred and outlined in blue.",
-            "credit": "Roblox screenshot via AFZ-Shop · key replaced with a blurred example"
+            "alt": "Recreated Roblox manual-entry screen with an example key blurred inside a blue outline."
           },
           {
             "title": "Finish verification",
