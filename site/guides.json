@@ -217,7 +217,7 @@
           },
           {
             "title": "Show the setup key",
-            "text": "In Authenticator Setup, choose the manual entry link below the QR code. Copy the long setup key Roblox shows. Keep this key private.",
+            "text": "In Authenticator Setup, choose the manual entry link below the QR code. Copy the long setup key Roblox shows before you finish verification. Keep it private.",
             "image": "roblox-manual",
             "size": [
               1112,
@@ -235,6 +235,17 @@
               331
             ],
             "alt": "Roblox verification field and Verify button with a blurred example code."
+          },
+          {
+            "title": "Find the setup key",
+            "text": "This is the key you copied in step 2. Keep it available privately for the next step.",
+            "image": "roblox-key-example",
+            "size": [
+              1112,
+              1000
+            ],
+            "alt": "Illustrated manual-entry screen with an example setup key blurred inside a blue outline.",
+            "credit": "Illustration based on the Roblox setup screen · example key blurred"
           },
           {
             "title": "Enter the key in Trades",

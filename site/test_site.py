@@ -830,7 +830,7 @@ class SiteTests(unittest.TestCase):
                     self.assertIn('href="docs-credential-sync.html#credential-sync-setup">Sync guide</a>',
                                   Document(dist / page).html)
                 for target, steps in ((guide, ("sync-status", "sync-stop", "sync-options", "sync-selection", "sync-result")),
-                                      (dist / "docs-trade-bot.html", ("roblox-security", "roblox-manual", "roblox-verify", "roblox-trades"))):
+                                      (dist / "docs-trade-bot.html", ("roblox-security", "roblox-manual", "roblox-verify", "roblox-key-example", "roblox-trades"))):
                     html = Document(target).html
                     self.assertNotIn("<video controls", html)
                     for step in steps:
