@@ -947,9 +947,11 @@ def render(section):
             case "illustrated_steps":
                 out.append('<ol class="illustrated-steps">')
                 for step in values:
+                    width, height = step.get("size", (1120, 350))
+                    credit = f'<small>{escape(step["credit"])}</small>' if "credit" in step else ""
                     out.append(f'<li><h3>{escape(step["title"])}</h3><p>{inline(step["text"])}</p>'
-                               f'<img src="assets/{escape(step["image"])}.webp" width="1120" height="350" '
-                               f'loading="lazy" alt="{escape(step["alt"])}"></li>')
+                               f'<img src="assets/{escape(step["image"])}.webp" width="{int(width)}" height="{int(height)}" '
+                               f'loading="lazy" alt="{escape(step["alt"])}">{credit}</li>')
                 out.append("</ol>")
             case "catalog_ids":
                 out.append('<h3 id="catalog-ids" tabindex="-1">Use IDs from Catalog</h3>')

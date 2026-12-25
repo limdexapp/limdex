@@ -202,11 +202,16 @@
         "title": "Finish verification on Roblox",
         "anchor": "roblox-verification",
         "updated": "December 24, 2026",
-        "version": "Trades 0.2.4 · Illustrated examples",
-        "paragraphs": [
-          "First time? On Roblox, open Settings → Security → 2-Step Verification. Choose Authenticator App and follow the prompts on your phone. Leave Roblox open."
-        ],
+        "version": "Trades 0.2.4",
         "illustrated_steps": [
+          {
+            "title": "Open Security on Roblox",
+            "text": "If you already use an authenticator, go to step 2. Otherwise, open Settings → Security. Under Two-step verification, select Authenticator App. Follow the prompts on your phone and keep Roblox open.",
+            "image": "roblox-security",
+            "size": [2268, 886],
+            "alt": "Roblox Settings with Security selected on the left. Two-step verification is below Enhanced protection.",
+            "credit": "Roblox DevForum · April 21, 2026. The remaining screens are illustrations."
+          },
           {
             "title": "Find the current code",
             "text": "Find Roblox in your authenticator app. Match the account name and look for the six-digit code. If the timer is almost up, wait for a fresh code.",
@@ -215,7 +220,7 @@
           },
           {
             "title": "Verify on Roblox",
-            "text": "Enter the six digits only in the Roblox prompt, including any leading zero. Select Verify. Keep your reusable setup key private.",
+            "text": "Return to the Roblox prompt you opened. Enter all six digits, including any leading zero, and select Verify. Keep the code and the reusable setup key out of Trades.",
             "image": "roblox-verify",
             "alt": "The verification field and Verify button on an illustrated Roblox prompt."
           },

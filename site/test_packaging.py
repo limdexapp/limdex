@@ -24,7 +24,7 @@ class ArchiveAssetsTests(unittest.TestCase):
             "assets/market-wanted.webp", "assets/market-wanted-light.webp",
             "assets/popup.webp", "assets/popup-light.webp",
             "assets/store-export.webp", "assets/store-export-light.webp",
-            "assets/roblox-otp.webp", "assets/roblox-verify.webp", "assets/roblox-enabled.webp",
+            "assets/roblox-security.webp", "assets/roblox-otp.webp", "assets/roblox-verify.webp", "assets/roblox-enabled.webp",
             *(["assets/firefox.webp"] if build.FIREFOX_VERSION else []),
         }
         with tempfile.TemporaryDirectory() as directory:
