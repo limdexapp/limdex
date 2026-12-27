@@ -692,7 +692,7 @@ def optional_extensions(helper=None, videos=None, *, credential_setup=False):
     <section class="extension-choice catalog-helper">
       {icon("catalog")}
       <div><h3>Limdex Catalog</h3><p>Filter Rolimon’s and copy IDs.{connection_link()}</p></div>
-      <a class="text" href="#catalog" data-catalog-link>Get Catalog {icon("arrow")}</a>
+      <div class="extension-actions">{store_buttons()}<a class="text" href="#catalog" data-catalog-link>Catalog setup</a></div>
     </section>
     {extension_choices(helper, videos=videos, credential_setup=credential_setup)}
     </details>"""

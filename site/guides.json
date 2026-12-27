@@ -554,7 +554,7 @@
           },
           {
             "title": "Choose your first sync",
-            "text": "Sign in to the service in Chrome. In the extension, choose Sync once, or open the service and select Start sync for ongoing updates.",
+            "text": "Sign in to the service in Chrome. In the extension, choose Sync, or open the service and select Start sync for ongoing updates.",
             "image": "sync-options",
             "size": [
               1152,
@@ -576,7 +576,7 @@
         "paragraphs": [
           "Roblox and Rolimon’s connect to Market and Trades. RoUtility and Adurite connect to Market. Market uses Rolimon’s verification, while Trades can use both the sign-in and verification.",
           "Open Credential Sync in Chrome. Under Setup and connection, choose Check connection to confirm which apps the helper can find. In Market and Trades Extensions, Waiting for Chrome means no recent browser signal. Detected means Chrome sent a recent signal. Ready means the local connection to that app also passed a recent check.",
-          "For your first service, choose Sync once to update its saved sign-in without turning on automatic updates. To sync now and when that sign-in changes, expand the service and choose Start sync. The expanded row shows the result for each app.",
+          "For your first service, choose Sync to update its saved sign-in without turning on automatic updates. To sync now and when that sign-in changes, expand the service and choose Start sync. The expanded row shows the result for each app.",
           "If an app’s existing sign-in differs, expand the service and choose Review saved sign-in for that app. Check the destination before choosing Replace saved sign-in. Version 1.5.0 can leave saved values that need this review.",
           "Check the popup for the last successful sync. The desktop apps show connection status.",
           "In the Market or Trades Windows app, select the eye beside a supported saved field to see that one value in Settings. Select it again to hide it. The value also hides after 15 seconds, when you close Settings or when you switch away from the window. The website and the popup never display saved values. See [Roblox authenticator help](docs-trade-bot.html#roblox-verification) for the Trades 2FA setting."
