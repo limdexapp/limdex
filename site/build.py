@@ -10,13 +10,15 @@ from html import escape
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from zipfile import BadZipFile, ZipFile
+from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parent
 OUTPUT = ROOT / "dist"
 GITHUB = "https://github.com/limdexapp/"
 CHROME_STORE = "https://chromewebstore.google.com/detail/limdex-catalog/bhdhbhoeibkjhcajcpanjknkigcnkhmd"
 FIREFOX_STORE = "https://addons.mozilla.org/firefox/addon/limdex-catalog/"
+ADURITE_CHROME_STORE = "https://chromewebstore.google.com/detail/cekgmmnjfapmjopggmpbcemlembcljjm"
+ADURITE_FIREFOX_STORE = "https://addons.mozilla.org/firefox/addon/limdex-adurite-helper/"
 COMMUNITY = {
     "Discord": "https://discord.gg/fBh9XFJJyP",
     "YouTube": "https://www.youtube.com/@LimdexApp",
@@ -80,10 +82,6 @@ if not CONNECTED_BROWSERS:
         ["Saved setups", "Clear keeps your named setups."],
         *[pair for pair in catalog_product["features"] if pair[0] not in {"Send to Market", "Deals & profiles"}],
     ]
-else:
-    for pair in catalog_product["features"]:
-        if pair[0] in {"Send to Market", "Deals & profiles"}:
-            pair[1] = f"Catalog 1.4 for {CONNECTED_BROWSERS}. {pair[1]}"
 IMAGES = json.loads((ROOT / "images.json").read_text(encoding="utf8"))
 SHORTCUTS = json.loads((ROOT / "shortcuts.json").read_text(encoding="utf8"))
 # Render the same pinned revision in setup commands, Downloads and the search index.
@@ -143,6 +141,11 @@ def validate_content():
             raise ValueError("Invalid Adurite Helper revision")
         if repo == "limdex-market" and not re.fullmatch(r"[0-9a-f]{64}", release["helper_sha256"]):
             raise ValueError("Invalid Adurite Helper digest")
+        if repo == "limdex-market":
+            for key in ("helper_version", "helper_firefox_version"):
+                val = release.get(key)
+                if val is not None and not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", val):
+                    raise ValueError("Invalid Adurite Helper version")
         if repo == "limdex-catalog":
             firefox = release["firefox_version"]
             if firefox is not None and not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", firefox):
@@ -345,21 +348,21 @@ def catalog_preview():
 # Each product leads with its primary action. All motion has a still alternative.
 WALKS = {
     "trade-bot": [
-        ("trade-send", "Send bulk offers", "Prepare a batch, match owners and follow the send report."),
-        ("trade-down", "Downgrades", "Find combinations of smaller items for one limited."),
-        ("trade-up", "Upgrades", "Combine items for a higher-value limited."),
-        ("trade-custom", "Custom trades", "Choose both sides and add the offer to your queue."),
-        ("trade-inventory", "Protect copies", "Exclude a serial number and keep trading other copies."),
+        ("trade-send", "Send offers", "Send batches and view results."),
+        ("trade-down", "Downgrades", "One item for smaller ones."),
+        ("trade-up", "Upgrades", "Combine items for a bigger one."),
+        ("trade-custom", "Custom trades", "Pick both sides yourself."),
+        ("trade-inventory", "Protect copies", "Skip one serial number."),
     ],
     "rolimons": [
         ("market-post", "Ad Poster", "Create and post ads on Rolimon’s and RoUtility."),
-        ("market-alert", "Trade Alerts", "Find ads asking for items you own or offering items you want."),
-        ("market-deals", "Adurite Deals", "Get an alert when a listing meets your price limit."),
-        ("market-discord", "Discord Sender", "Schedule messages and files for a channel."),
+        ("market-alert", "Trade Alerts", "Spot ads with your items."),
+        ("market-deals", "Adurite Deals", "Alert under your max price."),
+        ("market-discord", "Discord Sender", "Schedule channel messages."),
     ],
     "catalog": [
         ("catalog-filters", "Custom Filters", "Rolimon’s Custom Filters with 300 minimum sellers and 100,000 minimum owners. Five limiteds match."),
-        ("catalog-trades", "Copy IDs for Trades", "Paste the IDs into Only include or Excluded items."),
+        ("catalog-trades", "Copy IDs for Trades", "Paste IDs into Trades."),
 
     ],
 }
@@ -367,7 +370,7 @@ WALKS = {
 
 if CONNECTED_BROWSERS:
     WALKS["catalog"].append(("catalog-market", "Send to Market",
-                             "Review the list in Adurite Deals on Windows."))
+                             "Review IDs in Adurite Deals."))
 
 
 def picture(stem, description, *, primary=False):
@@ -428,7 +431,7 @@ def home():
     legacy = '<noscript><p><a id="by-value" href="trades.html#by-value">Value comparison</a> <a id="by-rap" href="trades.html#by-rap">Recent average price comparison</a></p></noscript>'
     return page("index", "Roblox Trading Tools", "Generate and send trades in bulk, post trade ads automatically, or add filters to Rolimon’s.", f"""
     {waves(banner=False)}<div class="wrap flight" id="tools">
-      <div class="flight-index"><h1>Roblox trading tools</h1><p>Free and open source.</p>
+      <div class="flight-index"><h1>Roblox trading tools</h1><p>Free to use.</p>
         <nav aria-label="Explore products">{"".join(jumps)}</nav>
       </div><div class="scenes">{"".join(scenes)}</div>
     </div>
@@ -489,17 +492,24 @@ def feature_page(slug):
     </div>""", parent=key)
 
 
-def chrome_button():
-    return (f'<a class="button chrome-install" href="{CHROME_STORE}">'
+def chrome_button(url=CHROME_STORE):
+    return (f'<a class="button chrome-install" href="{url}">'
             '<img src="assets/chrome.svg" width="23" height="23" alt="">Add to Chrome</a>')
 
 
-def store_buttons():
-    if not FIREFOX_VERSION:
-        return chrome_button()
-    return (f'<div class="store-buttons">{chrome_button()}'
-            f'<a class="button firefox-install" href="{FIREFOX_STORE}">'
+def store_buttons(chrome_url=CHROME_STORE, firefox_url=FIREFOX_STORE, firefox_enabled=None):
+    if firefox_enabled is None:
+        firefox_enabled = bool(FIREFOX_VERSION)
+    if not firefox_enabled:
+        return chrome_button(chrome_url)
+    return (f'<div class="store-buttons">{chrome_button(chrome_url)}'
+            f'<a class="button firefox-install" href="{firefox_url}">'
             '<img src="assets/firefox.webp" width="25" height="25" alt="">Add to Firefox</a></div>')
+
+
+def adurite_store_buttons():
+    return store_buttons(ADURITE_CHROME_STORE, ADURITE_FIREFOX_STORE,
+                         bool(RELEASES["limdex-market"].get("helper_firefox_version")))
 
 
 def connection_link():
@@ -513,25 +523,6 @@ def store_versions():
     return chrome + (f" · Firefox v{FIREFOX_VERSION}" if FIREFOX_VERSION else "")
 
 
-def install_guide():
-    return f"""<details class="install-guide" id="setup-adurite">
-      <summary>How to install {icon("down")}</summary>
-      <div class="steps">
-        <ol>
-          <li>Right-click <strong>adurite-helper.zip</strong> and choose <strong>Extract all</strong>. Keep the folder.</li>
-          <li>Copy this address into a new Chrome tab.
-          {command("chrome://extensions")}</li>
-          <li>Turn on <strong>Developer mode</strong>. Click <strong>Load unpacked</strong> and pick the extracted folder.
-          <img src="assets/chrome-extensions.webp" alt="Developer mode is at the top right. Load unpacked is below on the left."
-            width="1640" height="228" loading="lazy"></li>
-          <li>Open a new Market alert in the same Chrome profile. Check the seller and price before buying.</li>
-        </ol>
-        <p><a href="docs.html#market-connections">Check connection</a> · <a href="docs-rolimons.html#part-5">Helper guide</a> · <a href="docs-terms.html#part-1">Terms</a></p>
-        {zip_check()}
-      </div>
-    </details>"""
-
-
 GUIDE_VIDEOS = ("catalog-import", "adurite-helper")
 CREDENTIAL_SETUP_DOWNLOAD = "downloads/credential-sync-setup.zip"
 
@@ -541,7 +532,7 @@ def guide_action(path, stem, videos):
     return f'<a class="text" href="{path}#{stem if stem != "adurite-helper" else "adurite-helper-guide"}">{label}</a>'
 
 
-def extension_choices(helper, *, heading="h3", videos=None, credential_setup=False):
+def extension_choices(helper=None, *, heading="h3", videos=None, credential_setup=False):
     hub = heading == "h2"
     actions = guide_action("docs-adurite.html", "adurite-helper", videos or {})
     if hub:
@@ -549,23 +540,18 @@ def extension_choices(helper, *, heading="h3", videos=None, credential_setup=Fal
 
     def target(name):
         return f' tabindex="-1" data-fragment-focus aria-labelledby="{name}-heading"' if hub else ""
-    disclosure = ' data-guide="setup-adurite"' if not hub else ""
-    action = (f'<a class="button zip-install"{disclosure} download href="downloads/adurite-helper.zip" '
-              f'aria-label="Download ZIP for Adurite Helper">{icon("download")} Download ZIP</a>'
-              if helper is not None else '')
     credential_download = (f'<a class="button" download href="{CREDENTIAL_SETUP_DOWNLOAD}">Download Credential Sync Setup</a>'
                            if credential_setup and not hub else '')
     return f"""<section id="adurite-helper" class="extension-choice"{target("adurite-helper")}>
       {icon("alert")}
       <div><{heading} id="adurite-helper-heading">Adurite Helper</{heading}>
-        <p>Find the listing from a Market alert in Chrome.</p></div>
-      <div class="extension-actions">{action}{actions}</div>
-      {install_guide() if helper is not None and not hub else ""}
+        <p>Spot alert listings fast.</p></div>
+      <div class="extension-actions">{adurite_store_buttons()}{actions}</div>
     </section>
     <section id="credential-sync" class="extension-choice" tabindex="-1" data-fragment-focus aria-labelledby="credential-sync-heading">
       {icon("lock")}
       <div><{heading} id="credential-sync-heading">Credential Sync</{heading}>
-        <p>Use your Chrome sign-ins in Market and Trades on Windows.</p></div>
+        <p>Sync browser sign-ins.</p></div>
       <div class="extension-actions">{credential_download}
         <a class="text" href="docs-credential-sync.html#credential-sync-setup">Sync guide</a>
         {'<a class="text" href="docs-credential-sync.html#credential-sync-repair">Troubleshoot</a>' if hub else ''}
@@ -581,8 +567,8 @@ def extensions(helper=None, videos=None):
       <section class="catalog-spotlight" id="catalog" tabindex="-1" data-fragment-focus aria-labelledby="companion">
         <div>
           <h2 id="companion">Limdex Catalog</h2>
-          <p>Filter limiteds on Rolimon’s and export item IDs for Market or Trades.</p>
-          <div class="actions">{store_buttons()}<a class="text" href="catalog.html">Explore Catalog {icon("arrow")}</a></div>
+          <p>Filter Rolimon’s and export item IDs.</p>
+          <div class="actions">{store_buttons()}<a class="text" href="catalog.html">Catalog {icon("arrow")}</a></div>
         </div>
         {walkthrough(WALKS["catalog"][0], primary=True)}
       </section>
@@ -676,29 +662,6 @@ def command(value, x86=None, *, scrollable=False):
     <button class="copy" aria-live="polite">Copy</button></div>{fallback}"""
 
 
-def verified_extension(path, label, revision, digest, expected_version=None):
-    """Keep the download, its embedded revision and the linked source in sync."""
-    package = path.read_bytes()
-    if hashlib.sha256(package).hexdigest() != digest:
-        raise ValueError(f"{label} ZIP differs from the reviewed SHA-256")
-    try:
-        with ZipFile(BytesIO(package)) as archive:
-            for name in ("BUILD.json", "manifest.json"):
-                if archive.namelist().count(name) != 1 or archive.getinfo(name).file_size > 65536:
-                    raise ValueError(f"Invalid {label} {name}")
-            meta = json.loads(archive.read("BUILD.json"))
-            manifest = json.loads(archive.read("manifest.json"))
-    except (BadZipFile, json.JSONDecodeError) as exc:
-        raise ValueError(f"Invalid {label} ZIP metadata") from exc
-    if not isinstance(meta, dict) or meta.get("commit") != revision:
-        raise ValueError(f"{label} ZIP does not match the linked source revision")
-    if not isinstance(manifest, dict) or not meta.get("version") or meta["version"] != manifest.get("version"):
-        raise ValueError(f"{label} ZIP version differs from its manifest")
-    if expected_version and meta["version"] != expected_version:
-        raise ValueError(f"{label} ZIP version differs from Downloads")
-    return package
-
-
 def shortcut_list(product):
     def keys(combo):
         return '<span class="chord">' + "+".join(
@@ -722,13 +685,13 @@ def zip_check(name="adurite-helper.zip", digest=None):
       <code class="digest">{digest}</code></details>"""
 
 
-def optional_extensions(helper, videos=None, *, credential_setup=False):
+def optional_extensions(helper=None, videos=None, *, credential_setup=False):
     return f"""<details class="helpers" open>
     <summary id="extensions-heading"><span id="extensions">Optional browser extensions
       <small>Limdex Catalog · Adurite Helper · Credential Sync</small></span>{icon("down")}</summary>
     <section class="extension-choice catalog-helper">
       {icon("catalog")}
-      <div><h3>Limdex Catalog</h3><p>Filter limiteds on Rolimon’s and copy item IDs for Trades.{connection_link()}</p></div>
+      <div><h3>Limdex Catalog</h3><p>Filter Rolimon’s and copy IDs.{connection_link()}</p></div>
       <a class="text" href="#catalog" data-catalog-link>Get Catalog {icon("arrow")}</a>
     </section>
     {extension_choices(helper, videos=videos, credential_setup=credential_setup)}
@@ -925,7 +888,7 @@ def inline(value):
             output.append(f'<code translate="no">{escape(code)}</code>')
         elif (re.fullmatch(re.escape(GITHUB) + r"limdex(?:-market|-trades|-catalog)?(?:/commits/main/)?", href)
               or re.fullmatch(r"[a-z-]+\.html(#[a-z0-9-]+)?", href)
-              or href in POLICY_LINKS or href in NOTICES or href in (CHROME_STORE, FIREFOX_STORE)
+              or href in POLICY_LINKS or href in NOTICES or href in (CHROME_STORE, FIREFOX_STORE, ADURITE_CHROME_STORE, ADURITE_FIREFOX_STORE)
               or href in {feature_path(slug) for slug in FEATURES}):
             suffix = " " + icon("out") if href.startswith("https://") else ""
             output.append(f'<a href="{escape(href)}">{escape(label)}{suffix}</a>')
@@ -1015,6 +978,8 @@ def render(section):
                 out.append(still(values))
             case "shortcuts":
                 out.append(shortcut_list(values))
+            case "store_buttons":
+                out.append(adurite_store_buttons() if values == "adurite" else store_buttons())
             case "checksum":
                 out.append(zip_check())
             case _:
@@ -1051,18 +1016,14 @@ def docs(helper=None, videos=None, *, credential_setup_sha256=None):
         install["title"] = "Install Catalog in your browser"
         install["steps"].insert(1, f"For Firefox, open [Limdex Catalog on Firefox Add-ons]({FIREFOX_STORE}) and choose `Add to Firefox`.")
         install["steps"][0] = "For Chrome, " + install["steps"][0].replace("Open ", "open ", 1)
+    install["store_buttons"] = "catalog"
     status = store_versions() + ("." if FIREFOX_VERSION else ". Firefox availability remains unverified.")
     compatibility["paragraphs"].insert(0, status)
     availability = (f"Available with Catalog 1.4 for {CONNECTED_BROWSERS}."
                     if CONNECTED_BROWSERS else "Coming in Catalog 1.4.")
     reuse["paragraphs"].insert(0, availability)
     adurite = next(guide for guide in guides if guide["id"] == "adurite")
-    if helper is None:
-        adurite["sections"][0]["steps"][0] = (
-            "Use the [Adurite Helper source build instructions](docs-source.html#part-6) to prepare and extract the ZIP."
-        )
-    else:
-        adurite["sections"][0]["checksum"] = True
+    adurite["sections"][0]["store_buttons"] = "adurite"
     credential = next(guide for guide in guides if guide["id"] == "credential-sync")
     if credential_setup_sha256:
         credential["sections"][0]["paragraphs"][1] = (
@@ -1114,7 +1075,7 @@ def docs(helper=None, videos=None, *, credential_setup_sha256=None):
                 elif key == "illustrated_steps":
                     for step in value:
                         words.extend((step["title"], plain(step["text"])))
-                elif key not in {"title", "shot", "anchor", "updated", "version", "video", "checksum"}:
+                elif key not in {"title", "shot", "anchor", "updated", "version", "video", "checksum", "store_buttons"}:
                     words.extend(plain(x) for x in (value if isinstance(value, list) else [value]))
             index.append([document(guide) + "#" + anchor, guide["title"], section["title"], " ".join(words)])
         following = lookup[guide["next"]]
@@ -1187,12 +1148,9 @@ def build(adurite_zip=None, guides_dir=None, catalog_setup_zip=None, catalog_set
           credential_setup_zip=None, credential_setup_sha256=None, windows_preview_dir=None):
     validate_content()
     installers = local_installers(windows_preview_dir) if windows_preview_dir is not None else None
-    helper = None
     if adurite_zip is not None:
-        if adurite_zip.name != "adurite-helper.zip":
-            raise ValueError("Select the reviewed Adurite Helper ZIP")
-        record = RELEASES["limdex-market"]
-        helper = verified_extension(adurite_zip, "Adurite Helper", record["helper_commit"], record["helper_sha256"])
+        raise ValueError("Adurite Helper ZIP downloads are retired; install from Chrome Web Store or Firefox Add-ons")
+    helper = None
     videos = reviewed_videos(guides_dir)
     catalog_setup = None
     if catalog_setup_sha256 and catalog_setup_zip is None:
@@ -1252,8 +1210,6 @@ def build(adurite_zip=None, guides_dir=None, catalog_setup_zip=None, catalog_set
             copy_static(windows_preview_dir / item["filename"], target)
             if hashlib.sha256(target.read_bytes()).hexdigest() != item["sha256"]:
                 raise ValueError(f"Preview installer checksum mismatch for {target.name}")
-        if helper is not None:
-            (stage / "downloads/adurite-helper.zip").write_bytes(helper)
         if catalog_setup is not None:
             (stage / "downloads/catalog-setup.zip").write_bytes(catalog_setup)
         if include_credential_setup:
@@ -1282,7 +1238,7 @@ def build(adurite_zip=None, guides_dir=None, catalog_setup_zip=None, catalog_set
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--adurite-zip", type=Path, help="Include the reviewed Adurite Helper package")
+    parser.add_argument("--adurite-zip", type=Path, help=argparse.SUPPRESS)
     parser.add_argument("--guides-dir", type=Path, help="Reviewed videos and site-videos.json")
     parser.add_argument("--catalog-setup-zip", type=Path, help="Reviewed Catalog Setup package")
     parser.add_argument("--catalog-setup-sha256", help="Recorded SHA-256 of the reviewed Catalog Setup package")

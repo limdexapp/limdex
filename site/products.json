@@ -4,10 +4,10 @@
     "name": "Limdex Trades",
     "repo": "limdex-trades",
     "platform": "Windows",
-    "job": "Generate and send trades in bulk",
+    "job": "Send trades in bulk",
     "download": "Generate and send trades in bulk.",
     "headline": "Send trades in bulk",
-    "summary": "Generate offers from your inventory and find matching owners.",
+    "summary": "Make offers and find owners.",
     "features": [
       [
         "Send",
@@ -15,15 +15,15 @@
       ],
       [
         "Downgrade",
-        "Compare value and recent average price."
+        "Compare value and RAP."
       ],
       [
         "Upgrade",
-        "Check each serial and any Robux you offer."
+        "Check serials and Robux."
       ],
       [
         "Review",
-        "Hidden offers stay in the queue. [Protect copies](docs-trade-bot.html#part-3) in Inventory."
+        "Keep or [protect copies](docs-trade-bot.html#part-3)."
       ]
     ],
     "feature": "trades-inventory"
@@ -33,7 +33,7 @@
     "name": "Limdex Market",
     "repo": "limdex-market",
     "platform": "Windows",
-    "job": "Post trade ads automatically",
+    "job": "Auto-post trade ads",
     "download": "Post trade ads automatically on Rolimon’s and RoUtility.",
     "headline": "Post trade ads automatically",
     "summary": "Choose Rolimon’s, RoUtility or both.",
@@ -44,15 +44,15 @@
       ],
       [
         "Trade Alerts",
-        "Set a maximum extra value for wanted items."
+        "Cap extra value for wants."
       ],
       [
         "Adurite Deals",
-        "Filter by payment method."
+        "Filter payment types."
       ],
       [
         "Discord Sender",
-        "Set a post limit with Auto-stop."
+        "Auto-stop after a limit."
       ]
     ],
     "feature": "ad-poster"
@@ -62,26 +62,26 @@
     "name": "Limdex Catalog",
     "repo": "limdex-catalog",
     "platform": "Desktop Chrome",
-    "job": "Add filters to Rolimon’s",
+    "job": "Filter Rolimon’s items",
     "download": "Add filters to Rolimon’s. Copy IDs for Trades or save them as a text file.",
     "headline": "Add filters to Rolimon’s",
-    "summary": "Sellers, owners, total copies, hoarded percentage and upmark percentage.",
+    "summary": "Sellers, owners, total copies, hoarded and upmark.",
     "features": [
       [
         "Copy IDs for Trades",
-        "Use separate lists for Upgrade and Downgrade."
+        "Separate Upgrade and Downgrade lists."
       ],
       [
         "Send to Market",
-        "Connect to Market on Windows."
+        "Send to Market on Windows."
       ],
       [
         "Drop Detection",
-        "Hide items at risk of a value drop."
+        "Hide risky drops."
       ],
       [
         "Deals & profiles",
-        "Reuse your [Custom Filters](docs-catalog.html#part-2) on Deals and player profiles."
+        "Reuse [Custom Filters](docs-catalog.html#part-2) on Deals and profiles."
       ]
     ],
     "feature": "filters"

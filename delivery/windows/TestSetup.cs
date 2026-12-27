@@ -59,7 +59,19 @@ class TestSetup
             Check(File.Exists(app));
             Call("Shortcut", temp, app);
             Check(Directory.GetFiles(temp, "*.lnk").Length == 1);
-            Console.WriteLine("Passed " + args[0] + ", detected WebView2=" + Call("Installed", 0) + ", VC=" + Call("Installed", 1));
+            // Deeply nested root pushing extracted paths past legacy MAX_PATH (260 chars).
+            string deepRoot = Path.Combine(temp,
+                "nested-segment-abcdefghijklmnopqrstuvwxyz-0123456789",
+                "nested-segment-abcdefghijklmnopqrstuvwxyz-0123456789",
+                "nested-segment-abcdefghijklmnopqrstuvwxyz-0123456789",
+                "nested-segment-abcdefghijklmnopqrstuvwxyz-0123456789");
+            string deepApp = (string)Call("Install", deepRoot, ready, never, report);
+            Check(deepApp.Length > 260);
+            Check((bool)Call("FileExists", deepApp));
+            Reject<IOException>(() => Call("Install", deepRoot, ready, never, report));
+            Call("SafeDeleteDirectory", deepRoot);
+            Check(!(bool)Call("DirExists", deepRoot));
+            Console.WriteLine("Passed " + args[0] + " (short + deep " + deepApp.Length + "-char path), detected WebView2=" + Call("Installed", 0) + ", VC=" + Call("Installed", 1));
             if (args.Length > 2 && args[2] == "--check-microsoft") {
                 for (int i = 0; i < 2; i++) {
                     string path = Path.Combine(temp, i + ".exe");
@@ -68,6 +80,9 @@ class TestSetup
                     Console.WriteLine("Verified Microsoft signature " + i);
                 }
             }
-        } finally { Directory.Delete(temp, true); }
+        } finally {
+            try { Call("SafeDeleteDirectory", temp); }
+            catch (Exception) { Directory.Delete(temp, true); }
+        }
     }
 }

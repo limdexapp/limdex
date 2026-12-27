@@ -9,7 +9,6 @@ export default {
       return windows.fetch(request, env);
     }
     const packages = new Map([
-      ["/downloads/adurite-helper.zip", "adurite-helper.zip"],
       ["/downloads/catalog-setup.zip", "catalog-setup.zip"],
       ["/downloads/credential-sync-setup.zip", "credential-sync-setup.zip"],
     ]);

@@ -107,11 +107,13 @@ class GuideTests(unittest.TestCase):
         self.assertNotIn("includes the Helper ZIP", helper)
         self.assertIn('href="docs-adurite.html#adurite-helper-guide"', helper)
         standalone = self.pages["docs-adurite.html"]
-        bundled = build.docs(helper=b"packaged")["docs-adurite.html"]
-        self.assertIn('href="downloads.html#adurite-helper"', bundled)
-        self.assertIn('href="docs-source.html#part-6"', standalone)
-        self.assertNotIn("git switch", bundled)
-        self.assertNotIn("docs-source.html#part-6", bundled)
+        self.assertIn(build.ADURITE_CHROME_STORE, standalone)
+        self.assertIn(build.ADURITE_FIREFOX_STORE, standalone)
+        self.assertIn("Add to Chrome", standalone)
+        self.assertIn("Add to Firefox", standalone)
+        self.assertNotIn("downloads.html#adurite-helper", standalone)
+        self.assertNotIn("git switch", standalone)
+        self.assertNotIn("docs-source.html#part-6", standalone)
         source = self.pages["docs-source.html"]
         self.assertIn("git switch --detach " + build.RELEASES["limdex-market"]["helper_commit"], source)
         self.assertIn("python tools/package_adurite_helper.py", source)
@@ -122,8 +124,8 @@ class GuideTests(unittest.TestCase):
         setup = guide.split('id="part-3"', 1)[1].split('id="part-4"', 1)[0]
         market = guide.split('id="part-4"', 1)[1].split('id="part-5"', 1)[0]
         repair = guide.split('id="catalog-repair"', 1)[1]
-        for text in ("unsigned Catalog 1.4.1 builds for Chrome and Firefox", "Catalog Setup 1.0.0 for Windows x64",
-                     "Market 0.2.6 and Trades 0.2.4", "Catalog 1.3.1 store edition", "filtering, Copy and Download",
+        for text in ("Catalog 1.4.1 is available on the Chrome Web Store and Firefox Add-ons", "Catalog Setup 1.0.0 for Windows x64",
+                     "Market 0.2.6 and Trades 0.2.4", "older Catalog 1.3.1 install", "filtering, Copy and Download",
                      "Load Temporary Add-on", "Firefox removes the temporary add-on when it restarts"):
             self.assertIn(text, setup)
         for section in (setup, repair):

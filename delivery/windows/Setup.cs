@@ -1,6 +1,9 @@
 // Built with .NET Framework 4.5+ and the reviewed app ZIP as a manifest resource.
 using Microsoft.Win32;
+using Microsoft.Win32.SafeHandles;
 using System;
+using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
@@ -10,11 +13,83 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
 internal static class Setup
 {
+    const uint INVALID_FILE_ATTRIBUTES = 0xFFFFFFFFu;
+    const uint FILE_ATTRIBUTE_READONLY = 0x1u;
+    const uint FILE_ATTRIBUTE_DIRECTORY = 0x10u;
+    const uint FILE_ATTRIBUTE_NORMAL = 0x80u;
+    const uint FILE_ATTRIBUTE_REPARSE_POINT = 0x400u;
+    const uint GENERIC_WRITE = 0x40000000u;
+    const uint CREATE_ALWAYS = 2u;
+    const int ERROR_FILE_NOT_FOUND = 2;
+    const int ERROR_PATH_NOT_FOUND = 3;
+    const int ERROR_ACCESS_DENIED = 5;
+    const int ERROR_NO_MORE_FILES = 18;
+    const int ERROR_SHARING_VIOLATION = 32;
+    const int ERROR_ALREADY_EXISTS = 183;
+    static readonly IntPtr INVALID_HANDLE_VALUE = new IntPtr(-1);
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct FILETIME {
+        public uint dwLowDateTime;
+        public uint dwHighDateTime;
+    }
+
+    [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Unicode)]
+    struct WIN32_FIND_DATAW {
+        public uint dwFileAttributes;
+        public FILETIME ftCreationTime;
+        public FILETIME ftLastAccessTime;
+        public FILETIME ftLastWriteTime;
+        public uint nFileSizeHigh;
+        public uint nFileSizeLow;
+        public uint dwReserved0;
+        public uint dwReserved1;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst=260)]
+        public string cFileName;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst=14)]
+        public string cAlternateFileName;
+    }
+
+    [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)]
+    static extern uint GetFullPathNameW(string lpFileName, uint nBufferLength, StringBuilder lpBuffer, IntPtr lpFilePart);
+
+    [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)]
+    static extern uint GetFileAttributesW(string lpFileName);
+
+    [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)]
+    static extern bool CreateDirectoryW(string lpPathName, IntPtr lpSecurityAttributes);
+
+    [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)]
+    static extern SafeFileHandle CreateFileW(string lpFileName, uint dwDesiredAccess, uint dwShareMode,
+        IntPtr lpSecurityAttributes, uint dwCreationDisposition, uint dwFlagsAndAttributes, IntPtr hTemplateFile);
+
+    [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)]
+    static extern bool MoveFileExW(string lpExistingFileName, string lpNewFileName, uint dwFlags);
+
+    [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)]
+    static extern IntPtr FindFirstFileW(string lpFileName, out WIN32_FIND_DATAW lpFindFileData);
+
+    [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)]
+    static extern bool FindNextFileW(IntPtr hFindFile, out WIN32_FIND_DATAW lpFindFileData);
+
+    [DllImport("kernel32.dll", SetLastError=true)]
+    static extern bool FindClose(IntPtr hFindFile);
+
+    [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)]
+    static extern bool SetFileAttributesW(string lpFileName, uint dwFileAttributes);
+
+    [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)]
+    static extern bool DeleteFileW(string lpFileName);
+
+    [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)]
+    static extern bool RemoveDirectoryW(string lpPathName);
+
 #if MARKET
     internal const string Product = "Limdex Market", Folder = "Rolimons Ecosystem", App = "RolimonsApp.exe";
 #else
@@ -152,43 +227,262 @@ internal static class Setup
         }
     }
 
+    static string NormalizePath(string path)
+    {
+        if (string.IsNullOrEmpty(path)) return path;
+        string p = path;
+        if (p.StartsWith(@"\\?\UNC\", StringComparison.OrdinalIgnoreCase))
+            p = @"\\" + p.Substring(8);
+        else if (p.StartsWith(@"\\?\"))
+            p = p.Substring(4);
+        p = p.Replace('/', Path.DirectorySeparatorChar);
+        bool isDrive = p.Length >= 3 && p[1] == ':' && p[2] == Path.DirectorySeparatorChar;
+        bool isUnc = p.StartsWith(@"\\");
+        if (!isDrive && !isUnc) {
+            var buf = new StringBuilder(32768);
+            uint len = GetFullPathNameW(p, (uint)buf.Capacity, buf, IntPtr.Zero);
+            if (len == 0)
+                throw new IOException("Could not resolve path: " + path, new Win32Exception(Marshal.GetLastWin32Error()));
+            if (len >= (uint)buf.Capacity) {
+                buf = new StringBuilder((int)len + 1);
+                len = GetFullPathNameW(p, (uint)buf.Capacity, buf, IntPtr.Zero);
+                if (len == 0 || len >= (uint)buf.Capacity)
+                    throw new IOException("Could not resolve path: " + path, new Win32Exception(Marshal.GetLastWin32Error()));
+            }
+            p = buf.ToString(0, (int)len);
+            isDrive = p.Length >= 3 && p[1] == ':' && p[2] == Path.DirectorySeparatorChar;
+            isUnc = p.StartsWith(@"\\");
+        }
+        string root, rest;
+        if (isUnc) {
+            string[] segs = p.Substring(2).Split(new[] { Path.DirectorySeparatorChar }, StringSplitOptions.RemoveEmptyEntries);
+            if (segs.Length < 2) throw new InvalidDataException("Invalid UNC path.");
+            root = @"\\" + segs[0] + Path.DirectorySeparatorChar + segs[1] + Path.DirectorySeparatorChar;
+            rest = segs.Length > 2 ? string.Join(Path.DirectorySeparatorChar.ToString(), segs, 2, segs.Length - 2) : "";
+        } else if (isDrive) {
+            root = p.Substring(0, 3);
+            rest = p.Substring(3);
+        } else {
+            throw new InvalidDataException("Unsupported path format.");
+        }
+        var stack = new List<string>();
+        foreach (string part in rest.Split(new[] { Path.DirectorySeparatorChar }, StringSplitOptions.None)) {
+            if (part.Length == 0 || part == ".") continue;
+            if (part == "..") {
+                if (stack.Count == 0) throw new InvalidDataException("Unsafe archive path.");
+                stack.RemoveAt(stack.Count - 1);
+            } else {
+                stack.Add(part);
+            }
+        }
+        if (stack.Count == 0) return root;
+        return root + string.Join(Path.DirectorySeparatorChar.ToString(), stack);
+    }
+
+    internal static string LongPath(string path)
+    {
+        if (string.IsNullOrEmpty(path) || path.StartsWith(@"\\?\")) return path;
+        string full = NormalizePath(path);
+        if (full.StartsWith(@"\\")) return @"\\?\UNC\" + full.Substring(2);
+        return @"\\?\" + full;
+    }
+
+    static string JoinPath(string baseDir, string child)
+    {
+        return baseDir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) +
+            Path.DirectorySeparatorChar + child.TrimStart(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+    }
+
+    static string ParentDir(string path)
+    {
+        if (string.IsNullOrEmpty(path)) return path;
+        string trimmed = path.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        if (trimmed.Length == 2 && trimmed[1] == ':') return trimmed + Path.DirectorySeparatorChar;
+        int idx = trimmed.LastIndexOf(Path.DirectorySeparatorChar);
+        if (idx < 0) return "";
+        if (idx == 2 && trimmed[1] == ':') return trimmed.Substring(0, 3);
+        if (trimmed.StartsWith(@"\\") && idx <= trimmed.IndexOf(Path.DirectorySeparatorChar, 2)) return trimmed;
+        return trimmed.Substring(0, idx);
+    }
+
+    static uint GetAttrs(string path)
+    {
+        return GetFileAttributesW(LongPath(path));
+    }
+
+    internal static bool PathExists(string path)
+    {
+        return GetAttrs(path) != INVALID_FILE_ATTRIBUTES;
+    }
+
+    internal static bool FileExists(string path)
+    {
+        uint attrs = GetAttrs(path);
+        return attrs != INVALID_FILE_ATTRIBUTES && (attrs & FILE_ATTRIBUTE_DIRECTORY) == 0;
+    }
+
+    internal static bool DirExists(string path)
+    {
+        uint attrs = GetAttrs(path);
+        return attrs != INVALID_FILE_ATTRIBUTES && (attrs & FILE_ATTRIBUTE_DIRECTORY) != 0;
+    }
+
+    static void EnsureDirectory(string path)
+    {
+        string norm = NormalizePath(path);
+        if (norm.Length > 3) norm = norm.TrimEnd(Path.DirectorySeparatorChar);
+        if (DirExists(norm)) return;
+        if (FileExists(norm))
+            throw new IOException("A file exists where a folder is required: " + norm);
+        string parent = ParentDir(norm);
+        if (!string.IsNullOrEmpty(parent) && !string.Equals(parent.TrimEnd(Path.DirectorySeparatorChar),
+            norm.TrimEnd(Path.DirectorySeparatorChar), StringComparison.OrdinalIgnoreCase)) {
+            EnsureDirectory(parent);
+        }
+        if (!CreateDirectoryW(LongPath(norm), IntPtr.Zero)) {
+            int err = Marshal.GetLastWin32Error();
+            if (err == ERROR_ALREADY_EXISTS && DirExists(norm)) return;
+            throw new IOException("Could not create folder: " + norm + " (Win32 error " + err + ").", new Win32Exception(err));
+        }
+    }
+
+    static FileStream OpenWrite(string path)
+    {
+        SafeFileHandle handle = CreateFileW(LongPath(path), GENERIC_WRITE, 0, IntPtr.Zero,
+            CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, IntPtr.Zero);
+        if (handle.IsInvalid) {
+            int err = Marshal.GetLastWin32Error();
+            handle.Dispose();
+            throw new IOException("Could not create file: " + path + " (Win32 error " + err + ").", new Win32Exception(err));
+        }
+        return new FileStream(handle, FileAccess.Write);
+    }
+
+    static string FullPathNoLimit(string baseDir, string relative)
+    {
+        if (relative.IndexOf(':') >= 0)
+            throw new InvalidDataException("Unexpected file path in app package.");
+        return NormalizePath(JoinPath(baseDir, relative.Replace('/', Path.DirectorySeparatorChar)));
+    }
+
+    internal static void SafeDeleteDirectory(string path)
+    {
+        string lp = LongPath(path);
+        uint attrs = GetFileAttributesW(lp);
+        if (attrs == INVALID_FILE_ATTRIBUTES || (attrs & FILE_ATTRIBUTE_DIRECTORY) == 0) return;
+        string rootNoSlash = lp.TrimEnd(Path.DirectorySeparatorChar);
+        WIN32_FIND_DATAW data;
+        IntPtr handle = FindFirstFileW(rootNoSlash + @"\*", out data);
+        if (handle == INVALID_HANDLE_VALUE) {
+            int err = Marshal.GetLastWin32Error();
+            if (err == ERROR_FILE_NOT_FOUND || err == ERROR_PATH_NOT_FOUND) return;
+            throw new IOException("Could not list folder: " + path + " (Win32 error " + err + ").", new Win32Exception(err));
+        }
+        try {
+            do {
+                if (data.cFileName == "." || data.cFileName == "..") continue;
+                string child = rootNoSlash + Path.DirectorySeparatorChar + data.cFileName;
+                if ((data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0) {
+                    if ((data.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0) {
+                        SetFileAttributesW(child, FILE_ATTRIBUTE_NORMAL);
+                        if (!RemoveDirectoryW(child)) {
+                            int rerr = Marshal.GetLastWin32Error();
+                            if (rerr == ERROR_ACCESS_DENIED || rerr == ERROR_SHARING_VIOLATION)
+                                throw new UnauthorizedAccessException("Could not remove directory link: " + child);
+                            throw new IOException("Could not remove directory link: " + child + " (Win32 error " + rerr + ").", new Win32Exception(rerr));
+                        }
+                    } else {
+                        SafeDeleteDirectory(child);
+                    }
+                } else {
+                    if ((data.dwFileAttributes & FILE_ATTRIBUTE_READONLY) != 0)
+                        SetFileAttributesW(child, FILE_ATTRIBUTE_NORMAL);
+                    if (!DeleteFileW(child)) {
+                        int derr = Marshal.GetLastWin32Error();
+                        if (derr == ERROR_ACCESS_DENIED || derr == ERROR_SHARING_VIOLATION)
+                            throw new UnauthorizedAccessException("Could not delete file: " + child);
+                        throw new IOException("Could not delete file: " + child + " (Win32 error " + derr + ").", new Win32Exception(derr));
+                    }
+                }
+            } while (FindNextFileW(handle, out data));
+            int lastErr = Marshal.GetLastWin32Error();
+            if (lastErr != ERROR_NO_MORE_FILES)
+                throw new IOException("Could not enumerate folder: " + path + " (Win32 error " + lastErr + ").", new Win32Exception(lastErr));
+        } finally {
+            FindClose(handle);
+        }
+        if ((attrs & FILE_ATTRIBUTE_READONLY) != 0)
+            SetFileAttributesW(lp, FILE_ATTRIBUTE_NORMAL);
+        if (!RemoveDirectoryW(lp)) {
+            int remErr = Marshal.GetLastWin32Error();
+            if (remErr == ERROR_ACCESS_DENIED || remErr == ERROR_SHARING_VIOLATION)
+                throw new UnauthorizedAccessException("Could not remove folder: " + path);
+            throw new IOException("Could not remove folder: " + path + " (Win32 error " + remErr + ").", new Win32Exception(remErr));
+        }
+    }
+
     internal static void Extract(string destination, string expected)
     {
+        string destRootNoSlash = NormalizePath(destination).TrimEnd(Path.DirectorySeparatorChar);
+        string destRoot = destRootNoSlash + Path.DirectorySeparatorChar;
+        EnsureDirectory(destRootNoSlash);
         using (var data = Assembly.GetExecutingAssembly().GetManifestResourceStream("app.zip")) {
             using (var sha = SHA256.Create())
                 if (BitConverter.ToString(sha.ComputeHash(data)).Replace("-", "").ToLowerInvariant() != expected)
                     throw new InvalidDataException("The app package is damaged. Download setup again.");
             data.Position = 0;
-            using (var zip = new ZipArchive(data, ZipArchiveMode.Read))
-                zip.ExtractToDirectory(destination);
+            using (var zip = new ZipArchive(data, ZipArchiveMode.Read)) {
+                foreach (var entry in zip.Entries) {
+                    if (string.IsNullOrEmpty(entry.FullName)) continue;
+                    string outPath = FullPathNoLimit(destRootNoSlash, entry.FullName);
+                    if (!outPath.StartsWith(destRoot, StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidDataException("Unexpected file path in app package.");
+                    if (entry.FullName.EndsWith("/") || entry.FullName.EndsWith("\\") || string.IsNullOrEmpty(entry.Name)) {
+                        EnsureDirectory(outPath);
+                        continue;
+                    }
+                    string parent = ParentDir(outPath);
+                    EnsureDirectory(parent);
+                    using (var input = entry.Open())
+                    using (var output = OpenWrite(outPath))
+                        input.CopyTo(output);
+                }
+            }
         }
-        if (!File.Exists(Path.Combine(destination, App))) throw new InvalidDataException("Missing application.");
+        if (!FileExists(JoinPath(destRootNoSlash, App))) throw new InvalidDataException("Missing application.");
     }
 
     internal static string Install(string root, Func<int,bool> present, Func<int,string,int> run, Action<string> report)
     {
-        string target = Path.Combine(root, Folder);
-        if (Directory.Exists(target) || File.Exists(target))
+        string normRoot = NormalizePath(root);
+        string target = JoinPath(normRoot, Folder);
+        if (PathExists(target))
             throw new IOException("Setup preserves existing files. Back up and move this folder before reinstalling:\n" + target);
-        Directory.CreateDirectory(root);
-        string temp = Path.Combine(root, Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(temp);
+        EnsureDirectory(normRoot);
+        // Short temp folder keeps paths well inside legacy Windows limits.
+        string temp = JoinPath(normRoot, ".t" + Guid.NewGuid().ToString("N").Substring(0, 6));
+        EnsureDirectory(temp);
         try {
-            string product = Path.Combine(temp, "app");
+            string product = JoinPath(temp, "a");
             report("Verifying and unpacking " + Product + "...");
-            Extract(Path.Combine(product, "dist"), Package.Digest);
+            Extract(JoinPath(product, "dist"), Package.Digest);
             Prerequisites(present, i => run(i, temp), report);
             // A virus scanner can temporarily hold an extracted file open.
+            string srcLong = LongPath(product), dstLong = LongPath(target);
             for (int attempt = 0; ; attempt++) {
-                try { Directory.Move(product, target); break; }
-                catch (UnauthorizedAccessException) {
-                    if (attempt == 20 || Directory.Exists(target)) throw;
+                if (MoveFileExW(srcLong, dstLong, 0)) break;
+                int err = Marshal.GetLastWin32Error();
+                if ((err == ERROR_ACCESS_DENIED || err == ERROR_SHARING_VIOLATION) && attempt < 20 && !DirExists(target)) {
                     System.Threading.Thread.Sleep(500);
+                    continue;
                 }
+                if (err == ERROR_ACCESS_DENIED || err == ERROR_SHARING_VIOLATION)
+                    throw new UnauthorizedAccessException("Could not move installed folder into place (Win32 error " + err + ").");
+                throw new IOException("Could not move installed folder into place (Win32 error " + err + ").", new Win32Exception(err));
             }
-            return Path.Combine(target, "dist", App);
+            return JoinPath(JoinPath(target, "dist"), App);
         } finally {
-            try { Directory.Delete(temp, true); }
+            try { SafeDeleteDirectory(temp); }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }
         }
@@ -198,7 +492,7 @@ internal static class Setup
     static bool EnableCatalog(string app, bool firefox)
     {
         var info = new ProcessStartInfo(app, firefox ? "--register-catalog-firefox" : "--register-catalog") {
-            WorkingDirectory = Path.GetDirectoryName(app), UseShellExecute = false, CreateNoWindow = true
+            WorkingDirectory = ParentDir(app), UseShellExecute = false, CreateNoWindow = true
         };
         using (var child = Process.Start(info))
             return child != null && child.WaitForExit(30000) && child.ExitCode == 0;
@@ -207,12 +501,12 @@ internal static class Setup
 
     internal static void Shortcut(string programs, string path)
     {
-        string name = Path.Combine(programs, Product + ".lnk");
-        if (File.Exists(name)) return;
+        string name = JoinPath(programs, Product + ".lnk");
+        if (FileExists(name)) return;
         dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
         dynamic link = shell.CreateShortcut(name);
         link.TargetPath = path;
-        link.WorkingDirectory = Path.GetDirectoryName(path);
+        link.WorkingDirectory = ParentDir(path);
         link.Save();
     }
 
@@ -250,7 +544,7 @@ internal static class Setup
         button.Click += async delegate {
             try {
                 if (app != null) {
-                    Process.Start(new ProcessStartInfo(app) { WorkingDirectory = Path.GetDirectoryName(app) });
+                    Process.Start(new ProcessStartInfo(app) { WorkingDirectory = ParentDir(app) });
                     form.Close();
                     return;
                 }

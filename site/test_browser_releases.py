@@ -34,12 +34,13 @@ class BrowserReleases(unittest.TestCase):
                 generate = module["build"]
                 with patch.dict(generate.__globals__, OUTPUT=out):
                     generate()
-                self.assertEqual((out / "assets/firefox.webp").is_file(), bool(firefox))
+                helper_ff = bool(module["RELEASES"]["limdex-market"].get("helper_firefox_version"))
+                self.assertEqual((out / "assets/firefox.webp").is_file(), bool(firefox or helper_ff))
                 for name in ("downloads", "extensions", "docs-catalog"):
                     page = (out / (name + ".html")).read_text(encoding="utf8")
                     self.assertIn(build.CHROME_STORE, page)
                     self.assertEqual(build.FIREFOX_STORE in page, bool(firefox))
-                    self.assertEqual("Add to Firefox" in page, bool(firefox))
+                self.assertEqual("Add to Firefox" in (out / "docs-catalog.html").read_text(encoding="utf8"), bool(firefox))
                 guide = (out / "docs-catalog.html").read_text(encoding="utf8")
                 availability = "Available with Catalog 1.4 for " + connected if connected else "Coming in Catalog 1.4"
                 self.assertIn(availability, guide)

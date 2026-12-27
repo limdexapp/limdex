@@ -2,7 +2,7 @@
 
 Effective December 23, 2026
 
-This notice covers Limdex Catalog 1.3.1, 1.4.0 and the 1.4.1 release candidate. The Limdex maintainer in North Carolina, USA, provides it free for people aged 13 and older.
+This notice covers Limdex Catalog 1.3.1, 1.4.0 and 1.4.1. The Limdex maintainer in North Carolina, USA, provides it free for people aged 13 and older.
 
 ## What the extension reads
 

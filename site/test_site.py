@@ -176,10 +176,16 @@ class SiteTests(unittest.TestCase):
             self.assertEqual((self.dist / "assets" / asset).read_bytes(), (build.ROOT / "assets" / asset).read_bytes())
         for name in ("docs-catalog.html", "docs-privacy-policy.html", "downloads.html"):
             self.assertIn('href="catalog-privacy.html"', self.pages[name].html)
-        for name in ("docs-catalog.html", "extensions.html", "docs-privacy-policy.html", "downloads.html"):
+        for name in ("docs-privacy-policy.html",):
             self.assertNotIn('href="https://addons.mozilla.org', self.pages[name].html)
         for name in ("docs-catalog.html", "extensions.html", "downloads.html"):
             self.assertIn(f'href="{build.CHROME_STORE}"', self.pages[name].html)
+            self.assertIn(f'href="{build.FIREFOX_STORE}"', self.pages[name].html)
+        for name in ("docs-adurite.html", "extensions.html", "downloads.html"):
+            self.assertIn(f'href="{build.ADURITE_CHROME_STORE}"', self.pages[name].html)
+            self.assertIn(f'href="{build.ADURITE_FIREFOX_STORE}"', self.pages[name].html)
+            self.assertNotIn("adurite-helper.zip", self.pages[name].html)
+            self.assertNotIn("setup-adurite", self.pages[name].html)
         downloads = self.pages["downloads.html"].html
         self.assertIn(build.store_versions(), downloads)
         self.assertNotIn("Build for Chrome", downloads)
@@ -303,7 +309,7 @@ class SiteTests(unittest.TestCase):
                     self.assertTrue(link.geturl().startswith(build.GITHUB) or
                                     link.geturl() in build.POLICY_LINKS or
                                     link.geturl() in build.COMMUNITY.values() or
-                                    link.geturl() in (build.CHROME_STORE, build.FIREFOX_STORE), link.geturl())
+                                    link.geturl() in (build.CHROME_STORE, build.FIREFOX_STORE, build.ADURITE_CHROME_STORE, build.ADURITE_FIREFOX_STORE), link.geturl())
                     continue
                 file = resolve(name, link.path)
                 self.assertFalse(file.startswith(("../", "/")), (name, file))
@@ -343,7 +349,7 @@ class SiteTests(unittest.TestCase):
             if key == "catalog":
                 self.assertNotIn("Companion source", row)
                 self.assertEqual(row.count(build.CHROME_STORE), 1)
-                self.assertEqual("Connect to Market" in row, bool(build.CONNECTED_BROWSERS))
+                self.assertEqual("Connect to Market" in self.pages["downloads.html"].html, bool(build.CONNECTED_BROWSERS))
             else:
                 self.assertIn(build.GITHUB + product["repo"] + "/tree/" + release["commit"], row)
             self.assertIn(release["version"], row)
@@ -358,34 +364,29 @@ class SiteTests(unittest.TestCase):
                 if link.hostname == "github.com" and link.geturl() not in build.POLICY_LINKS:
                     self.assertIn(link.path.split("/")[2], {"limdex", "limdex-market", "limdex-trades", "limdex-catalog"})
 
-    def test_packaged_site_offers_only_the_verified_helper_zip(self):
-        record = build.RELEASES["limdex-market"]
-        fixture = extension_zip(record["helper_commit"])
-        digest = hashlib.sha256(fixture).hexdigest()
-        with tempfile.TemporaryDirectory() as td, patch.dict(record, helper_sha256=digest):
+    def test_retired_adurite_zip_is_rejected_and_store_links_are_used(self):
+        with tempfile.TemporaryDirectory() as td:
             folder = Path(td)
             package = folder / "adurite-helper.zip"
-            package.write_bytes(fixture)
+            package.write_bytes(extension_zip(build.RELEASES["limdex-market"]["helper_commit"]))
             dist = folder / "site"
             with patch.object(build, "OUTPUT", dist):
-                build.build(adurite_zip=package)
-                target = "downloads/" + package.name
-                for page in ("downloads.html", "extensions.html"):
-                    doc = Document(dist / page)
-                    self.assertEqual([link.path for link in doc.links if link.path.endswith(".zip")], [target])
-                    self.assertIn("Download ZIP", doc.html)
-                    self.assertIn('href="docs-adurite.html#adurite-helper-guide"', doc.html)
-                self.assertIn(digest, (dist / "docs-adurite.html").read_text(encoding="utf8"))
-                for page in ("downloads.html", "extensions.html"):
-                    doc = Document(dist / page)
-                    self.assertIn(build.CHROME_STORE, doc.html)
-                self.assertEqual((dist / target).read_bytes(), fixture)
-                package.write_bytes(b"tampered")
-                with self.assertRaisesRegex(ValueError, "SHA-256"):
+                with self.assertRaisesRegex(ValueError, "retired"):
                     build.build(adurite_zip=package)
-                self.assertEqual((dist / target).read_bytes(), fixture)
+                self.assertFalse(dist.exists())
                 build.build()
-                self.assertFalse((dist / target).exists())
+                self.assertFalse((dist / "downloads/adurite-helper.zip").exists())
+                for page in ("downloads.html", "extensions.html", "docs-adurite.html"):
+                    doc = Document(dist / page)
+                    self.assertFalse(any(link.path.endswith("adurite-helper.zip") for link in doc.links))
+                    self.assertIn(build.ADURITE_CHROME_STORE, doc.html)
+                    self.assertIn(build.ADURITE_FIREFOX_STORE, doc.html)
+                    self.assertNotIn("Download ZIP", doc.html)
+                    self.assertNotIn("setup-adurite", doc.html)
+                    self.assertIn("Add to Chrome", doc.html)
+                    self.assertIn("Add to Firefox", doc.html)
+                self.assertIn(build.CHROME_STORE, Document(dist / "downloads.html").html)
+                self.assertIn(build.FIREFOX_STORE, Document(dist / "downloads.html").html)
 
     def test_desktop_update_controls_and_recovery(self):
         updates = self.pages["docs-updates.html"].html
@@ -403,24 +404,21 @@ class SiteTests(unittest.TestCase):
             self.assertIn(text, privacy)
         self.assertIn("Requires Trades, Market and Catalog", self.pages["docs-source.html"].html)
 
-    def test_reviewed_zip_digest_cannot_override_stale_extension_metadata(self):
-        for repo, key, arg, filename in (
-            ("limdex-market", "helper_sha256", "adurite_zip", "adurite-helper.zip"),
+    def test_retired_adurite_zip_cannot_be_re_enabled_by_digest_or_metadata(self):
+        record = build.RELEASES["limdex-market"]
+        for fixture in (
+            extension_zip("0" * 40),
+            extension_zip(record["helper_commit"], "1.0", "1.1"),
+            b"invalid",
         ):
-            record = build.RELEASES[repo]
-            for fixture, reason in (
-                (extension_zip("0" * 40), "source revision"),
-                (extension_zip(record.get("helper_commit", record["commit"]), "1.0", "1.1"), "version"),
-                (b"invalid", "metadata"),
-            ):
-                with self.subTest(repo=repo, reason=reason), tempfile.TemporaryDirectory() as td:
-                    archive = Path(td) / filename
-                    archive.write_bytes(fixture)
-                    dist = Path(td) / "dist"
-                    with patch.dict(record, {key: hashlib.sha256(fixture).hexdigest()}), patch.object(build, "OUTPUT", dist):
-                        with self.assertRaisesRegex(ValueError, reason):
-                            build.build(**{arg: archive})
-                    self.assertFalse(dist.exists())
+            with self.subTest(size=len(fixture)), tempfile.TemporaryDirectory() as td:
+                archive = Path(td) / "adurite-helper.zip"
+                archive.write_bytes(fixture)
+                dist = Path(td) / "dist"
+                with patch.dict(record, {"helper_sha256": hashlib.sha256(fixture).hexdigest()}), patch.object(build, "OUTPUT", dist):
+                    with self.assertRaisesRegex(ValueError, "retired"):
+                        build.build(adurite_zip=archive)
+                self.assertFalse(dist.exists())
 
     def test_manual_catalog_archives_cannot_be_published(self):
         for name in ("rolimons-extension.zip", build.RELEASES["limdex-catalog"]["filename"]):
@@ -593,31 +591,18 @@ class SiteTests(unittest.TestCase):
             self.assertNotIn("Use Adurite Helper links", page.html)
             self.assertNotIn(build.inline("`Adurite Deals` → `Extension`"), page.html)
 
-    def test_adurite_helper_is_optional_and_verified_independently(self):
+    def test_adurite_helper_links_store_and_preserves_source_revision(self):
         record = build.RELEASES["limdex-market"]
-        fixture = extension_zip(record["helper_commit"])
-        digest = hashlib.sha256(fixture).hexdigest()
-        with tempfile.TemporaryDirectory() as td, patch.dict(record, helper_sha256=digest, commit="f" * 40):
-            archive = Path(td) / "adurite-helper.zip"
-            target = "downloads/" + archive.name
+        with tempfile.TemporaryDirectory() as td:
             dist = Path(td) / "site"
-            archive.write_bytes(fixture)
             with patch.object(build, "OUTPUT", dist):
-                build.build(adurite_zip=archive)
+                build.build()
                 doc = Document(dist / "downloads.html")
-                self.assertEqual([link.path for link in doc.links if link.path.endswith(".zip")], [target])
-                self.assertIn(digest, doc.html)
-                self.assertLess(doc.html.index(build.CHROME_STORE), doc.html.index(target))
-                self.assertEqual((dist / target).read_bytes(), fixture)
+                self.assertFalse((dist / "downloads/adurite-helper.zip").exists())
+                self.assertLess(doc.html.index(build.CHROME_STORE), doc.html.index(build.ADURITE_CHROME_STORE))
                 source = Document(dist / "docs-source.html").html
                 self.assertIn(f'git switch --detach {record["helper_commit"]}', source)
                 self.assertNotIn(f'/tree/{record["commit"]}/adurite-extension', doc.html)
-                archive.write_bytes(b"corrupt")
-                with self.assertRaisesRegex(ValueError, "SHA-256"):
-                    build.build(adurite_zip=archive)
-                self.assertEqual((dist / target).read_bytes(), fixture)
-                build.build()
-                self.assertFalse((dist / target).exists())
 
     def test_build_and_install_guides_cover_both_architectures(self):
         install = self.pages["docs-install.html"].html
@@ -746,21 +731,22 @@ class SiteTests(unittest.TestCase):
             build.validate_content()
 
     def test_catalog_has_one_default_install_action(self):
-        for packaged in (None, b"verified"):
-            downloads = build.downloads(packaged)
-            front = downloads.split('<section id="catalog"', 1)[1].split('</section>', 1)[0]
-            self.assertEqual(front.count(build.CHROME_STORE), 1)
-            self.assertNotIn("download href", front)
-            self.assertIn('href="#catalog-setup"', front)
-            hub = build.extensions(packaged)
-            for page in (hub, downloads):
-                self.assertNotIn("Catalog Companion", page)
-                self.assertNotIn("rolimons-extension.zip", page)
-                self.assertNotIn("setup-companion", page)
-                self.assertEqual(page.count('id="setup-adurite"'), int(bool(packaged) and page is downloads))
-                self.assertIn('href="docs-adurite.html#adurite-helper-guide"', page)
-                self.assertNotIn("tampermonkey", page.lower())
-                self.assertNotIn("Extension source", page)
+        downloads = build.downloads()
+        front = downloads.split('<section id="catalog"', 1)[1].split('</section>', 1)[0]
+        self.assertEqual(front.count(build.CHROME_STORE), 1)
+        self.assertEqual(front.count(build.FIREFOX_STORE), int(bool(build.FIREFOX_VERSION)))
+        self.assertNotIn("download href", front)
+        self.assertIn('href="#catalog-setup"', front)
+        hub = build.extensions()
+        for page in (hub, downloads):
+            self.assertNotIn("Catalog Companion", page)
+            self.assertNotIn("rolimons-extension.zip", page)
+            self.assertNotIn("adurite-helper.zip", page)
+            self.assertNotIn("setup-companion", page)
+            self.assertNotIn("setup-adurite", page)
+            self.assertIn('href="docs-adurite.html#adurite-helper-guide"', page)
+            self.assertNotIn("tampermonkey", page.lower())
+            self.assertNotIn("Extension source", page)
         self.assertNotIn("tampermonkey", "".join(build.docs().values()).lower())
         self.assertNotIn("tampermonkey", (build.ROOT / "main.js").read_text(encoding="utf8").lower())
 

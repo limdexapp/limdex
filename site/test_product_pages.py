@@ -29,7 +29,7 @@ class ProductPages(unittest.TestCase):
             for key in build.REPOSITORIES:
                 slug = key if "<title>Terms of Use" in page else build.product_slug(key)
                 self.assertIn(f'downloads.html#{slug}"', panel)
-            self.assertIn("Chrome extension", panel)
+            self.assertIn("Chrome extension" if "<title>Terms of Use" in page else build.EXTENSION_LABEL, panel)
             self.assertIn("Windows setup", panel)
 
     def test_product_copy_has_no_code_labels_or_duplicate_captions(self):
@@ -59,7 +59,7 @@ class ProductPages(unittest.TestCase):
         self.assertIn("Create and post ads on Rolimon’s and RoUtility.", market)
         trades = build.product(next(p for p in build.PRODUCTS if p["id"] == "trade-bot"))
         self.assertIn("Send trades in bulk</h1>", trades)
-        self.assertIn("Generate offers from your inventory", trades)
+        self.assertIn("Make offers and find owners.", trades)
         self.assertIn("Sending prepared offers skips confirmation.", trades)
         self.assertNotIn("Three offers staged", trades)
         self.assertIn("run cap limits how many offers go to matching owners", build.docs()["docs-trade-bot.html"])

@@ -364,7 +364,7 @@
         "steps": [
           "Open [Limdex Catalog in the Chrome Web Store](https://chromewebstore.google.com/detail/limdex-catalog/bhdhbhoeibkjhcajcpanjknkigcnkhmd) on your computer. Choose `Add to Chrome` and confirm.",
           "Open Catalog from your browser’s extensions menu. The popup shows the matching IDs directly.",
-          "Reload [Rolimon’s catalog](https://www.rolimons.com/catalog). The gear opens Drop Detection in 1.3.1 and Settings in 1.4."
+          "Reload [Rolimon’s catalog](https://www.rolimons.com/catalog). The gear opens Settings in 1.4.1."
         ],
         "note": "Your browser updates store installs automatically. If you used an unpacked copy, back up your filters and disable it first. Separate extension IDs have separate preferences."
       },
@@ -383,8 +383,8 @@
       {
         "title": "Catalog Setup for Windows",
         "paragraphs": [
-          "Desktop import was tested with the unsigned Catalog 1.4.1 builds for Chrome and Firefox, Catalog Setup 1.0.0 for Windows x64, Market 0.2.6 and Trades 0.2.4.",
-          "If you use the Catalog 1.3.1 store edition, keep using filtering, Copy and Download until a store update adds Export to Limdex. Installing the Windows helper alone leaves those browser features unchanged."
+          "Catalog 1.4.1 is available on the Chrome Web Store and Firefox Add-ons. Desktop import works with Catalog 1.4.1, Catalog Setup 1.0.0 for Windows x64, Market 0.2.6 and Trades 0.2.4.",
+          "If you are still on an older Catalog 1.3.1 install, update in your browser to get Export to Limdex. Installing the Windows helper alone leaves filtering, Copy and Download unchanged."
         ],
         "steps": [
           "For a local test, load the extracted Chrome candidate with Load unpacked at `chrome://extensions`. In Firefox, choose Load Temporary Add-on at `about:debugging#/runtime/this-firefox` and select the Firefox candidate ZIP. Reload affected Rolimon’s tabs after enabling filtering. Firefox removes the temporary add-on when it restarts.",
@@ -437,7 +437,7 @@
         "title": "Import items from Catalog",
         "anchor": "catalog-import",
         "updated": "December 22, 2026",
-        "version": "Catalog 1.4.1 release candidate",
+        "version": "Catalog 1.4.1",
         "video": "catalog-import",
         "steps": [
           "Filter your items in Catalog and choose Export to Limdex. If that action is missing, [check your browser build and Windows setup](docs-catalog.html#part-3).",
@@ -466,19 +466,19 @@
     "group": "Workflows",
     "title": "Set up Adurite Helper",
     "show_intro": false,
-    "intro": "Open a Market alert in Chrome and locate the matching Adurite listing.",
+    "intro": "Open a Market alert in Chrome or Firefox and locate the matching Adurite listing.",
     "next": "troubleshooting",
     "sections": [
       {
         "title": "Open a listing from a Market alert",
         "anchor": "adurite-helper-guide",
-        "updated": "December 22, 2026",
+        "updated": "December 27, 2026",
         "version": "Market 0.2.6 and Adurite Helper 1.1.2",
         "video": "adurite-helper",
         "steps": [
-          "Download the [Adurite Helper ZIP](downloads.html#adurite-helper) and choose Extract All.",
-          "In the Chrome profile you use for alerts, open chrome://extensions, enable Developer mode and choose Load unpacked. Select the extracted folder that contains the manifest.",
-          "With Chrome open, go to Market → Extensions. Allow about a minute for Adurite Helper to show Detected. Then open a new alert in the same profile.",
+          "For Chrome, open [Adurite Helper on the Chrome Web Store](https://chromewebstore.google.com/detail/cekgmmnjfapmjopggmpbcemlembcljjm) and choose `Add to Chrome`.",
+          "For Firefox, open [Adurite Helper on Firefox Add-ons](https://addons.mozilla.org/firefox/addon/limdex-adurite-helper/) and choose `Add to Firefox`.",
+          "With your browser open, go to Market → Extensions. Allow about a minute for Adurite Helper to show Detected. Then open a new alert in the same profile.",
           "Review the highlighted listing against the alert, including the current price and seller. If the price changed or the listing sold, use the current page to review other listings. Choose Dismiss to clear the highlight."
         ],
         "note": "Adurite Helper is [for adults only](docs-terms.html#part-1). The helper never places an order. Review and confirm any purchase on Adurite."
@@ -487,9 +487,9 @@
         "title": "Check the browser connection",
         "anchor": "adurite-troubleshooting",
         "paragraphs": [
-          "In Chrome, check that the helper is enabled in the profile that opens alerts. If Market shows Waiting for Chrome, open that profile and check again after about a minute. Confirm that enhanced helper links are enabled in Market, then try a new alert.",
+          "In Chrome or Firefox, check that the helper is enabled in the profile that opens alerts. If Market shows Waiting for Chrome, open that profile and check again after about a minute. Confirm that enhanced helper links are enabled in Market, then try a new alert.",
           "If the listing does not highlight, clear any search on the Adurite page before retrying. A link opened without its original fragment goes to the normal homepage.",
-          "To use plain links, clear Highlight matching listings in deal alerts in Market. The setting saves automatically. Remove the extension through Chrome to stop its connection signal."
+          "To use plain links, clear Highlight matching listings in deal alerts in Market. The setting saves automatically. Remove the extension in your browser to stop its connection signal."
         ]
       }
     ]
@@ -999,8 +999,8 @@
       {
         "title": "Build Adurite Helper",
         "paragraphs": [
-          "Build the extension from the reviewed Market revision. Extract the resulting ZIP to a permanent folder.",
-          "Return to [Adurite Helper setup](docs-rolimons.html#part-5) to load it in Chrome."
+          "Install Adurite Helper from the [Chrome Web Store](https://chromewebstore.google.com/detail/cekgmmnjfapmjopggmpbcemlembcljjm) or [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/limdex-adurite-helper/), or build it from the reviewed Market revision.",
+          "Return to [Adurite Helper setup](docs-rolimons.html#part-5) after installing."
         ],
         "commands": [
           "git clone --no-checkout https://github.com/limdexapp/limdex-market.git \"Market Helper\"\nif ($LASTEXITCODE) { throw 'Clone failed' }\nSet-Location -LiteralPath \"Market Helper\"\ngit switch --detach {helper_commit}\nif ($LASTEXITCODE) { throw 'Checkout failed' }\npython tools/package_adurite_helper.py\nif ($LASTEXITCODE) { throw 'Packaging failed' }"
@@ -1109,7 +1109,7 @@
     "group": "Policies",
     "title": "Limdex Catalog privacy notice",
     "effective": "December 23, 2026",
-    "intro": "This notice covers Limdex Catalog 1.3.1, 1.4.0 and the 1.4.1 release candidate. The Limdex maintainer in North Carolina, USA, provides it free for people aged 13 and older.",
+    "intro": "This notice covers Limdex Catalog 1.3.1, 1.4.0 and 1.4.1. The Limdex maintainer in North Carolina, USA, provides it free for people aged 13 and older.",
     "next": "catalog",
     "sections": [
       {
