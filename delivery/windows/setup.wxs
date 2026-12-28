@@ -1,0 +1,65 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package
+      Name="$(var.ProductName)"
+      Manufacturer="Limdex"
+      Version="$(var.ProductVersion)"
+      UpgradeCode="$(var.UpgradeCode)"
+      Scope="perUser"
+      Compressed="yes">
+    <SummaryInformation Description="$(var.ProductName) for Windows $(var.Arch)" Manufacturer="Limdex" />
+    <MajorUpgrade
+        AllowSameVersionUpgrades="yes"
+        DowngradeErrorMessage="A newer version of $(var.ProductName) is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <?if $(var.Arch) = x64 ?>
+    <Launch Condition="VersionNT64" Message="Choose the 32-bit (x86) download for 32-bit Windows." />
+    <?endif?>
+
+    <Icon Id="AppIcon.ico" SourceFile="$(var.IconPath)" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://limdex.app" />
+    <Property Id="ARPHELPLINK" Value="https://limdex.app/docs-install.html" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="LimdexRoot" Name="Limdex">
+        <Directory Id="AppRoot" Name="$(var.AppFolder)">
+          <Directory Id="INSTALLFOLDER" Name="dist" />
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <Feature Id="MainFeature" Title="$(var.ProductName)" Level="1">
+      <ComponentGroupRef Id="AppFiles" />
+    </Feature>
+  </Package>
+
+  <Fragment>
+    <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
+      <Component Id="MainExecutable">
+        <RegistryValue
+            Root="HKCU"
+            Key="Software\Limdex\$(var.ProductKey)"
+            Name="installed"
+            Type="integer"
+            Value="1"
+            KeyPath="yes" />
+        <File Id="AppExe" Source="$(var.StageDir)\$(var.ExeName)" />
+        <Shortcut
+            Id="StartMenuShortcut"
+            Directory="ProgramMenuFolder"
+            Name="$(var.ProductName)"
+            WorkingDirectory="INSTALLFOLDER"
+            Icon="AppIcon.ico"
+            Advertise="no" />
+        <RemoveFolder Id="RemoveINSTALLFOLDER" Directory="INSTALLFOLDER" On="uninstall" />
+        <RemoveFolder Id="RemoveAppRoot" Directory="AppRoot" On="uninstall" />
+        <RemoveFolder Id="RemoveLimdexRoot" Directory="LimdexRoot" On="uninstall" />
+      </Component>
+      <Files Include="$(var.StageDir)\**">
+        <Exclude Files="$(var.StageDir)\$(var.ExeName)" />
+      </Files>
+    </ComponentGroup>
+  </Fragment>
+</Wix>
