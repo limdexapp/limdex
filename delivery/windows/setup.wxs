@@ -37,7 +37,7 @@
 
   <Fragment>
     <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
-      <Component Id="MainExecutable">
+      <Component Id="MainExecutable" Guid="$(var.MainComponentGuid)">
         <RegistryValue
             Root="HKCU"
             Key="Software\Limdex\$(var.ProductKey)"

@@ -9,11 +9,12 @@ from pathlib import Path
 import shutil
 import subprocess
 from tempfile import TemporaryDirectory
+import uuid
 import zipfile
 
 HERE = Path(__file__).resolve().parent
 WXS = HERE / "setup.wxs"
-DEFAULT_WIX_DLL = Path(os.environ.get("LOCALAPPDATA", "")) / "Limdex" / "Tools" / "wix-7.0.1" / "wix.dll"
+DEFAULT_WIX_DLL = Path(os.environ.get("LOCALAPPDATA", "")) / "Limdex" / "Tools" / "wix-5.0.2" / "wix.dll"
 
 TARGETS = {
     "market-x64": ("Limdex Market", "Market-x64", "Rolimons Ecosystem", "RolimonsApp.exe", "x64", "A19BADEB-9853-4365-9E65-9CB7BCE04168"),
@@ -72,6 +73,7 @@ def build_msi(key: str, archive_zip: Path, icon_path: Path, out_dir: Path, wix_d
 
     out_dir.mkdir(parents=True, exist_ok=True)
     msi_path = out_dir / f"limdex-{key}-setup.msi"
+    main_component_guid = str(uuid.uuid5(uuid.UUID(upgrade_code), "main-executable")).upper()
     wix_cmd = wix_command(wix_dll)
 
     with TemporaryDirectory(prefix="lx-msi-") as tmp:
@@ -91,6 +93,7 @@ def build_msi(key: str, archive_zip: Path, icon_path: Path, out_dir: Path, wix_d
             "-d", f"ProductKey={product_key}",
             "-d", f"ProductVersion={version}.0",
             "-d", f"UpgradeCode={upgrade_code}",
+            "-d", f"MainComponentGuid={main_component_guid}",
             "-d", f"AppFolder={app_folder}",
             "-d", f"ExeName={exe_name}",
             "-d", f"Arch={arch}",
