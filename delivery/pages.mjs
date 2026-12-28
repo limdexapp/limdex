@@ -40,12 +40,14 @@ export function reviewPage(key, build, challenge) {
   const tab = key.startsWith("market-") ? "rolimons" : "trade-bot";
   const back = "/downloads.html" + (build.arch === "x86" ? "?arch=x86" : "") + "#" + tab;
   const base = "/windows/" + key;
-  const setup = build.filename.endsWith(".exe");
+  const msi = build.filename.endsWith(".msi");
+  const setup = msi || build.filename.endsWith(".exe");
+  const format = msi ? "MSI Installer" : setup ? "Setup EXE" : "ZIP";
   const path = base + (setup ? "/setup" : "");
   const size = (build.size / 1000000).toFixed(1);
   return page(build.product + " for Windows", `<h1>${product}</h1>
-<p class="package-meta">Windows ${build.arch} · v${escape(build.version)} · ${size}&nbsp;MB ${setup ? "Setup EXE" : "ZIP"} · Unsigned</p>
-${setup ? `<p>Run setup to install the app and any missing Microsoft runtimes. <a href="${base}">Prefer a manual ZIP?</a></p>`
+<p class="package-meta">Windows ${build.arch} · v${escape(build.version)} · ${size}&nbsp;MB ${format} · Unsigned</p>
+${setup ? `<p>${msi ? "Run the installer to install the app for your Windows account and add a Start menu shortcut." : "Run setup to install the app and any missing Microsoft runtimes."} <a href="${base}">Prefer a manual ZIP?</a></p>`
     : build.setup ? `<p><a href="${base}/setup">Use Windows setup instead</a></p>` : ""}
 <h2>Terms for Microsoft components in Python</h2>
 ${build.agreement.split("\n\n").map(text => "<p>" + escape(text) + "</p>").join("")}

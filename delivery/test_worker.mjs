@@ -493,3 +493,28 @@ test("setup and ZIP reviews cannot be exchanged and receipts identify the exact 
   await denied(await request(url), 503);
   assert.equal((await submit(zip)).status, 200);
 });
+
+test("MSI setup delivery verifies format, MIME type, receipt, replay denial and archive binding", async t => {
+  const { request, review, submit, rows, build, objects } = setup(t);
+  const url = path + "/setup";
+  const data = "msi-installer";
+  build.setup = { filename: "limdex-market-x64-setup.msi", size: data.length, sha256: hash(data), archive: build.sha256 };
+  objects.set(hash(data) + ".msi", data);
+  const page = await request(url);
+  assert.equal(page.status, 200);
+  const html = await page.text();
+  assert.ok(html.includes("MSI Installer") && html.includes("Verify this installer"));
+  const cookie = page.headers.get("set-cookie").split(";")[0];
+  const token = html.match(/name="request" value="([^"]+)"/)[1];
+  const response = await submit(token, { url, headers: { Cookie: cookie } });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("content-type"), "application/x-msi");
+  assert.equal(response.headers.get("content-disposition"), 'attachment; filename="limdex-market-x64-setup.msi"');
+  assert.equal(await response.text(), data);
+  assert.equal(rows()[0].package_sha256, hash(data));
+  assert.equal(rows()[0].filename, "limdex-market-x64-setup.msi");
+  await denied(await submit(token, { url, headers: { Cookie: cookie } }), 409);
+  build.setup.archive = hash("wrong");
+  await denied(await request(url), 503);
+  assert.equal((await submit(await review())).status, 200);
+});

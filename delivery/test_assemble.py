@@ -66,7 +66,7 @@ class TestAssembly(unittest.TestCase):
                     self.assertIn(f'value="{architecture}"', section)
             self.assertNotIn('data-package=', downloads)
             for file in public.rglob("*"):
-                self.assertNotIn(file.suffix, {".zip", ".exe", ".sql", ".json", ".mjs"})
+                self.assertNotIn(file.suffix, {".zip", ".exe", ".msi", ".sql", ".json", ".mjs"})
             with self.assertRaises(ValueError):
                 assemble.assemble(None, out, settings)
             with self.assertRaises(ValueError):

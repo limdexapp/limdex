@@ -52,8 +52,8 @@
         "title": "Verify and run setup",
         "paragraphs": [
           "Check `Settings → System → About → System type`. Choose x64 on 64-bit Intel or AMD Windows. Both x64 and x86 builds were tested on 64-bit Windows (AMD64). Running x86 on a 32-bit Windows installation remains unverified. Windows on ARM is also unverified.",
-          "For setup, open PowerShell in your download folder. Run `Get-FileHash -Algorithm SHA256 .\\limdex-trades-x64-setup.exe` using your downloaded filename. Compare all 64 characters with Verify this installer before opening it. The installer is unsigned.",
-          "Choose Install and follow any Microsoft prompts. Setup installs missing WebView2 Evergreen and Visual C++ components, then adds the app to Start under your Windows account. Files go in `%LOCALAPPDATA%\\Limdex`. Choose Open app when ready. Skip the ZIP instructions below.",
+          "For setup, open PowerShell in your download folder. Run `Get-FileHash -Algorithm SHA256 .\\limdex-trades-x64-setup.msi` using your downloaded filename. Compare all 64 characters with Verify this installer before opening it. The installer is unsigned.",
+          "Run the downloaded `.msi` installer to install the app under your Windows account in `%LOCALAPPDATA%\\Limdex` and add a Start menu shortcut. Skip the ZIP instructions below. If the app window is blank on first launch, install WebView2 Evergreen and the Visual C++ v14 runtime from Microsoft (see `README.txt`).",
           "For a manual ZIP or a source build, follow these steps."
         ],
         "architecture": true,

@@ -134,7 +134,7 @@ async function termsMatch(env, build) {
 
 function download(stream, name) {
   return new Response(stream, {headers: {
-    ...headers(name.endsWith(".exe") ? "application/octet-stream" : "application/zip"),
+    ...headers(name.endsWith(".msi") ? "application/x-msi" : name.endsWith(".exe") ? "application/octet-stream" : "application/zip"),
     "Content-Disposition": 'attachment; filename="' + name + '"',
   }});
 }
@@ -156,10 +156,10 @@ async function windows(request, env, url, manifest) {
     const installer = build.setup;
     if (!installer || installer.archive !== build.sha256 || !hashPattern.test(installer.sha256) ||
         !Number.isSafeInteger(installer.size) || installer.size <= 0 || installer.size > 100 * 1024 * 1024 ||
-        installer.filename !== "limdex-" + key + "-setup.exe") return unavailable();
+        !["limdex-" + key + "-setup.msi", "limdex-" + key + "-setup.exe"].includes(installer.filename)) return unavailable();
     build = { ...build, filename: installer.filename, sha256: installer.sha256, size: installer.size };
   }
-  const suffix = setup ? ".exe" : ".zip";
+  const suffix = setup ? (build.filename.endsWith(".msi") ? ".msi" : ".exe") : ".zip";
   const review = "/windows/" + key + (setup ? "/setup" : "");
   if (request.method !== "GET" && (request.method !== "POST" || notices))
     return problem(405, "Review required", "Open the review page to continue.", review);

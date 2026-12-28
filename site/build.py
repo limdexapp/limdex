@@ -734,7 +734,7 @@ def local_installers(folder):
         for arch in ("x64", "x86"):
             key = f"{app}-{arch}"
             item = manifest[key]
-            if (item["filename"] != f"limdex-{key}-setup.exe"
+            if (item["filename"] not in (f"limdex-{key}-setup.msi", f"limdex-{key}-setup.exe")
                     or not re.fullmatch(r"[0-9a-f]{40}", item["commit"])
                     or not re.fullmatch(r"\d+\.\d+\.\d+", item["version"])
                     or not re.fullmatch(r"[0-9a-f]{64}", item["sha256"])):
