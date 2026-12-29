@@ -18,6 +18,7 @@ jobs:
           node-version: '24'
           package-manager-cache: false
       - run: python -m unittest discover -s site
+      - run: python tools/check_docs.py
       - run: python -m unittest discover -s delivery
       - run: node --test delivery/test_*.mjs
       - run: python site/build.py

@@ -57,7 +57,10 @@ def main():
     bot = sibling("limdex-trades", "Trade Bot Ecosystem")
     app = sibling("limdex-market", "Rolimons Ecosystem")
     desktops = [r / "webui" / "static" for r in (bot, app)]
-    extensions = [bot / "extension", sibling("limdex-catalog", "Rolimons Extension")]
+    extensions = [sibling("limdex-catalog", "Rolimons Extension")]
+    credential_ext = args.root / "credential-sync" / "extension"
+    if credential_ext.is_dir():
+        extensions.append(credential_ext)
     for folder in desktops + extensions:
         if not folder.is_dir():
             parser.error(f"Missing checkout or folder {folder}")
@@ -86,7 +89,10 @@ def main():
                 path.write_text(data, encoding="utf8", newline="\n")
         if not path.exists() or (path.read_bytes() if binary else path.read_text(encoding="utf8")) != data:
             mismatches.append(str(path))
-    for pair, names in [(desktops, ["ecosystem.ico"]), (extensions, [f"icon{s}.png" for s in SIZES])]:
+    groups = [(desktops, ["ecosystem.ico"])]
+    if len(extensions) > 1:
+        groups.append((extensions, [f"icon{s}.png" for s in SIZES]))
+    for pair, names in groups:
         for name in names:
             if (pair[0] / name).read_bytes() != (pair[1] / name).read_bytes():
                 mismatches.append(name)

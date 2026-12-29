@@ -1,16 +1,16 @@
 # Set up one tool
 
-[Download Windows setup](https://limdex.app/downloads) and [verify the installer](../README.md#verify-and-install). Choose **Install**. Setup places the app in the matching folder below under `%LOCALAPPDATA%\Limdex` and adds a Start menu shortcut. Follow any Microsoft prompts for missing WebView2 Evergreen and Visual C++ v14 components. Restart and run setup again if requested. To reinstall, back up and move the existing product folder first.
+[Download Windows setup](https://limdex.app/downloads) and [review the install overview](../README.md#install). Choose **Install**. Setup places the app in the matching folder below under `%LOCALAPPDATA%\Limdex` and adds a Start menu shortcut. Follow any Microsoft prompts for missing WebView2 Evergreen and Visual C++ v14 components. Restart and run setup again if requested. To reinstall, back up and move the existing product folder first.
 
 ## Manual ZIP
 
 Select **Prefer a manual ZIP?** on the installer review page. Review the terms for the selected ZIP. If you agree, check the box and choose **Agree and download**. Keep **Verify this ZIP** open for the hash and source revision. If only a source build is offered, [clone the project](#source-checkouts) and build the package using its README.
 
-[Verify the ZIP](../README.md#verify-and-install) first. The Windows ZIP contains loose files. Create the matching `dist` folder shown below and use **Extract All** to unpack directly into it. Keep your existing installation separate.
+Run `Get-FileHash -Algorithm SHA256` on the downloaded file and compare all 64 characters with the hash shown on the agreement page before extracting. Limdex builds are unsigned and Windows may show a warning. A matching hash alone cannot identify the publisher. The Windows ZIP contains loose files. Create the matching `dist` folder shown below and use **Extract All** to unpack directly into it. Keep your existing installation separate.
 
 - Open `Trade Bot Ecosystem\dist\UnifiedApp.exe` for Windows trade review.
 - Open `Rolimons Ecosystem\dist\RolimonsApp.exe` for Windows ads and alerts.
-- Add [Catalog from the Chrome Web Store](https://chromewebstore.google.com/detail/limdex-catalog/bhdhbhoeibkjhcajcpanjknkigcnkhmd) and reload the catalog. Disable any old unpacked Catalog copy first. Copy and Download work without Market.
+- Add Catalog from the [Chrome Web Store](https://chromewebstore.google.com/detail/limdex-catalog/bhdhbhoeibkjhcajcpanjknkigcnkhmd) or [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/limdex-catalog/) and reload the catalog. Disable any old unpacked Catalog copy first. Copy and Download work without desktop apps.
 
 
 Keep the desktop runtime folder `_internal` beside its executable. Startup can contact providers. Start with blank settings and keep services stopped. Check **Settings** before adding account details. Back up the installation’s `data` folder privately with the app closed.
@@ -43,8 +43,8 @@ Market’s **Add channel** lets you split alerts under **Channel assignments**. 
 
 Adurite Deals and Adurite Helper require age 18 or older. In Market, select the puzzle piece beside Settings or open **Settings → Extensions**. Choose **Set up** for any extension you want. Keep Chrome open and allow about a minute for **Connected**. If you see **Not detected**, check that the latest extension is enabled at `chrome://extensions`. Market checks for a [local signal](architecture.md) from each extension independently.
 
-- [Catalog](https://github.com/limdexapp/limdex-catalog) 1.4 can send IDs and filters to Market 0.2.5 on Windows. Enable the connector in Market, then choose **Connect to Market** in Catalog settings. Choose **Send to Market** in the preview and review the items in **Adurite Deals → Catalog** before loading. The tab stays available with staged items, saved filters or loaded Catalog targets.
-- [Adurite Helper](https://github.com/limdexapp/limdex-market/tree/main/adurite-extension) works with new Market alerts while connected. For plain Adurite links, clear **Use Adurite Helper when connected** and save.
-- [Credential Sync](https://github.com/limdexapp/limdex-trades/tree/main/extension) starts with every service off. Detection never enables syncing or grants site access. Review the Windows host and file locations before opting in. Credential Sync 1.2.2 with apps 0.2.2 or later protects stored sessions. Older files may be unencrypted.
+- [Catalog](https://github.com/limdexapp/limdex-catalog) for [Chrome](https://chromewebstore.google.com/detail/limdex-catalog/bhdhbhoeibkjhcajcpanjknkigcnkhmd) and [Firefox](https://addons.mozilla.org/firefox/addon/limdex-catalog/) exports IDs and filters to Market and Trades through the optional **Catalog Setup** connector. Choose **Export to Limdex** in Catalog, then choose **Import from Catalog** in **Adurite Deals → Catalog** (Market) or your Upgrade/Downgrade list (Trades).
+- [Adurite Helper](https://github.com/limdexapp/limdex-market/tree/main/adurite-extension) on [Chrome](https://chromewebstore.google.com/detail/cekgmmnjfapmjopggmpbcemlembcljjm) and [Firefox](https://addons.mozilla.org/firefox/addon/limdex-adurite-helper/) highlights matching listings from new Market alerts while connected. For plain Adurite links, clear **Use Adurite Helper when connected** and save.
+- [Credential Sync](https://limdex.app/downloads#credential-sync) is a standalone Windows package that starts with every service off. Detection never enables syncing or grants site access. Review the Windows host and file locations before opting in. See the [Credential Sync guide](https://limdex.app/docs-credential-sync) for DPAPI storage and setup details.
 
 [Build the local guides](../site/README.md) for permissions, updates, troubleshooting and removal.

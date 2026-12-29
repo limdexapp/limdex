@@ -1,49 +1,42 @@
 # Limdex
 
-Compare trades, draft ads or filter Roblox limiteds. Limdex is for ages 13+. If you’re 13–17, a parent or legal guardian must review and accept the [terms](https://limdex.app/docs-terms.html) with you before use. You can also [read them offline](#build-the-site-and-guides) in `site/dist/docs-terms.html`.
+Tools for Roblox limiteds: send trades, auto-post trade ads, and filter the Rolimon’s catalog.
 
-| Project | What you can do | Platform |
+[limdex.app](https://limdex.app/) · [Downloads](https://limdex.app/downloads) · [Docs](https://limdex.app/docs) · [Discord](https://discord.gg/fBh9XFJJyP)
+
+[![Website checks](https://github.com/limdexapp/limdex/actions/workflows/site.yml/badge.svg)](https://github.com/limdexapp/limdex/actions/workflows/site.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+![Limdex — Tools for Roblox limiteds](docs/screenshots/hero.png)
+
+## Products
+
+| Product | Purpose | Platform & Links |
 | --- | --- | --- |
-| [Limdex Trades](https://github.com/limdexapp/limdex-trades) | Find upgrades and downgrades, compare offers and choose which copies to keep | Windows x64 and x86 |
-| [Limdex Market](https://github.com/limdexapp/limdex-market) | Draft ads, get trade alerts and track Adurite prices | Windows x64 and x86 |
-| [Limdex Catalog](https://github.com/limdexapp/limdex-catalog) | Filter the catalog and export matching IDs without a desktop app | Desktop Chrome |
+| [Limdex Trades](https://github.com/limdexapp/limdex-trades) | Generate, review, and send trades in bulk | Windows · [Download](https://limdex.app/downloads#trades) |
+| [Limdex Market](https://github.com/limdexapp/limdex-market) | Auto-post trade ads, trade alerts, and Adurite deals (18+) | Windows · [Download](https://limdex.app/downloads#market) |
+| [Limdex Catalog](https://github.com/limdexapp/limdex-catalog) | Filter the Rolimon’s catalog and export matching IDs | [Chrome](https://chromewebstore.google.com/detail/limdex-catalog/bhdhbhoeibkjhcajcpanjknkigcnkhmd) · [Firefox](https://addons.mozilla.org/firefox/addon/limdex-catalog/) |
+| Adurite Helper | Highlight matching Adurite listings from Market alerts (18+) | [Chrome](https://chromewebstore.google.com/detail/cekgmmnjfapmjopggmpbcemlembcljjm) · [Firefox](https://addons.mozilla.org/firefox/addon/limdex-adurite-helper/) |
+| Credential Sync | Optional local session sync for Trades and Market | Windows · [Download](https://limdex.app/downloads#credential-sync) |
 
-![Example downgrade in Trades. Offer Pinstripe Fedora at 12,000 for Silverthorn Antlers and Verdant Crown at 12,500 combined. The other trader gives 500 more in this example.](docs/screenshots/proposal.png)
+## Install
 
-[Data from RoUtility](https://routility.io/) · December 19, 2026 UTC. The items had Very High demand at capture time. These are offline comparisons. No trades or ads were sent.
+Get Windows installers for Trades, Market, and Credential Sync from [limdex.app/downloads](https://limdex.app/downloads), or add Catalog and Adurite Helper directly from the Chrome Web Store or Firefox Add-ons. See the [Windows install guide](https://limdex.app/docs-install) and [setup notes](docs/setup.md) for verification and manual ZIP steps.
 
-[Protect a copy](docs/screenshots/inventory.png) · [Review examples](docs/screenshots/trade-review.png) · [Market draft](docs/screenshots/ad-poster.png) · [Setup](docs/setup.md) · [Architecture](docs/architecture.md)
+Limdex is for ages 13+ (13–17 require parent or guardian review of the [Terms of Use](https://limdex.app/docs-terms)). Adurite Deals and Adurite Helper require 18+.
 
-## Verify and install
+## Build from source
 
-[Visit Limdex](https://limdex.app/) · [Download for Windows or Chrome](https://limdex.app/downloads) · [Windows guide](https://limdex.app/docs-install)
-
-For Trades or Market, choose **Download for Windows**. Use x64 on 64-bit Intel or AMD Windows, or x86 for the 32-bit app. Both were tested on 64-bit Windows. Review the terms and notices for your package. If you accept, choose **Agree and download**.
-
-Run `Get-FileHash -Algorithm SHA256` with the downloaded file path in PowerShell. Compare all 64 characters with **Verify this installer** on the agreement page. Stop if the hash differs. Limdex builds are unsigned and Windows may show a warning. A matching hash alone cannot identify the publisher.
-
-Open the verified installer and choose **Install**. Setup checks WebView2 Evergreen and the matching Visual C++ v14 runtime. Follow any Microsoft prompts. Find the app in Start or under `%LOCALAPPDATA%\Limdex`. Setup preserves existing folders. For a [manual ZIP or source build](docs/setup.md), follow the separate extraction instructions.
-
-Install [Limdex Catalog from the Chrome Web Store](https://chromewebstore.google.com/detail/limdex-catalog/bhdhbhoeibkjhcajcpanjknkigcnkhmd). Desktop startup can contact providers. Keep accounts blank and optional services stopped while exploring. Never share cookies, API keys or verification codes. [Connect Discord](docs/setup.md#discord-alerts) once for both apps.
-
-## Optional Chrome extensions
-
-Both Windows apps work without extensions. In Market, select the puzzle piece beside Settings to [check connections and set up each extension](docs/setup.md#optional-helpers).
-
-- [Catalog](https://github.com/limdexapp/limdex-catalog) exports IDs. In Catalog 1.4 settings, choose **Connect to Market** to send shortlists to Market 0.2.5 or later on Windows.
-- [Adurite Helper](https://github.com/limdexapp/limdex-market/tree/a18b634ef5a2c811459179f1042e5ee72c794bc2/adurite-extension) (18+) can highlight a matching listing from a new Market alert while connected.
-- [Credential Sync](https://github.com/limdexapp/limdex-trades/tree/main/extension) starts off. Version 1.2.2 with apps 0.2.2 or later protects stored sessions. Older copies may be unencrypted.
-
-## Build the site and guides
-
-From this repository’s root with Python 3.12 and Node.js 22 or later for syntax checks, run the following in PowerShell.
+With Python 3.12 and Node.js 22+ from this repository’s root:
 
 ```powershell
 python -m unittest discover -s site
+python -m unittest discover -s delivery
+node --test delivery/test_*.mjs
 python site/build.py
-Get-ChildItem site/dist/*.js | ForEach-Object { node --check $_.FullName }
+python tools/check_docs.py
 ```
 
-Open `site/dist/index.html` for the products, `site/dist/extensions.html` for optional Chrome tools or `site/dist/docs.html` for the guides. The [feature pages](site/README.md#product-and-feature-pages) include price and trade examples you can adjust offline. With all three sibling checkouts, run `python tools/sync_brand.py`. Each component README covers its own tests and packaging.
+Open `site/dist/index.html` to inspect the built site locally. Run `python tools/sync_brand.py` with sibling checkouts present to verify shared palette and icon assets. See [site maintenance](site/README.md) and [Windows download service](delivery/README.md) for deployment details.
 
-[Windows download service](delivery/README.md) · [Site maintenance](site/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE) · [Attribution and third-party terms](docs/attribution.md)
+[Setup](docs/setup.md) · [Architecture](docs/architecture.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT License](LICENSE)
