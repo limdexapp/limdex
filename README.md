@@ -31,7 +31,7 @@ Install [Limdex Catalog from the Chrome Web Store](https://chromewebstore.google
 Both Windows apps work without extensions. In Market, select the puzzle piece beside Settings to [check connections and set up each extension](docs/setup.md#optional-helpers).
 
 - [Catalog](https://github.com/limdexapp/limdex-catalog) exports IDs. In Catalog 1.4 settings, choose **Connect to Market** to send shortlists to Market 0.2.5 or later on Windows.
-- [Adurite Helper](https://github.com/limdexapp/limdex-market/tree/eccc84d444ec2092656880f79ccb383cf54495c7/adurite-extension) (18+) can highlight a matching listing from a new Market alert while connected.
+- [Adurite Helper](https://github.com/limdexapp/limdex-market/tree/a18b634ef5a2c811459179f1042e5ee72c794bc2/adurite-extension) (18+) can highlight a matching listing from a new Market alert while connected.
 - [Credential Sync](https://github.com/limdexapp/limdex-trades/tree/main/extension) starts off. Version 1.2.2 with apps 0.2.2 or later protects stored sessions. Older copies may be unencrypted.
 
 ## Build the site and guides
