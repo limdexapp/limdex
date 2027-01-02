@@ -2,7 +2,7 @@
 
 Tools for Roblox limiteds: send trades, auto-post trade ads, and filter the Rolimon’s catalog.
 
-[limdex.app](https://limdex.app/) · [Downloads](https://limdex.app/downloads) · [Docs](https://limdex.app/docs) · [Discord](https://discord.gg/fBh9XFJJyP)
+[limdex.app](https://limdex.app/) · [Downloads](https://limdex.app/downloads) · [Launch Video](https://youtu.be/u5gBYKgtpbg) · [Docs](https://limdex.app/docs) · [Discord](https://discord.gg/fBh9XFJJyP)
 
 [![Website checks](https://github.com/limdexapp/limdex/actions/workflows/site.yml/badge.svg)](https://github.com/limdexapp/limdex/actions/workflows/site.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
