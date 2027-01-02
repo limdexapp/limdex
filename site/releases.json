@@ -1,7 +1,7 @@
 {
   "limdex-trades": {
-    "version": "0.2.5",
-    "commit": "fa3fd9ca61bf8cfd348df08c6d9be6b8bbc86490",
+    "version": "0.2.6",
+    "commit": "e96a45cd3bb5f30ddae6492e99ea2585c389bfbd",
     "filename": "trade-bot-ecosystem-windows-x64.zip",
     "filename_x86": "trade-bot-ecosystem-windows-x86.zip",
     "executable": "UnifiedApp.exe",
